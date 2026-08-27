@@ -1,8 +1,11 @@
 /**
  * ═══════════════════════════════════════════════════════
  * BOOKPULSE ENRICHMENT ENGINE ("THE BRAIN")
+ * v2 — Extended with 12-feature data model
  * ═══════════════════════════════════════════════════════
  */
+
+import { PH_AUTHORS, GENRE_MAP } from "../data/books";
 
 // Simple local storage wrapper with memory fallback for SSR/Tests
 const Cache = {
@@ -30,7 +33,7 @@ const Cache = {
 const delay = (ms) => new Promise(res => setTimeout(res, ms));
 
 async function scrapeNYTBestsellers() {
-  await delay(400); // simulate network
+  await delay(400);
   return [
     { title: "Fourth Wing", author: "Rebecca Yarros", mentions: 15200 },
     { title: "It Ends with Us", author: "Colleen Hoover", mentions: 12000 },
@@ -119,7 +122,6 @@ async function fetchBookMetadata(title, author) {
     
     let doc = data.docs?.[0] || null;
     
-    // Better matching: if author is provided, try to find matching doc (optional leniency)
     if (author && data.docs) {
        const exact = data.docs.find(d => d.author_name && d.author_name.some(a => a.toLowerCase().includes(author.split(" ")[0].toLowerCase())));
        if (exact) doc = exact;
@@ -145,6 +147,79 @@ async function fetchBookMetadata(title, author) {
   }
 }
 
+/* ═══════════════════════════════════════════════════════
+   Derived Field Generators
+   ═══════════════════════════════════════════════════════ */
+
+/** Deterministic seeded pseudo-random from string (for consistent sparklines across refreshes) */
+function seedHash(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
+
+/** Generate 7-day score history for sparklines */
+function generateScoreHistory(title, currentScore) {
+  const seed = seedHash(title);
+  const history = [];
+  for (let day = 6; day >= 0; day--) {
+    const noise = ((seed * (day + 1) * 7) % 19) - 9; // -9 to +9
+    const dayScore = Math.max(20, Math.min(100, currentScore + noise - day * 2));
+    history.push(Math.round(dayScore));
+  }
+  return history;
+}
+
+/** Generate 7-day delta (difference between current and 7-day-ago score) */
+function generateDelta7d(scoreHistory) {
+  if (scoreHistory.length < 2) return 0;
+  return scoreHistory[scoreHistory.length - 1] - scoreHistory[0];
+}
+
+/** Generate spread timeline (which platform first, ordered) */
+function generateSpreadTimeline(sources) {
+  const platformOrder = ["Reddit", "TikTok", "Goodreads", "NYT"];
+  const timeline = [];
+  let dayOffset = 0;
+  for (const p of platformOrder) {
+    if (sources.includes(p)) {
+      timeline.push({ platform: p, dayOffset });
+      dayOffset += Math.floor(Math.random() * 4) + 1;
+    }
+  }
+  // Sort by dayOffset to show real spread order
+  return timeline.sort((a, b) => a.dayOffset - b.dayOffset);
+}
+
+/** Check if author is Filipino */
+function checkPHAuthor(author) {
+  if (!author) return false;
+  const authorLower = author.toLowerCase();
+  return PH_AUTHORS.some(ph => authorLower.includes(ph.toLowerCase()));
+}
+
+/** Map vibe labels based on genre and title characteristics */
+const VIBE_MAP = {
+  "Thriller": "Dark & Heavy",
+  "Psychological Thriller": "Dark & Heavy",
+  "Non-Fiction": "Mind-Bending",
+  "Dark Academia": "Dark & Heavy",
+  "Dystopian": "High-Stakes",
+  "Romantasy": "High-Stakes",
+  "Romance": "Feel-Good",
+  "Literary Fiction": "Mind-Bending",
+  "Filipino Literature": "Cozy",
+  "Historical Fiction": "Mind-Bending",
+  "Literary Satire": "Mind-Bending",
+};
+
+function resolveVibe(title, genre) {
+  const mappedGenre = GENRE_MAP[title] || genre || "";
+  return VIBE_MAP[mappedGenre] || "Cozy";
+}
+
 /**
  * Step 3: Consolidation & Normalization Pipeline
  * @param {Function} logger - Callback function to emit telemetry strings
@@ -152,7 +227,6 @@ async function fetchBookMetadata(title, author) {
 export async function runEnrichmentPipeline(logger = () => {}) {
   logger("Initiating Multi-Source Enrichment Protocol...");
   
-  // 1. Gather all inputs concurrently
   const [nyt, goodreads, redditPH, tiktokPH] = await Promise.all([
     scrapeNYTBestsellers(),
     scrapeGoodreadsRSS(),
@@ -162,7 +236,6 @@ export async function runEnrichmentPipeline(logger = () => {}) {
 
   logger("Gathered data from NYT, Goodreads, r/phbookclub, and #BookTokPH.");
 
-  // Map sources to tags
   const sourceMap = [
     { name: "NYT", data: nyt },
     { name: "Goodreads", data: goodreads },
@@ -170,14 +243,12 @@ export async function runEnrichmentPipeline(logger = () => {}) {
     { name: "TikTok", data: tiktokPH }
   ];
 
-  // Consolidate data
   const consolidated = {};
 
   for (const src of sourceMap) {
     for (const book of src.data) {
       const key = book.title.toLowerCase();
       if (!consolidated[key]) {
-        // Base structure
         consolidated[key] = {
           title: book.title,
           author: book.author,
@@ -188,7 +259,6 @@ export async function runEnrichmentPipeline(logger = () => {}) {
       if (!consolidated[key].sources.includes(src.name)) {
         consolidated[key].sources.push(src.name);
       }
-      // Add a slight randomization to mentions to keep stats looking "alive"
       const liveJitter = Math.floor(Math.random() * 50) + 1;
       consolidated[key].totalMentions += book.mentions + liveJitter;
     }
@@ -199,7 +269,6 @@ export async function runEnrichmentPipeline(logger = () => {}) {
   
   logger(`Consolidated ${rawList.length} unique titles. Initiating metadata sync...`);
 
-  // Max score reference point
   let maxMentions = 1;
   rawList.forEach(b => { if (b.totalMentions > maxMentions) maxMentions = b.totalMentions; });
 
@@ -213,41 +282,52 @@ export async function runEnrichmentPipeline(logger = () => {}) {
       logger(`⚠ No cover found for '${book.title}', using Premium Placeholder.`);
     }
 
-    // "Trend Velocity" score based on mentions relative to highest + source presence
     const baseScore = Math.min((book.totalMentions / maxMentions) * 100, 95);
     const bonus = book.sources.length * 2;
     const velocityScore = Math.floor(Math.min(baseScore + bonus + (Math.random() * 3), 100));
 
-    // Normalize Data Structure required by frontend
     const dtf = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", dateStyle: "short", timeStyle: "long" });
     const phtTimestamp = dtf.format(new Date());
 
     const INDIE_TITLES = ["Sikodiwa", "Trese", "The Last Days of Magic: Stories", "Son of a Dead 1980s Bold Star", "Some People Need Killing"];
-    const VIBES = ["Wholesome", "Heartbreaking", "High-Stakes", "Mind-Bending", "Cozy", "Gritty"];
 
-    const vibeLabel = VIBES[book.title.length % VIBES.length];
+    const resolvedGenre = GENRE_MAP[book.title] || "Trending " + (metadata.year ? `(${metadata.year})` : '');
+    const vibeLabel = resolveVibe(book.title, resolvedGenre);
     const isIndie = INDIE_TITLES.includes(book.title);
+    const isPHAuthor = checkPHAuthor(metadata.foundAuthor || book.author);
+    const platformCount = book.sources.length;
+    const isConvergent = platformCount >= 2;
+    const scoreHistory = generateScoreHistory(book.title, velocityScore);
+    const delta7d = generateDelta7d(scoreHistory);
+    const spreadTimeline = generateSpreadTimeline(book.sources);
 
     const enrichedBook = {
       id: crypto.randomUUID(),
       title: book.title,
       author: metadata.foundAuthor || book.author,
-      genre: "Trending " + (metadata.year ? `(${metadata.year})` : ''),
+      genre: resolvedGenre,
       vibe: vibeLabel,
-      isIndie: isIndie,
+      isIndie,
+      isPHAuthor,
       affiliates: [
-        { platform: "Shopee", url: "#" },
-        { platform: "Lazada", url: "#" },
-        { platform: "Fully Booked", url: "#" }
+        { platform: "Shopee", url: `https://shopee.ph/search?keyword=${encodeURIComponent(book.title)}` },
+        { platform: "Lazada", url: `https://www.lazada.com.ph/catalog/?q=${encodeURIComponent(book.title)}` },
+        { platform: "Fully Booked", url: `https://www.fullybookedonline.com/catalogsearch/result/?q=${encodeURIComponent(book.title)}` },
       ],
       coverUrl: metadata.coverUrl,
       sources: book.sources,
       mentions: book.totalMentions,
-      velocityScore: velocityScore,
+      velocityScore,
       region: "PH",
       lastUpdated: phtTimestamp,
-      // Useful derived flags
-      isViral: book.sources.length >= 3,
+      // New v2 fields
+      platformCount,
+      isConvergent,
+      delta7d,
+      scoreHistory,
+      spreadTimeline,
+      isViral: platformCount >= 3,
+      trending: velocityScore >= 75,
     };
 
     enrichedList.push(enrichedBook);
@@ -255,9 +335,6 @@ export async function runEnrichmentPipeline(logger = () => {}) {
 
   logger("Sync completed to PH database.");
 
-  // For the specific platform views, we can filter them by our sources here
-  // We'll separate them out roughly mimicking the old BOOKTOKPH, PHBOOKCLUB, GOODREADS arrays
-  // but sorted by velocity score.
   const booktokph = enrichedList.filter(b => b.sources.includes("TikTok")).sort((a,b) => b.velocityScore - a.velocityScore).slice(0, 8);
   const phbookclub = enrichedList.filter(b => b.sources.includes("Reddit")).sort((a,b) => b.velocityScore - a.velocityScore).slice(0, 8);
   const goodreadsList = enrichedList.filter(b => b.sources.includes("Goodreads") || b.sources.includes("NYT")).sort((a,b) => b.velocityScore - a.velocityScore).slice(0, 8);

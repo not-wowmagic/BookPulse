@@ -363,6 +363,70 @@ export const PLATFORMS = {
 };
 
 // ═══════════════════════════════════════════════════════
+// PH Authors — Filipino authors for Spotlight filtering
+// ═══════════════════════════════════════════════════════
+
+export const PH_AUTHORS = [
+  "Carl Cervantes",
+  "Patricia Evangelista",
+  "Chuck Smith",
+  "Ian Rosales Casocot",
+  "Budjette Tan",
+  "Kajo Baldisimo",
+  "Budjette Tan & Kajo Baldisimo",
+  "Bob Ong",
+  "Lualhati Bautista",
+  "F. Sionil Jose",
+  "Nick Joaquin",
+  "Jessica Hagedorn",
+  "Mia Alvar",
+  "Eliza Victoria",
+  "Edgar Calabia Samar",
+  "Erin Entrada Kelly",
+  "Randy Ribay",
+];
+
+// ═══════════════════════════════════════════════════════
+// Genre Map — Primary genre for each known title
+// ═══════════════════════════════════════════════════════
+
+export const GENRE_MAP = {
+  "Fourth Wing": "Romantasy",
+  "Iron Flame": "Romantasy",
+  "A Court of Thorns and Roses": "Romantasy",
+  "It Ends with Us": "Romance",
+  "The Love Hypothesis": "Romance",
+  "The Seven Year Slip": "Romance",
+  "The Housemaid": "Thriller",
+  "Dear Debbie": "Thriller",
+  "The Song of Achilles": "Literary Fiction",
+  "Yellowface": "Literary Fiction",
+  "Babel": "Dark Academia",
+  "Sunrise on the Reaping": "Dystopian",
+  "Sikodiwa": "Filipino Literature",
+  "Some People Need Killing": "Non-Fiction",
+  "Son of a Dead 1980s Bold Star": "Filipino Literature",
+  "The Last Days of Magic: Stories": "Filipino Literature",
+  "Trese": "Filipino Literature",
+  "Memoirs of an Art Forger": "Non-Fiction",
+};
+
+// ═══════════════════════════════════════════════════════
+// Vibe Options — Filter vocabulary for VibeFilterBar
+// ═══════════════════════════════════════════════════════
+
+export const VIBE_OPTIONS = [
+  { key: "all", label: "All" },
+  { key: "dark-heavy", label: "Dark & Heavy" },
+  { key: "feel-good", label: "Feel-Good" },
+  { key: "ph-author", label: "PH Author" },
+  { key: "cozy", label: "Cozy" },
+  { key: "mind-bending", label: "Mind-Bending" },
+  { key: "high-stakes", label: "High-Stakes" },
+  { key: "convergent", label: "Convergent" },
+];
+
+// ═══════════════════════════════════════════════════════
 // Telemetry Messages (Updated with real book titles)
 // ═══════════════════════════════════════════════════════
 

@@ -294,6 +294,8 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
     return () => ctx.revert();
   }, []);
 
+  if (![booktokph, phbookclub, goodreads].every((books) => books.length)) return null;
+
   return (
     <section ref={sectionRef} id="features" className="py-16 md:py-24 bg-paper">
       <div className="container-bp">
