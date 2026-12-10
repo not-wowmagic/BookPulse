@@ -7,7 +7,7 @@
  * Missing stays missing (null) — never coerced to 0 (INV-4).
  */
 
-const SOURCE_LABELS = Object.freeze({ tiktok: "TikTok", reddit: "Reddit", goodreads: "Goodreads" });
+import { SOURCE_LABELS } from "./sourceMeta.js";
 
 export function normalizeTrendingResponse(payload) {
   const books = Array.isArray(payload?.books) ? payload.books.map((book) => {

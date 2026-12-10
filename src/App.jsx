@@ -113,7 +113,7 @@ export default function App() {
 
         <ErrorBoundary>
           <Suspense fallback={<SectionSkeleton label="Loading trend highlights" lines={1} />}>
-            <Features booktokph={booktokph} phbookclub={phbookclub} goodreads={goodreads} />
+            <Features booktokph={booktokph} phbookclub={phbookclub} goodreads={goodreads} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} />
           </Suspense>
         </ErrorBoundary>
 

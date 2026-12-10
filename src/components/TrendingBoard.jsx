@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, memo } from "react";
+import { useEffect, useRef, memo } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Hash, MessageCircle, BookOpen, Zap, ArrowUp, ArrowDown,
   Star, TrendingUp, TrendingDown, Layers, ExternalLink,
-  ChevronDown, ChevronUp,
 } from "lucide-react";
 import BookCover from "./BookCover";
 import SnapshotFilterBar from "./SnapshotFilterBar";
@@ -70,7 +69,6 @@ function sanitize(str) {
    ═══════════════════════════════════════════════════════ */
 
 const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
-  const [expanded, setExpanded] = useState(false);
   const safeTitle = sanitize(book.title);
   const safeAuthor = sanitize(book.author);
   const score = book.trendScore ?? null;
@@ -110,7 +108,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
                 </span>
               )}
               </div>
-            <p className="font-data text-[11px] text-white/35 truncate mt-1.5 tracking-wide">
+            <p className="font-data text-[11px] text-white/70 truncate mt-1.5 tracking-wide">
               {safeAuthor}
               {book.publishedYear != null && (
                 <span className="text-white/50"> · {book.publishedYear}</span>
@@ -153,41 +151,31 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
         {/* Col 6: Score */}
         <div className="text-right flex items-center justify-end">
           <span className={`font-data text-xl font-bold tabular-nums ${
-            score >= 85 ? "text-signal" : score >= 70 ? "text-white" : "text-white/40"
+            score >= 85 ? "text-signal" : score >= 70 ? "text-white" : "text-white/70"
           }`}>
             {score ?? "—"}
           </span>
           <span className="font-data text-[9px] text-white/55 ml-0.5">/100</span>
         </div>
 
-        {/* Col 7: Status + Expand */}
+        {/* Col 7: movement status. Row click opens the full persisted detail
+            (score history + source breakdown), so no duplicate expand control. */}
         <div className="flex items-center justify-end gap-2">
           {isRising ? (
             <div className="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20"
                  style={{ padding: "0.35rem 0.75rem" }}>
               <Zap size={10} fill="currentColor" aria-hidden="true" />
-              <span className="font-data text-[9px] font-bold uppercase tracking-widest">Rising</span>
+              <span className="font-data text-[10px] font-bold uppercase tracking-widest">Rising</span>
             </div>
           ) : (
-            <div className="inline-flex items-center gap-2 bg-white/[0.04] text-white/30 rounded-full border border-white/8"
+            <div className="inline-flex items-center gap-2 bg-white/[0.04] text-white/60 rounded-full border border-white/20"
                  style={{ padding: "0.35rem 0.75rem" }}>
               <ArrowUp size={10} aria-hidden="true" />
-              <span className="font-data text-[9px] uppercase tracking-widest">Steady</span>
+              <span className="font-data text-[10px] uppercase tracking-widest">Steady</span>
             </div>
           )}
-          <button onClick={(event) => { event.stopPropagation(); setExpanded((e) => !e); }} aria-expanded={expanded} className="text-white/60 hover:text-white transition-colors bg-transparent border-none cursor-pointer inline-flex items-center justify-center" style={{ minWidth: "44px", minHeight: "44px" }} aria-label={expanded ? "Collapse row detail" : "Expand row detail"}>
-            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </button>
         </div>
       </div>
-
-      {/* ── DESKTOP: Expanded Details ── */}
-      {expanded && (
-        <div className="hidden md:flex items-center gap-8 bg-white/[0.015] border-b border-white/[0.04] font-data text-xs text-white/40"
-             style={{ padding: "1rem 2rem 1rem 6rem" }}>
-          No further persisted detail in this snapshot. Select the row for score history and source breakdown.
-        </div>
-      )}
 
       {/* ── MOBILE: Card layout ── */}
       <div className="flex md:hidden items-center gap-4 border-b border-white/[0.04] last:border-none"
@@ -214,7 +202,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
         <div className="flex flex-col items-end gap-1 flex-shrink-0">
           <div className="flex items-center gap-1.5">
             <span className={`font-data text-lg font-bold tabular-nums ${
-              score >= 85 ? "text-signal" : "text-white/45"
+              score >= 85 ? "text-signal" : "text-white/70"
             }`}>
               {score ?? "—"}
             </span>
@@ -235,7 +223,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
    PlatformBoard — one per data source
    ═══════════════════════════════════════════════════════ */
 
-function PlatformBoard({ platformKey, books, onSelect }) {
+function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks }) {
   const boardRef = useRef(null);
   const config = PLATFORM_CONFIG[platformKey];
   const { Icon } = config;
@@ -257,6 +245,9 @@ function PlatformBoard({ platformKey, books, onSelect }) {
   }, []);
 
   if (sortedBooks.length === 0) {
+    // The cause decides the copy. A filter can empty a board while a current
+    // snapshot exists, so never claim "no snapshot" when books are present.
+    const isFiltered = filteredBy && filteredBy !== "all" && (totalBooks ?? 0) > 0;
     return (
       <div ref={boardRef} className="bg-[#131313] border border-white/[0.07] rounded-2xl overflow-hidden" style={{ padding: "3rem 2rem" }}>
         <div className="flex items-center gap-4 mb-4">
@@ -265,16 +256,21 @@ function PlatformBoard({ platformKey, books, onSelect }) {
           </div>
           <h3 className="font-heading text-lg font-bold text-white">{config.label}</h3>
         </div>
-        {platformKey === "phbookclub" ? (
-          <p className="font-data text-xs text-white/30">
-            No books from r/phbookclub in the latest published snapshot yet. Collection runs every 15 minutes; a snapshot appears after the first successful run.
+        {isFiltered ? (
+          <p className="font-data text-xs text-white/70">
+            No multi-source books from {config.label} in this snapshot. The current filter only shows books
+            observed on two or more sources; clear the filter to see every ranked book.
+          </p>
+        ) : platformKey === "phbookclub" ? (
+          <p className="font-data text-xs text-white/70">
+            No books from r/phbookclub in the latest published snapshot yet. Collection runs every 15 minutes; a book appears after the next successful run.
           </p>
         ) : platformKey === "booktokph" ? (
-          <p className="font-data text-xs text-white/30">
+          <p className="font-data text-xs text-white/70">
             BookTokPH is not configured in production, so no TikTok observations are published. BookPulse does not scrape TikTok. See Methodology for source availability.
           </p>
         ) : (
-          <p className="font-data text-xs text-white/30">
+          <p className="font-data text-xs text-white/70">
             Goodreads is unavailable in production (no supported API route), so no Goodreads observations are published. See Methodology for source availability.
           </p>
         )}
@@ -399,7 +395,7 @@ export default function TrendingBoard({
           <span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-3">
             Philippines.
           </span>
-          <p className="font-data text-xs text-white/40 mt-6 max-w-xl leading-relaxed" style={{ letterSpacing: "0.05em" }}>
+          <p className="font-data text-xs text-white/70 mt-6 max-w-xl leading-relaxed" style={{ letterSpacing: "0.05em" }}>
             Separated by platform where configured. Collected every 15 minutes; the latest published snapshot is shown here.
           </p>
         </div>
@@ -409,9 +405,9 @@ export default function TrendingBoard({
 
         {/* Platform Boards */}
         <div className="flex flex-col" style={{ gap: "4rem", marginTop: "2.5rem" }}>
-          <PlatformBoard platformKey="booktokph" books={booktokph} onSelect={onSelectBook} />
-          <PlatformBoard platformKey="phbookclub" books={phbookclub} onSelect={onSelectBook} />
-          <PlatformBoard platformKey="goodreads" books={goodreads} onSelect={onSelectBook} />
+          <PlatformBoard platformKey="booktokph" books={booktokph} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} />
+          <PlatformBoard platformKey="phbookclub" books={phbookclub} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} />
+          <PlatformBoard platformKey="goodreads" books={goodreads} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} />
         </div>
 
       </div>

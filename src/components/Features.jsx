@@ -73,7 +73,7 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
             </p>
             <p className="font-data text-[11px] text-midgray">{book.author}</p>
             {book.publishedYear != null && (
-              <p className="font-data text-[10px] text-midgray/50 mt-0.5">First published {book.publishedYear}</p>
+              <p className="font-data text-[10px] text-midgray mt-0.5">First published {book.publishedYear}</p>
             )}
           </div>
         </div>
@@ -100,13 +100,13 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
           </div>
         </div>
 
-        {/* Platform Indicators */}
+        {/* Platform Indicators — one dot per configured source that has books */}
         <div className="flex gap-2">
-          {platforms.map((_, i) => (
+          {available.map((p, i) => (
             <div
-              key={i}
+              key={p.key}
               className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${
-                i === activePlatform ? "bg-signal" : "bg-black/10"
+                i === safePlatformIdx ? "bg-signal" : "bg-black/10"
               }`}
             />
           ))}
@@ -116,7 +116,7 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
   );
 }
 
-export default function Features({ booktokph, phbookclub, goodreads }) {
+export default function Features({ booktokph, phbookclub, goodreads, filteredBy, totalBooks }) {
   const sectionRef = useRef(null);
   const cardsRef = useRef(null);
 
@@ -137,17 +137,20 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
 
   const hasAnyBooks = [booktokph, phbookclub, goodreads].some((books) => books?.length);
   if (!hasAnyBooks) {
+    // A filter can empty this section while a current snapshot exists.
+    const isFiltered = filteredBy && filteredBy !== "all" && (totalBooks ?? 0) > 0;
     return (
       <section id="features" className="py-16 md:py-24 bg-paper">
         <div className="container-bp">
           <div className="mb-10 md:mb-14">
             <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
-            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on</h2>
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">A closer look at</h2>
             <h2 className="font-drama text-3xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</h2>
           </div>
           <p className="font-data text-sm text-midgray max-w-xl leading-relaxed">
-            No published snapshot is available yet, so there are no persisted observations to show here.
-            Collection runs every 15 minutes from r/phbookclub; check back after the next successful run.
+            {isFiltered
+              ? "No multi-source books in this snapshot, so this highlight is empty. Clear the filter to see every ranked book."
+              : "No published snapshot is available yet, so there are no persisted observations to show here. Collection runs every 15 minutes from r/phbookclub; check back after the next successful run."}
           </p>
         </div>
       </section>
@@ -159,7 +162,7 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
       <div className="container-bp">
         <div className="mb-10 md:mb-14">
           <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on</h2>
+          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">A closer look at</h2>
           <h2 className="font-drama text-3xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</h2>
         </div>
 

@@ -5,7 +5,6 @@ import gsap from "gsap";
 export default function Hero({ lastUpdated }) {
   const heroRef = useRef(null);
   const line1Ref = useRef(null);
-  const line2Ref = useRef(null);
   const subtitleRef = useRef(null);
   const platformsRef = useRef(null);
   const ctaRef = useRef(null);
@@ -25,8 +24,7 @@ export default function Hero({ lastUpdated }) {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.4 });
       tl.fromTo(line1Ref.current, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" })
-        .fromTo(line2Ref.current, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" }, "-=0.55")
-        .fromTo(subtitleRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, "-=0.3")
+        .fromTo(subtitleRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, "-=0.45")
         .fromTo(platformsRef.current, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, "-=0.15")
         .fromTo(ctaRef.current, { y: 14, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "power2.out" }, "-=0.1")
         .fromTo(metaRef.current, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, "-=0.05");
@@ -58,13 +56,6 @@ export default function Hero({ lastUpdated }) {
               style={{ fontSize: "clamp(3.5rem, 10vw, 8rem)" }}>
             Book<span className="text-signal">Pulse</span>
           </h1>
-        </div>
-        <div className="overflow-hidden mt-2">
-          <span ref={line2Ref} className="block font-heading font-bold text-signal tracking-tighter leading-none sr-only"
-              style={{ fontSize: "clamp(3.5rem, 10vw, 8rem)" }}
-              aria-label="Pulse">
-            Pulse
-          </span>
         </div>
 
         <p ref={subtitleRef}

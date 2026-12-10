@@ -670,3 +670,46 @@ a:focus-visible {
   font-family: var(--font-data);
   color: rgba(245, 243, 238, 0.75);
 }
+
+/* ── Shape-matching skeletons (Suspense fallbacks reserve space) ───────── */
+.skeleton-block {
+  border-radius: var(--radius-panel);
+  border: 2px solid rgba(17, 17, 17, 0.10);
+  background: linear-gradient(
+    100deg,
+    rgba(245, 243, 238, 0.55) 40%,
+    rgba(230, 59, 46, 0.12) 50%,
+    rgba(245, 243, 238, 0.55) 60%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sheen 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-sheen {
+  0% { background-position: 120% 0; }
+  100% { background-position: -80% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block { animation: none; }
+}
+
+/* ── Drawer chart legend ──────────────────────────────────────────────── */
+.detail-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  font: 0.75rem/1.5 var(--font-data);
+}
+
+.detail-legend-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  margin-right: 0.4rem;
+  vertical-align: -0.08rem;
+}

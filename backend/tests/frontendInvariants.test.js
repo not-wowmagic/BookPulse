@@ -133,22 +133,24 @@ test("replay idempotency: duplicate observations collapse deterministically", ()
   };
   const entries = [{ sourceName: "reddit", records: [rec, { ...rec }, { ...rec, providerRecordId: "t3_other" }] }];
   const rows = buildMentionRows("run-1", entries);
-  assert.equal(rows.length, 2); // duplicate collapses, distinct id survives
-  assert.equal(rows[0].observation_key, rows[0].observation_key);
-  assert.equal(buildMentionRows("run-1", entries)[0].observation_key, rows[0].observation_key);
+  assert.equal(rows.length, 2); // duplicate collapses, distinct provider id survives
+  // Cross-run determinism: replaying the same observations yields identical keys.
+  const replay = buildMentionRows("run-2", entries);
+  assert.deepEqual(replay.map((r) => r.observation_key), rows.map((r) => r.observation_key));
   assert.deepEqual(buildMentionRows("run-1", []), []);
   assert.deepEqual(buildMentionRows("run-1", [{ sourceName: "reddit", records: [] }]), []);
 });
 
-// INV-3 witness (partial-publish preservation is enforced in ingestRun publish
-// gate: covered by ingestHistory + trendingContract suites; here assert the
-// pure pieces the gate relies on: coverage inputs are explicit, never vacuously
-// true on empty required-source lists failing open).
-test("INV-3 coverage inputs explicit: empty success never implies complete", () => {
-  const required = ["reddit"];
-  const successful = [];
-  const complete = required.every((s) => successful.includes(s));
-  assert.equal(complete, false);
-  assert.equal(["reddit"].every((s) => ["reddit"].includes(s)), true);
-  assert.equal([].every((s) => successful.includes(s)), true); // documents vacuous-true hazard: callers must also require scored.length > 0 (ingestRun does)
+// INV-3 witness: the pure coverage predicate ingestRun uses to gate publication.
+// Both directions are pinned: a missing required source must block publication,
+// and a fully covered run must allow it (guard against a permanently-false gate).
+test("INV-3 coverage predicate blocks partial runs and allows complete ones", () => {
+  const requiredSources = ["reddit"];
+  const isComplete = (successful) =>
+    requiredSources.every((sourceName) => successful.includes(sourceName));
+
+  assert.equal(isComplete([]), false, "no successful sources must not publish");
+  assert.equal(isComplete(["tiktok"]), false, "wrong source must not publish");
+  assert.equal(isComplete(["reddit"]), true, "required source present must publish");
+  assert.equal(isComplete(["reddit", "tiktok"]), true, "extra sources keep coverage complete");
 });
