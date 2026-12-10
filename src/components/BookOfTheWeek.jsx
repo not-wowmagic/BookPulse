@@ -22,7 +22,7 @@ const SOURCE_LABELS = {
  * BookOfTheWeek — Pinned editorial hero card for the #1 book.
  * Full-bleed cover with gradient overlay, aggregate score, platform badges.
  */
-export default function BookOfTheWeek({ fullFeed }) {
+export default function BookOfTheWeek({ fullFeed, onSelectBook }) {
   const sectionRef = useRef(null);
   const cardRef = useRef(null);
 
@@ -56,6 +56,16 @@ export default function BookOfTheWeek({ fullFeed }) {
           ref={cardRef}
           className="book-of-week-card"
           style={{ opacity: 0 }}
+          role="button"
+          tabIndex={0}
+          aria-label={`View history for ${topBook.title} by ${topBook.author}`}
+          onClick={() => onSelectBook?.(topBook)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              onSelectBook?.(topBook);
+            }
+          }}
         >
           {/* Background gradient */}
           <div className="book-of-week-card__bg" aria-hidden="true" />

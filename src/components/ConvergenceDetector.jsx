@@ -20,7 +20,7 @@ const SOURCE_LABELS = {
 /**
  * ConvergenceDetector — Highlights books trending on 2+ platforms.
  */
-export default function ConvergenceDetector({ fullFeed }) {
+export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
   const sectionRef = useRef(null);
   const cardsRef = useRef(null);
 
@@ -80,7 +80,20 @@ export default function ConvergenceDetector({ fullFeed }) {
         {/* Cards grid */}
         <div ref={cardsRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {convergentBooks.map((book) => (
-            <article key={book.id} className="convergence-card group">
+            <article
+              key={book.id}
+              className="convergence-card group"
+              role="button"
+              tabIndex={0}
+              aria-label={`View history for ${book.title} by ${book.author}`}
+              onClick={() => onSelectBook?.(book)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onSelectBook?.(book);
+                }
+              }}
+            >
               <div className="flex items-start gap-4 mb-4">
                 <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
                 <div className="min-w-0 flex-1">

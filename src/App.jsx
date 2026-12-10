@@ -36,8 +36,7 @@ export default function App() {
   const {
     booktokph, phbookclub, goodreads, fullFeed,
     lastUpdated, status, mode, error,
-    activeVibeFilter, setActiveVibeFilter,
-    isDarkMode, setIsDarkMode,
+    activeVibeFilter, setActiveVibeFilter, filterCounts,
   } = useBookData();
 
   return (
@@ -54,7 +53,7 @@ export default function App() {
       </a>
 
       {/* Navbar (always visible) */}
-      <Navbar isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} status={status} />
+      <Navbar status={status} />
 
       <main>
         {/* Hero loads eagerly — it's above the fold */}
@@ -63,14 +62,14 @@ export default function App() {
         {/* Book of the Week */}
         <ErrorBoundary>
           <Suspense fallback={<SectionSkeleton />}>
-            <BookOfTheWeek fullFeed={fullFeed} />
+            <BookOfTheWeek fullFeed={fullFeed} onSelectBook={setSelectedBook} />
           </Suspense>
         </ErrorBoundary>
 
         {/* Cross-Platform Convergence */}
         <ErrorBoundary>
           <Suspense fallback={<SectionSkeleton />}>
-            <ConvergenceDetector fullFeed={fullFeed} />
+            <ConvergenceDetector fullFeed={fullFeed} onSelectBook={setSelectedBook} />
           </Suspense>
         </ErrorBoundary>
 
@@ -89,6 +88,7 @@ export default function App() {
               error={error}
               activeVibeFilter={activeVibeFilter}
               setActiveVibeFilter={setActiveVibeFilter}
+              filterCounts={filterCounts}
               onSelectBook={setSelectedBook}
             />
           </Suspense>

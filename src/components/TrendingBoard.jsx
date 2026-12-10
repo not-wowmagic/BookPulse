@@ -346,7 +346,7 @@ function PlatformBoard({ platformKey, books, onSelect }) {
 export default function TrendingBoard({
   booktokph, phbookclub, goodreads,
   status, mode, error,
-  activeVibeFilter, setActiveVibeFilter,
+  activeVibeFilter, setActiveVibeFilter, filterCounts,
   onSelectBook,
 }) {
   const sectionRef = useRef(null);
@@ -399,7 +399,7 @@ export default function TrendingBoard({
         </div>
 
         {/* Vibe Filter Bar */}
-        <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} />
+        <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} counts={filterCounts} />
 
         {/* Platform Boards */}
         <div className="flex flex-col" style={{ gap: "4rem", marginTop: "2.5rem" }}>

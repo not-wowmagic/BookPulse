@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Radio, ChevronDown } from "lucide-react";
 import gsap from "gsap";
-import ThemeToggle from "./ThemeToggle";
 
 const SYNC_LABELS = {
   loading: "Loading snapshot",
@@ -11,7 +9,13 @@ const SYNC_LABELS = {
   error: "Snapshot unavailable",
 };
 
-export default function Navbar({ isDarkMode, setIsDarkMode, status }) {
+const NAV_LINKS = [
+  { href: "#trending-board", label: "Trending" },
+  { href: "#source-health", label: "Sources" },
+  { href: "#methodology", label: "Methodology" },
+];
+
+export default function Navbar({ status }) {
   const navRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -48,9 +52,10 @@ export default function Navbar({ isDarkMode, setIsDarkMode, status }) {
       >
         {/* Logo */}
         <a
-          href="#"
+          href="#hero-section"
           id="navbar-logo"
           className="flex items-center gap-1 no-underline"
+          aria-label="BookPulse — back to top"
         >
           <span
             className={`text-lg md:text-xl font-bold tracking-tight font-heading ${
@@ -100,25 +105,20 @@ export default function Navbar({ isDarkMode, setIsDarkMode, status }) {
           className={`w-px h-5 hidden md:block ${scrolled ? "bg-white/20" : "bg-black/15"}`}
         />
 
-        {/* Theme Toggle */}
-        <ThemeToggle isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
-
-        {/* Divider */}
-        <div
-          className={`w-px h-5 hidden md:block ${scrolled ? "bg-white/20" : "bg-black/15"}`}
-        />
-
-        {/* Country Toggle */}
-        <button
-          id="navbar-country"
-          className={`flex items-center gap-1.5 text-xs font-data tracking-wide cursor-pointer bg-transparent border-none hidden md:flex ${
-            scrolled ? "text-white/70" : "text-midgray"
-          }`}
-        >
-          <Radio size={13} />
-          <span>PH</span>
-          <ChevronDown size={12} />
-        </button>
+        {/* Section links — labels match destinations exactly */}
+        <nav aria-label="Sections" className="hidden md:flex items-center gap-5">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className={`inline-flex items-center text-xs font-data tracking-wide no-underline min-h-[44px] px-1 ${
+                scrolled ? "text-white/70 hover:text-white" : "text-midgray hover:text-black"
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </nav>
   );

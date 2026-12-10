@@ -7,10 +7,11 @@ const FILTER_OPTIONS = [
 ];
 
 /**
- * VibeFilterBar — Horizontally scrollable pill bar for vibe-based filtering.
- * Placed at the top of TrendingBoard.
+ * VibeFilterBar — Snapshot filter pills with live counts.
+ * Only filters the contract actually supports (all vs multi-source).
+ * Counts come from the current snapshot; missing counts hide the pill.
  */
-export default function VibeFilterBar({ activeFilter, setActiveFilter }) {
+export default function VibeFilterBar({ activeFilter, setActiveFilter, counts }) {
   const barRef = useRef(null);
 
   useEffect(() => {
@@ -34,15 +35,19 @@ export default function VibeFilterBar({ activeFilter, setActiveFilter }) {
       <div className="vibe-filter-scroll">
         {FILTER_OPTIONS.map((opt) => {
           const isActive = activeFilter === opt.key;
+          const count = counts?.[opt.key];
           return (
             <button
               key={opt.key}
               onClick={() => setActiveFilter(isActive ? "all" : opt.key)}
               className={`vibe-pill ${isActive ? "vibe-pill--active" : ""}`}
               aria-pressed={isActive}
-              aria-label={`Filter by ${opt.label}`}
+              aria-label={`Filter by ${opt.label}${count != null ? `, ${count} books` : ""}`}
             >
               {opt.label}
+              {count != null && (
+                <span className="ml-1 tabular-nums" aria-hidden="true">({count})</span>
+              )}
             </button>
           );
         })}
