@@ -150,4 +150,8 @@ test("INV-3 coverage predicate blocks partial runs and allows complete ones", ()
   assert.equal(hasRequiredSourceCoverage(["reddit"], ["reddit"]), true, "required source present must publish");
   assert.equal(hasRequiredSourceCoverage(["reddit"], ["reddit", "tiktok"]), true, "extra sources keep coverage complete");
   assert.equal(hasRequiredSourceCoverage(["reddit", "tiktok"], ["reddit"]), false, "one missing required source blocks");
+  // Vacuous-true hazard pinned: an empty required-sources list passes trivially,
+  // which is exactly why runIngestion also requires scored.length > 0 before it
+  // replaces trending:latest.
+  assert.equal(hasRequiredSourceCoverage([], []), true, "empty requirement is vacuously true — publish gate must also require books");
 });

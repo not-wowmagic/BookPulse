@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import BookCover from "./BookCover";
 import SnapshotFilterBar from "./SnapshotFilterBar";
-import { SOURCE_DISPLAY } from "../services/sourceMeta";
 import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -45,8 +44,6 @@ const PLATFORM_CONFIG = {
     formatStat: (v) => (typeof v === "number" && v >= 1000 ? `${(v / 1000).toFixed(1)}K` : String(v || 0)),
   },
 };
-
-const PLATFORM_LABELS = SOURCE_DISPLAY;
 
 /* Sanitize text to prevent XSS from any future external data source */
 function sanitize(str) {
@@ -223,7 +220,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
    PlatformBoard — one per data source
    ═══════════════════════════════════════════════════════ */
 
-function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks, unfilteredCount }) {
+function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks, unfilteredCount, status }) {
   const boardRef = useRef(null);
   const config = PLATFORM_CONFIG[platformKey];
   const { Icon } = config;
@@ -271,9 +268,13 @@ function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks, u
             No multi-source books from {config.label} in this snapshot. This filter only shows books
             observed on two or more sources; clear it to see every ranked book.
           </p>
+        ) : status !== "ok" && status !== "stale" ? (
+          <p className="font-data text-xs text-white/70">
+            No books loaded yet. {config.label} is checked against the latest published snapshot every 15 minutes.
+          </p>
         ) : (
           <p className="font-data text-xs text-white/70">
-            No books from {config.label} in the latest published snapshot yet. Collection runs every 15 minutes; a book appears after the next successful run.
+            No books from {config.label} in the latest published snapshot. Collection runs every 15 minutes; a book appears after the next successful run.
           </p>
         )}
       </div>
@@ -407,9 +408,9 @@ export default function TrendingBoard({
 
         {/* Platform Boards */}
         <div className="flex flex-col" style={{ gap: "4rem", marginTop: "2.5rem" }}>
-          <PlatformBoard platformKey="booktokph" books={booktokph} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.booktokph} />
-          <PlatformBoard platformKey="phbookclub" books={phbookclub} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.phbookclub} />
-          <PlatformBoard platformKey="goodreads" books={goodreads} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.goodreads} />
+          <PlatformBoard platformKey="booktokph" books={booktokph} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.booktokph} status={status} />
+          <PlatformBoard platformKey="phbookclub" books={phbookclub} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.phbookclub} status={status} />
+          <PlatformBoard platformKey="goodreads" books={goodreads} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.goodreads} status={status} />
         </div>
 
       </div>

@@ -3,14 +3,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Layers } from "lucide-react";
 import BookCover from "./BookCover";
-import { SOURCE_DISPLAY } from "../services/sourceMeta";
 import { SOURCE_ICONS } from "./sourceIcons";
 import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 
-const SOURCE_LABELS = SOURCE_DISPLAY;
 
 /**
  * ConvergenceDetector — Highlights books trending on 2+ platforms.
@@ -107,7 +105,7 @@ export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
                   return (
                     <span key={src} className="inline-flex items-center gap-1 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-[9px] px-2.5 py-0.5">
                       <SrcIcon size={9} aria-hidden="true" />
-                      {SOURCE_LABELS[src] || src}
+                      {src}
                     </span>
                   );
                 })}

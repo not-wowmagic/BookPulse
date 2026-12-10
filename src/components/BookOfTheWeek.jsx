@@ -3,14 +3,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Crown, Layers } from "lucide-react";
 import BookCover from "./BookCover";
-import { SOURCE_DISPLAY } from "../services/sourceMeta";
 import { SOURCE_ICONS } from "./sourceIcons";
 import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 
-const SOURCE_LABELS = SOURCE_DISPLAY;
 
 /**
  * BookOfTheWeek — Pinned editorial hero card for the #1 book.
@@ -116,7 +114,7 @@ export default function BookOfTheWeek({ fullFeed, onSelectBook }) {
                   return (
                     <span key={src} className="inline-flex items-center gap-1.5 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-[10px] px-3 py-1">
                       <SrcIcon size={10} aria-hidden="true" />
-                      {SOURCE_LABELS[src] || src}
+                      {src}
                     </span>
                   );
                 })}
