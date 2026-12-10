@@ -43,6 +43,22 @@ const indexCss = join(root, "src/index.css");
 const packageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const textOf = (p) => readFileSync(p, "utf8");
 
+/** Code-only view of a source file: strip block and line comments so honest
+ *  explanatory comments naming a missing contract field don't false-positive
+ *  phantom-field probes. (Strings survive; acceptable for these greps.) */
+function codeOnly(t) {
+  return t
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .split("\n")
+    .map((l) => {
+      const i = l.indexOf("//");
+      // Keep URLs (https://) intact; strip true trailing comments only.
+      if (i >= 0 && !l.slice(Math.max(0, i - 5), i + 2).includes("https:")) return l.slice(0, i);
+      return l;
+    })
+    .join("\n");
+}
+
 // ── P1: No fabricated data in frontend ──────────────────────────────────────
 // Forbids Math.random, TELEMETRY, sine-noise velocity curves, seed-hash
 // history generators, generated scoreHistory/delta7d/spreadTimeline.
@@ -57,7 +73,7 @@ const P1_PATTERNS = [
   { re: /\baffiliates\b/, label: "phantom affiliates field (not in contract)" },
 ];
 for (const f of srcJsx) {
-  const t = textOf(f);
+  const t = codeOnly(textOf(f));
   for (const { re, label } of P1_PATTERNS) {
     if (re.test(t)) fail("P1", f, label);
   }
@@ -194,7 +210,7 @@ for (const f of srcJsx) {
 // Phantom fields forbidden anywhere in src/:
 const P7_PHANTOMS = ["velocityScore", "velocity", "isPHAuthor", "vibe", "genre", "trending:"];
 for (const f of srcJsx) {
-  const t = textOf(f);
+  const t = codeOnly(textOf(f));
   for (const name of P7_PHANTOMS) {
     const re = new RegExp(`\\b${name.replace(":", "")}\\b`);
     if (name === "trending:") {
@@ -212,14 +228,14 @@ for (const f of srcJsx) {
 }
 // coverUrl must be the field components pass:
 for (const f of srcJsx) {
-  const t = textOf(f);
+  const t = codeOnly(textOf(f));
   if (/cover=\{book\.cover\}/.test(t) || /cover=\{primary\.cover\}/.test(t)) {
     fail("P7", f, "passes .cover instead of .coverUrl");
   }
 }
 // NYT phantom source in 3 files:
 for (const f of srcJsx) {
-  if (/\bNYT\b/.test(textOf(f))) fail("P7", f, "phantom NYT source label");
+  if (/\bNYT\b/.test(codeOnly(textOf(f)))) fail("P7", f, "phantom NYT source label");
 }
 
 // ── P8: Secrets — no VITE_-prefixed secrets ─────────────────────────────────

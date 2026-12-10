@@ -54,7 +54,7 @@ export default function App() {
       </a>
 
       {/* Navbar (always visible) */}
-      <Navbar isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
+      <Navbar isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} status={status} />
 
       <main>
         {/* Hero loads eagerly — it's above the fold */}
@@ -77,7 +77,7 @@ export default function App() {
         {/* Trending Board (with filters, sparklines, momentum, etc.) */}
         <ErrorBoundary
           title="Trend data unavailable"
-          message="BookPulse couldn't load the live rankings. The data pipeline may need a moment. Try refreshing."
+          message="BookPulse couldn't load the latest published snapshot. The data pipeline may need a moment. Try refreshing."
         >
           <Suspense fallback={<SectionSkeleton />}>
             <TrendingBoard

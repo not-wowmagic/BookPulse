@@ -49,7 +49,6 @@ const PLATFORM_LABELS = {
   TikTok: "BookTokPH",
   Reddit: "r/phbookclub",
   Goodreads: "Goodreads",
-  NYT: "NYT",
 };
 
 /* Sanitize text to prevent XSS from any future external data source */
@@ -64,58 +63,9 @@ function sanitize(str) {
   return withoutControls.replace(/[<>]/g, "").trim();
 }
 
-/* ═══════════════════════════════════════════════════════
-   SpreadTimeline — Expandable "How Did It Spread?" row
-   ═══════════════════════════════════════════════════════ */
-
-function SpreadTimeline({ timeline }) {
-  if (!timeline || timeline.length < 2) return null;
-
-  return (
-    <div className="spread-timeline" role="list" aria-label="Platform spread timeline">
-      <div className="spread-timeline__track">
-        {timeline.map((node, i) => (
-          <div key={node.platform} className="spread-timeline__node" role="listitem">
-            <div className="spread-timeline__dot" />
-            <span className="spread-timeline__label font-data">
-              {PLATFORM_LABELS[node.platform] || node.platform}
-            </span>
-            <span className="spread-timeline__day font-data">
-              Day {node.dayOffset}
-            </span>
-            {i < timeline.length - 1 && <div className="spread-timeline__connector" />}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════
-   BuyLinks — Shopee, Lazada, Fully Booked
-   ═══════════════════════════════════════════════════════ */
-
-function BuyLinks({ affiliates }) {
-  if (!affiliates || affiliates.length === 0) return null;
-
-  return (
-    <div className="buy-links" role="list" aria-label="Buy this book">
-      {affiliates.map((a) => (
-        <a
-          key={a.platform}
-          href={a.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="buy-link font-data"
-          role="listitem"
-        >
-          <ExternalLink size={10} aria-hidden="true" />
-          {a.platform}
-        </a>
-      ))}
-    </div>
-  );
-}
+/* No spread/purchase expansion: /api/trending provides neither a spread
+   timeline nor any affiliate field, and BookPulse is explicitly
+   no-affiliates. Missing stays missing — nothing is synthesized here. */
 
 /* ═══════════════════════════════════════════════════════
    BookRow — Enhanced with sparkline, momentum, badges
@@ -242,10 +192,9 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
 
       {/* ── DESKTOP: Expanded Details ── */}
       {expanded && (
-        <div className="hidden md:flex items-center gap-8 bg-white/[0.015] border-b border-white/[0.04]"
+        <div className="hidden md:flex items-center gap-8 bg-white/[0.015] border-b border-white/[0.04] font-data text-xs text-white/40"
              style={{ padding: "1rem 2rem 1rem 6rem" }}>
-          <SpreadTimeline timeline={book.spreadTimeline} />
-          <BuyLinks affiliates={book.affiliates} />
+          No further persisted detail in this snapshot. Select the row for score history and source breakdown.
         </div>
       )}
 
@@ -324,7 +273,19 @@ function PlatformBoard({ platformKey, books, onSelect }) {
           </div>
           <h3 className="font-heading text-lg font-bold text-white">{config.label}</h3>
         </div>
-        <p className="font-data text-xs text-white/30">No books match the current filter.</p>
+        {platformKey === "phbookclub" ? (
+          <p className="font-data text-xs text-white/30">
+            No books from r/phbookclub in the latest published snapshot yet. Collection runs every 15 minutes; a snapshot appears after the first successful run.
+          </p>
+        ) : platformKey === "booktokph" ? (
+          <p className="font-data text-xs text-white/30">
+            BookTokPH is not configured in production, so no TikTok observations are published. BookPulse does not scrape TikTok. See Methodology for source availability.
+          </p>
+        ) : (
+          <p className="font-data text-xs text-white/30">
+            Goodreads is unavailable in production (no supported API route), so no Goodreads observations are published. See Methodology for source availability.
+          </p>
+        )}
       </div>
     );
   }
@@ -407,7 +368,7 @@ export default function TrendingBoard({
 
   return (
     <section ref={sectionRef} id="trending-board" style={{ paddingTop: "6rem", paddingBottom: "6rem" }} className="bg-black"
-             aria-label="Live book trend rankings for the Philippines">
+             aria-label="Latest published book trend ranking for the Philippines">
       <div className="container-bp">
 
         {(mode === "demo" || status !== "ok") && (
@@ -424,7 +385,7 @@ export default function TrendingBoard({
         <div ref={headerRef} style={{ marginBottom: "2rem" }}>
           <p className="font-data text-xs text-signal uppercase mb-4" style={{ letterSpacing: "0.2em" }}
              aria-hidden="true">
-            // Live Rankings
+            // Latest Published Snapshot
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none text-white">
             Trending in the
@@ -433,7 +394,7 @@ export default function TrendingBoard({
             Philippines.
           </span>
           <p className="font-data text-xs text-white/40 mt-6 max-w-xl leading-relaxed" style={{ letterSpacing: "0.05em" }}>
-            Separated by platform. Ranked by trend velocity. Auto-updated every 60 seconds.
+            Separated by platform where configured. Collected every 15 minutes; the latest published snapshot is shown here.
           </p>
         </div>
 

@@ -3,7 +3,15 @@ import { Radio, ChevronDown } from "lucide-react";
 import gsap from "gsap";
 import ThemeToggle from "./ThemeToggle";
 
-export default function Navbar({ isDarkMode, setIsDarkMode }) {
+const SYNC_LABELS = {
+  loading: "Loading snapshot",
+  warming: "Warming up",
+  ok: "Snapshot current",
+  stale: "Snapshot stale",
+  error: "Snapshot unavailable",
+};
+
+export default function Navbar({ isDarkMode, setIsDarkMode, status }) {
   const navRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -63,17 +71,27 @@ export default function Navbar({ isDarkMode, setIsDarkMode }) {
           className={`w-px h-5 ${scrolled ? "bg-white/20" : "bg-black/15"}`}
         />
 
-        {/* Live Sync */}
-        <div className="flex items-center gap-2" id="navbar-sync">
-          <div className="pulse-dot">
-            <div className="w-2 h-2 rounded-full bg-green-500" />
+        {/* Snapshot status — driven by real API status, never always-green */}
+        <div className="flex items-center gap-2" id="navbar-sync" role="status" aria-label={`Snapshot status: ${SYNC_LABELS[status] || status || "unknown"}`}>
+          <div className={status === "ok" ? "pulse-dot" : undefined}>
+            <div
+              className={`w-2 h-2 rounded-full ${
+                status === "ok"
+                  ? "bg-green-500"
+                  : status === "stale"
+                    ? "bg-amber-500"
+                    : status === "error"
+                      ? "bg-signal"
+                      : "bg-midgray"
+              }`}
+            />
           </div>
           <span
             className={`text-xs font-data tracking-wide hidden sm:inline ${
               scrolled ? "text-white/70" : "text-midgray"
             }`}
           >
-            LIVE SYNC
+            {SYNC_LABELS[status] || "Snapshot unknown"}
           </span>
         </div>
 

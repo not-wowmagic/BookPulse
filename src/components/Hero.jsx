@@ -38,7 +38,7 @@ export default function Hero({ lastUpdated }) {
       ref={heroRef}
       id="hero-section"
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
-      aria-label="BookPulse hero — real-time Filipino book trends"
+      aria-label="BookPulse hero — Filipino book trends from scheduled snapshots"
     >
       {/* Background grid + gradient */}
       <div className="absolute inset-0 bg-black" aria-hidden="true">
@@ -69,15 +69,15 @@ export default function Hero({ lastUpdated }) {
         <p ref={subtitleRef}
            className="font-drama text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white/50 mt-12 md:mt-16 max-w-2xl leading-relaxed"
            style={{ opacity: 0 }}>
-          Real-time book trends from the Filipino reading pulse.
+          Book trends from the Filipino reading pulse, collected on a scheduled cadence.
         </p>
 
         {/* Platform list */}
         <p ref={platformsRef}
            className="font-data text-xs text-white/25 mt-8 tracking-[0.25em] uppercase"
            style={{ opacity: 0 }}
-           aria-label="Data sources: BookTokPH, r/phbookclub, Goodreads">
-          BookTokPH · r/phbookclub · Goodreads
+           aria-label="Data source: r/phbookclub on Reddit">
+          r/phbookclub
         </p>
 
         {/* CTA — mt-12, min 44px touch target */}
@@ -96,11 +96,11 @@ export default function Hero({ lastUpdated }) {
              style={{ opacity: 0 }}
              aria-label={`Last synced at ${formattedTime} Philippine Standard Time`}>
           <Clock size={12} aria-hidden="true" />
-          <span>Last synced: {formattedTime}</span>
+          <span>Latest snapshot: {formattedTime} PHT</span>
           <span className="text-white/10" aria-hidden="true">·</span>
-          <span>Auto-refresh: 60s</span>
+          <span>Collected every 15 minutes</span>
           <span className="text-white/10" aria-hidden="true">·</span>
-          <span>3 platforms</span>
+          <span>r/phbookclub</span>
         </div>
       </div>
 

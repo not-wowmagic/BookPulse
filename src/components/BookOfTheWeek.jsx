@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Crown, Layers, Hash, MessageCircle, BookOpen, Newspaper } from "lucide-react";
+import { Crown, Layers, Hash, MessageCircle, BookOpen } from "lucide-react";
 import BookCover from "./BookCover";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -10,14 +10,12 @@ const SOURCE_ICONS = {
   TikTok: Hash,
   Reddit: MessageCircle,
   Goodreads: BookOpen,
-  NYT: Newspaper,
 };
 
 const SOURCE_LABELS = {
   TikTok: "BookTokPH",
   Reddit: "r/phbookclub",
   Goodreads: "Goodreads",
-  NYT: "NYT",
 };
 
 /**

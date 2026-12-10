@@ -20,11 +20,11 @@ export default function Footer() {
               </span>
             </div>
             <p className="font-data text-xs text-white/25 max-w-xs leading-loose">
-              Real-time book trend aggregator.
+              Book discussion trends from scheduled snapshots.
               <br />
               Philippines-first.
               <br />
-              Tracking BookTokPH · r/phbookclub · Goodreads.
+              Production source: r/phbookclub. Collected every 15 minutes.
             </p>
           </div>
 

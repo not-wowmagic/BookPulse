@@ -11,7 +11,7 @@ const PROTOCOL_CARDS = [
     title: "Ingestion",
     subtitle: "Set it and forget it.",
     description:
-      "Every 6 hours, BookPulse scans BookTokPH hashtags, r/phbookclub threads, and Goodreads shelves. Global data cross-referenced with Philippines-specific signals — trending posts, community upvotes, and local reading communities.",
+      "Every 15 minutes, BookPulse collects authorized records from r/phbookclub. TikTok is not configured and Goodreads has no supported API route, so neither contributes production observations. Only a coverage-complete run publishes a new snapshot.",
     detail: "DATA IN",
     Icon: Download,
     accent: "bg-signal",
@@ -21,7 +21,7 @@ const PROTOCOL_CARDS = [
     title: "Filtering",
     subtitle: "Signal from noise.",
     description:
-      "Not every mention is a trend. Our filters strip promotional spam, bot activity, and recycled content. What remains: genuine reader enthusiasm. Books are scored by velocity — how fast they're gaining real attention, not just volume.",
+      "Not every discussion is a trend. BookPulse scores only persisted observations — current attention, snapshot-to-snapshot movement, and data sufficiency are kept separate, and missing history stays missing rather than being filled in.",
     detail: "PROCESS",
     Icon: Filter,
     accent: "bg-black",
@@ -31,7 +31,7 @@ const PROTOCOL_CARDS = [
     title: "Display",
     subtitle: "Clean. Ad-free. Yours.",
     description:
-      "No affiliate links. No sponsored placements. No algorithmic manipulation. BookPulse renders a clean, brutally honest view of what the Filipino reading community is actually excited about — updated automatically, consumed instantly.",
+      "No affiliate links. No sponsored placements. No algorithmic manipulation. BookPulse shows the latest published snapshot — collection runs every 15 minutes, and a partial run keeps the previous snapshot in place.",
     detail: "DATA OUT",
     Icon: LayoutDashboard,
     accent: "bg-signal",
