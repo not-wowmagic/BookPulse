@@ -288,6 +288,27 @@ for (const f of secretFiles) {
   }
 }
 
+// ── P11: Every in-page anchor resolves to a rendered id ────────────────────
+// Catches nav/footer links pointing at sections that lost their id (the
+// #source-health dead-anchor bug found in Phase 4).
+{
+  const all = [...srcJsx, indexHtml];
+  const ids = new Set();
+  const anchors = [];
+  for (const f of all) {
+    const t = textOf(f);
+    for (const m of t.matchAll(/\bid=["']([A-Za-z][\w-]*)["']/g)) ids.add(m[1]);
+    for (const m of t.matchAll(/href=["'](#[A-Za-z][\w-]*)["']/g)) anchors.push({ file: f, href: m[1] });
+  }
+  for (const { file, href } of anchors) {
+    if (href === "#") {
+      fail("P11", file, 'href="#" (no destination — use a real anchor or a button)');
+      continue;
+    }
+    if (!ids.has(href.slice(1))) fail("P11", file, `anchor ${href} has no matching id in the app`);
+  }
+}
+
 // ── Report ───────────────────────────────────────────────────────────────────
 for (const w of warnings) console.log(`WARN ${w}`);
 if (failures.length) {

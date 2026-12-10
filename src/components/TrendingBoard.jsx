@@ -337,7 +337,7 @@ export default function TrendingBoard({
   booktokph, phbookclub, goodreads,
   status, mode, error,
   activeVibeFilter, setActiveVibeFilter, filterCounts,
-  onSelectBook,
+  onSelectBook, onRetry,
 }) {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
@@ -363,12 +363,27 @@ export default function TrendingBoard({
       <div className="container-bp">
 
         {(mode === "demo" || status !== "ok") && (
-          <div className="mb-8 rounded-2xl border border-signal/30 bg-signal/10 px-5 py-4 font-data text-xs text-white/70" role="status">
+          <div className="mb-8 rounded-2xl border border-signal/30 bg-signal/10 px-5 py-4 font-data text-xs text-white/75" role="status">
             {mode === "demo" && <strong className="mr-2 text-signal">DEMO DATA</strong>}
             {status === "loading" && "Loading the latest published snapshot…"}
-            {status === "warming" && "The pipeline has not published its first snapshot yet."}
+            {status === "warming" && "The pipeline has not published its first snapshot yet. Collection runs every 15 minutes; this page checks for a new snapshot every 5 minutes."}
             {status === "stale" && "Showing the latest known-good snapshot while fresh data is unavailable."}
-            {status === "error" && (error || "Trend data is currently unavailable.")}
+            {status === "error" && (
+              <span className="inline-flex flex-wrap items-center gap-3">
+                <span>Trend data is temporarily unavailable. The latest published ranking could not be loaded.</span>
+                {onRetry && (
+                  <button
+                    type="button"
+                    onClick={() => onRetry()}
+                    className="inline-flex items-center justify-center rounded-full border-2 border-signal bg-transparent px-4 font-heading text-[11px] font-bold uppercase tracking-widest text-signal hover:bg-signal hover:text-white transition-colors"
+                    style={{ minHeight: "44px" }}
+                  >
+                    Retry
+                  </button>
+                )}
+              </span>
+            )}
+            {status !== "error" && error && <span className="sr-only">{error}</span>}
           </div>
         )}
 

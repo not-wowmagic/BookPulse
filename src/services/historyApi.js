@@ -13,8 +13,7 @@ export async function fetchSourceHealth({ signal } = {}) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.message || "Source health is unavailable");
   if (!Array.isArray(payload.sources)) throw new Error("Source health returned an invalid response");
-  return payload;
-}
+  return payload;}
 
 export async function fetchBreakouts({ signal, limit = 10 } = {}) {
   const response = await fetch(`/api/breakouts?limit=${limit}`, { headers: { Accept: "application/json" }, signal });

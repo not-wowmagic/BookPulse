@@ -46,7 +46,7 @@ export default function App() {
   const {
     booktokph, phbookclub, goodreads, fullFeed,
     lastUpdated, status, mode, error,
-    activeVibeFilter, setActiveVibeFilter, filterCounts,
+    activeVibeFilter, setActiveVibeFilter, filterCounts, refreshData,
   } = useBookData();
 
   return (
@@ -88,6 +88,7 @@ export default function App() {
               setActiveVibeFilter={setActiveVibeFilter}
               filterCounts={filterCounts}
               onSelectBook={setSelectedBook}
+              onRetry={refreshData}
             />
           </Suspense>
         </ErrorBoundary>
