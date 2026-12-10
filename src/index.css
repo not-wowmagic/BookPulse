@@ -674,3 +674,10 @@ a:focus-visible {
 .breakout-list button:hover,.breakout-list button:focus-visible { border-color: var(--color-signal); outline: 2px solid transparent; }
 .breakout-list button > span { grid-row: 1 / 5; color: var(--color-signal); font-size: 1.5rem; }
 .breakout-list button p,.breakout-list button small { font-family: var(--font-data); color: rgba(245,243,238,.65); }
+
+/* Shape-matching skeletons (Fix 4) + drawer legend (Fix 3) */
+.skeleton-block { border-radius: 1rem; border: 2px solid rgba(17,17,17,.12); background: linear-gradient(100deg, rgba(245,243,238,.55) 40%, rgba(230,59,46,.10) 50%, rgba(245,243,238,.55) 60%); background-size: 200% 100%; animation: skeleton-sheen 1.6s ease-in-out infinite; }
+@keyframes skeleton-sheen { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
+.detail-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0 0 1rem; padding: 0; font: .75rem/1.5 var(--font-data); }
+.detail-legend-swatch { display: inline-block; width: .75rem; height: .75rem; border-radius: 2px; margin-right: .4rem; vertical-align: -.08rem; }
+
