@@ -282,7 +282,7 @@ for (const f of secretFiles) {
   if (htmlFonts && cssImports.length > 0) {
     fail("P10", indexCss, `@import font loading duplicates index.html <link> (${cssImports.join(", ")})`);
   }
-  if (/IBM\s+Plex\s+Mono/i.test(css) && !/IBM\s+Plex\s+Mono/i.test(html)) {
+  if (/IBM[\s+]+Plex[\s+]+Mono/i.test(css) && !/IBM[\s+]+Plex[\s+]+Mono/i.test(html)) {
     // informational only if the CSS demands a font the HTML never loads
     warn("P10", indexCss, "IBM Plex Mono referenced in CSS but not loaded in index.html");
   }
