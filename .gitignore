@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Tooling artifacts (screenshots, browser sessions) — never commit
+.playwright-mcp/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

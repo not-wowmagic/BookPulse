@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "ingest:once": "node backend/scripts/runIngestOnce.js",
-    "test:backend": "node --test backend/tests/*.test.js"
+    "test:backend": "node --test backend/tests/*.test.js",
+    "check:honesty": "node scripts/check-fe-honesty.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
