@@ -8,6 +8,15 @@ const DEFAULT_WINDOW_HOURS = 24;
 const DEFAULT_MAX_PAGES = 4;
 const PAGE_SIZE = 100;
 const MIN_REMAINING_REQUESTS = 2;
+const DEFAULT_USER_AGENT = "web:bookpulse:1.0 (by /u/bookpulse)";
+const TOKEN_ENDPOINT = "https://www.reddit.com/api/v1/access_token";
+const TOKEN_REFRESH_MARGIN_MS = 60000;
+
+let tokenCache = { key: "", accessToken: "", expiresAtMs: 0 };
+
+export function resetRedditTokenCacheForTests() {
+  tokenCache = { key: "", accessToken: "", expiresAtMs: 0 };
+}
 
 function positiveInteger(value, fallback, maximum) {
   const parsed = Number(value);
@@ -20,6 +29,63 @@ function redditEndpoint(rawEndpoint) {
     throw new Error("Reddit OAuth endpoint must use https://oauth.reddit.com");
   }
   return url;
+}
+
+function tokenCacheKey(env) {
+  return `${env.REDDIT_CLIENT_ID || ""}|${env.REDDIT_TRENDS_ENDPOINT || ""}`;
+}
+
+async function requestRedditAccessToken({ env, fetchImpl, now }) {
+  const authorization = Buffer.from(`${env.REDDIT_CLIENT_ID}:${env.REDDIT_CLIENT_SECRET}`).toString("base64");
+  const payload = await fetchJsonWithRetry(TOKEN_ENDPOINT, {
+    method: "POST",
+    timeoutMs: env.SOURCE_TIMEOUT_MS,
+    retries: env.SOURCE_RETRY_ATTEMPTS,
+    fetchImpl,
+    headers: {
+      Accept: "application/json",
+      Authorization: `Basic ${authorization}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": env.REDDIT_USER_AGENT || DEFAULT_USER_AGENT,
+    },
+    body: new URLSearchParams({ grant_type: "client_credentials" }).toString(),
+  });
+
+  const accessToken = typeof payload?.access_token === "string" ? payload.access_token.trim() : "";
+  const expiresInSeconds = Number(payload?.expires_in);
+  if (!accessToken) throw new Error("Reddit OAuth token response did not include an access token");
+  if (!Number.isFinite(expiresInSeconds) || expiresInSeconds <= 0) {
+    throw new Error("Reddit OAuth token response did not include a positive expires_in");
+  }
+
+  const lifetimeMs = expiresInSeconds * 1000;
+  const marginMs = Math.min(TOKEN_REFRESH_MARGIN_MS, Math.floor(lifetimeMs / 2));
+  tokenCache = {
+    key: tokenCacheKey(env),
+    accessToken,
+    expiresAtMs: now() + lifetimeMs - marginMs,
+  };
+  return accessToken;
+}
+
+async function resolveRedditAccessToken({ env, fetchImpl, now }) {
+  const hasClientId = Boolean(env.REDDIT_CLIENT_ID);
+  const hasClientSecret = Boolean(env.REDDIT_CLIENT_SECRET);
+  if (!hasClientId && !hasClientSecret) {
+    if (env.REDDIT_API_TOKEN) return env.REDDIT_API_TOKEN;
+    throw new Error(
+      "Reddit OAuth token missing (set REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET, or REDDIT_API_TOKEN)"
+    );
+  }
+  if (hasClientId !== hasClientSecret) {
+    throw new Error("Reddit OAuth client credentials incomplete: both REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET are required");
+  }
+
+  const key = tokenCacheKey(env);
+  if (tokenCache.accessToken && tokenCache.key === key && now() < tokenCache.expiresAtMs) {
+    return tokenCache.accessToken;
+  }
+  return requestRedditAccessToken({ env, fetchImpl, now });
 }
 
 function extractBookIdentity(post) {
@@ -108,16 +174,13 @@ function wait(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-export async function fetchRedditSource({ env, logger = () => {}, fetchImpl = fetch }) {
+export async function fetchRedditSource({ env, logger = () => {}, fetchImpl = fetch, now = Date.now }) {
   if (env.BOOKPULSE_MODE === "demo" && env.ALLOW_DEMO_SOURCES) {
     return DEMO_SOURCE_BOOKS.reddit.map((item) => sanitizeExternalBookRecord(item, SOURCE));
   }
 
-  if (!env.REDDIT_API_TOKEN) {
-    throw new Error("Reddit OAuth token missing in production mode");
-  }
-
   const endpoint = redditEndpoint(env.REDDIT_TRENDS_ENDPOINT);
+  const accessToken = await resolveRedditAccessToken({ env, fetchImpl, now });
   const windowHours = positiveInteger(env.REDDIT_COLLECTION_WINDOW_HOURS, DEFAULT_WINDOW_HOURS, 168);
   const maxPages = positiveInteger(env.REDDIT_MAX_PAGES, DEFAULT_MAX_PAGES, 10);
   const capturedAtUtc = new Date().toISOString();
@@ -134,8 +197,8 @@ export async function fetchRedditSource({ env, logger = () => {}, fetchImpl = fe
       fetchImpl,
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${env.REDDIT_API_TOKEN}`,
-        "User-Agent": env.REDDIT_USER_AGENT || "web:bookpulse:1.0 (by /u/bookpulse)",
+        Authorization: `Bearer ${accessToken}`,
+        "User-Agent": env.REDDIT_USER_AGENT || DEFAULT_USER_AGENT,
       },
     });
 

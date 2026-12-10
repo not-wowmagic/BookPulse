@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchRedditSource, normalizeRedditPost } from "../pipeline/sourceAdapters/reddit.js";
+import { fetchRedditSource, normalizeRedditPost, resetRedditTokenCacheForTests } from "../pipeline/sourceAdapters/reddit.js";
 
 const NOW_SECONDS = Math.floor(Date.now() / 1000);
 
@@ -124,4 +124,170 @@ test("honors a rate-limit response through bounded retry", async () => {
   });
   assert.equal(calls, 2);
   assert.equal(records.length, 1);
+});
+
+const TOKEN_URL = "https://www.reddit.com/api/v1/access_token";
+
+function clientEnv(overrides = {}) {
+  return {
+    ...env,
+    REDDIT_API_TOKEN: undefined,
+    REDDIT_CLIENT_ID: "test-client-id",
+    REDDIT_CLIENT_SECRET: "test-client-secret",
+    ...overrides,
+  };
+}
+
+test("acquires a client_credentials token and reuses it across runs", async () => {
+  resetRedditTokenCacheForTests();
+  const tokenRequests = [];
+  const listingHeaders = [];
+  const fetchImpl = async (url, options) => {
+    if (String(url) === TOKEN_URL) {
+      tokenRequests.push(options);
+      return response({ access_token: "fresh-token", expires_in: 3600, token_type: "bearer" });
+    }
+    listingHeaders.push(options.headers.Authorization);
+    return response({ data: { children: [post()], after: null } });
+  };
+
+  const records = await fetchRedditSource({ env: clientEnv(), fetchImpl });
+  assert.equal(records.length, 1);
+  assert.equal(tokenRequests.length, 1);
+  assert.equal(tokenRequests[0].method, "POST");
+  assert.equal(
+    tokenRequests[0].headers.Authorization,
+    `Basic ${Buffer.from("test-client-id:test-client-secret").toString("base64")}`
+  );
+  assert.equal(tokenRequests[0].headers["Content-Type"], "application/x-www-form-urlencoded");
+  assert.equal(tokenRequests[0].body, "grant_type=client_credentials");
+  assert.equal(listingHeaders[0], "Bearer fresh-token");
+
+  await fetchRedditSource({ env: clientEnv(), fetchImpl });
+  assert.equal(tokenRequests.length, 1, "a cached token is reused before expiry");
+  assert.equal(listingHeaders[1], "Bearer fresh-token");
+});
+
+test("refreshes the cached token at the expiry margin, not before it", async () => {
+  resetRedditTokenCacheForTests();
+  const start = 1_000_000;
+  let clock = start;
+  let tokenCalls = 0;
+  const issued = [];
+  const fetchImpl = async (url) => {
+    if (String(url) === TOKEN_URL) {
+      tokenCalls += 1;
+      const token = `token-${tokenCalls}`;
+      issued.push(token);
+      return response({ access_token: token, expires_in: 3600 });
+    }
+    return response({ data: { children: [post()], after: null } });
+  };
+  const run = () => fetchRedditSource({ env: clientEnv(), fetchImpl, now: () => clock });
+
+  await run();
+  assert.equal(tokenCalls, 1);
+
+  clock = start + 3_600_000 - 60_000 - 1;
+  await run();
+  assert.equal(tokenCalls, 1, "a token just inside the margin is still reused");
+
+  clock = start + 3_600_000 - 60_000;
+  await run();
+  assert.equal(tokenCalls, 2, "the token is refreshed at the margin boundary");
+  assert.deepEqual(issued, ["token-1", "token-2"]);
+});
+
+test("rejects token responses without an access token or expiry", async () => {
+  resetRedditTokenCacheForTests();
+  await assert.rejects(
+    fetchRedditSource({ env: clientEnv(), fetchImpl: async () => response({}) }),
+    /did not include an access token/
+  );
+
+  resetRedditTokenCacheForTests();
+  await assert.rejects(
+    fetchRedditSource({
+      env: clientEnv(),
+      fetchImpl: async () => response({ access_token: "still-usable", expires_in: 0 }),
+    }),
+    /positive expires_in/
+  );
+});
+
+test("fails loudly when the token request is rejected and never echoes the secret", async () => {
+  resetRedditTokenCacheForTests();
+  let listingCalls = 0;
+  const error = await fetchRedditSource({
+    env: clientEnv(),
+    fetchImpl: async (url) => {
+      if (String(url) === TOKEN_URL) {
+        return new Response(JSON.stringify({ message: "Unauthorized" }), {
+          status: 401,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      listingCalls += 1;
+      return response({ data: { children: [], after: null } });
+    },
+  }).then(
+    () => null,
+    (caught) => caught
+  );
+
+  assert.ok(error instanceof Error);
+  assert.match(error.message, /401/);
+  assert.equal(listingCalls, 0, "no listing request is sent without a token");
+  assert.equal(error.message.includes("test-client-secret"), false);
+  assert.equal(error.message.includes(Buffer.from("test-client-id:test-client-secret").toString("base64")), false);
+});
+
+test("rejects incomplete client credentials without contacting Reddit", async () => {
+  resetRedditTokenCacheForTests();
+  await assert.rejects(
+    fetchRedditSource({
+      env: clientEnv({ REDDIT_CLIENT_SECRET: undefined }),
+      fetchImpl: () => assert.fail("must not call Reddit without complete credentials"),
+    }),
+    /both REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET/
+  );
+});
+
+test("prefers refreshing client credentials over a configured static token", async () => {
+  resetRedditTokenCacheForTests();
+  let tokenCalls = 0;
+  const listingHeaders = [];
+  const fetchImpl = async (url, options) => {
+    if (String(url) === TOKEN_URL) {
+      tokenCalls += 1;
+      return response({ access_token: "refreshed-token", expires_in: 3600 });
+    }
+    listingHeaders.push(options.headers.Authorization);
+    return response({ data: { children: [post()], after: null } });
+  };
+
+  await fetchRedditSource({
+    env: { ...env, REDDIT_CLIENT_ID: "test-client-id", REDDIT_CLIENT_SECRET: "test-client-secret" },
+    fetchImpl,
+  });
+
+  assert.equal(tokenCalls, 1);
+  assert.deepEqual(listingHeaders, ["Bearer refreshed-token"]);
+});
+
+test("does not reuse a cached token issued for a different client id", async () => {
+  resetRedditTokenCacheForTests();
+  let tokenCalls = 0;
+  const fetchImpl = async (url) => {
+    if (String(url) === TOKEN_URL) {
+      tokenCalls += 1;
+      return response({ access_token: `token-${tokenCalls}`, expires_in: 3600 });
+    }
+    return response({ data: { children: [post()], after: null } });
+  };
+
+  await fetchRedditSource({ env: clientEnv(), fetchImpl });
+  await fetchRedditSource({ env: clientEnv({ REDDIT_CLIENT_ID: "other-client-id" }), fetchImpl });
+
+  assert.equal(tokenCalls, 2, "a token cached for one client is not reused for another");
 });
