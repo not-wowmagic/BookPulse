@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeTrendingResponse } from "../../src/services/trendingApi.js";
-import { buildMentionRows, addSnapshotMovement } from "../pipeline/ingestRun.js";
+import { buildMentionRows, addSnapshotMovement, hasRequiredSourceCoverage } from "../pipeline/ingestRun.js";
 
 /**
  * Witnessed invariants (Fix 7). Every case has empty + populated witnesses.
@@ -141,16 +141,13 @@ test("replay idempotency: duplicate observations collapse deterministically", ()
   assert.deepEqual(buildMentionRows("run-1", [{ sourceName: "reddit", records: [] }]), []);
 });
 
-// INV-3 witness: the pure coverage predicate ingestRun uses to gate publication.
-// Both directions are pinned: a missing required source must block publication,
-// and a fully covered run must allow it (guard against a permanently-false gate).
+// INV-3 witness: asserts the predicate `runIngestion` actually uses to gate
+// publication (imported, not re-implemented, so a change to the real gate fails
+// this test). Both directions pinned: partial blocks, complete allows.
 test("INV-3 coverage predicate blocks partial runs and allows complete ones", () => {
-  const requiredSources = ["reddit"];
-  const isComplete = (successful) =>
-    requiredSources.every((sourceName) => successful.includes(sourceName));
-
-  assert.equal(isComplete([]), false, "no successful sources must not publish");
-  assert.equal(isComplete(["tiktok"]), false, "wrong source must not publish");
-  assert.equal(isComplete(["reddit"]), true, "required source present must publish");
-  assert.equal(isComplete(["reddit", "tiktok"]), true, "extra sources keep coverage complete");
+  assert.equal(hasRequiredSourceCoverage(["reddit"], []), false, "no successful sources must not publish");
+  assert.equal(hasRequiredSourceCoverage(["reddit"], ["tiktok"]), false, "wrong source must not publish");
+  assert.equal(hasRequiredSourceCoverage(["reddit"], ["reddit"]), true, "required source present must publish");
+  assert.equal(hasRequiredSourceCoverage(["reddit"], ["reddit", "tiktok"]), true, "extra sources keep coverage complete");
+  assert.equal(hasRequiredSourceCoverage(["reddit", "tiktok"], ["reddit"]), false, "one missing required source blocks");
 });

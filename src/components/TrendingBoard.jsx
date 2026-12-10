@@ -223,7 +223,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
    PlatformBoard — one per data source
    ═══════════════════════════════════════════════════════ */
 
-function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks }) {
+function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks, unfilteredCount }) {
   const boardRef = useRef(null);
   const config = PLATFORM_CONFIG[platformKey];
   const { Icon } = config;
@@ -245,9 +245,11 @@ function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks })
   }, []);
 
   if (sortedBooks.length === 0) {
-    // The cause decides the copy. A filter can empty a board while a current
-    // snapshot exists, so never claim "no snapshot" when books are present.
-    const isFiltered = filteredBy && filteredBy !== "all" && (totalBooks ?? 0) > 0;
+    // Cause first: an unconfigured/unavailable source stays the real reason even
+    // when a filter is active, because clearing the filter would change nothing.
+    // The filter explanation only applies to a source that actually has books.
+    const sourceHasBooks = (unfilteredCount ?? 0) > 0;
+    const isFiltered = sourceHasBooks && filteredBy && filteredBy !== "all" && (totalBooks ?? 0) > 0;
     return (
       <div ref={boardRef} className="bg-[#131313] border border-white/[0.07] rounded-2xl overflow-hidden" style={{ padding: "3rem 2rem" }}>
         <div className="flex items-center gap-4 mb-4">
@@ -256,22 +258,22 @@ function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks })
           </div>
           <h3 className="font-heading text-lg font-bold text-white">{config.label}</h3>
         </div>
-        {isFiltered ? (
-          <p className="font-data text-xs text-white/70">
-            No multi-source books from {config.label} in this snapshot. The current filter only shows books
-            observed on two or more sources; clear the filter to see every ranked book.
-          </p>
-        ) : platformKey === "phbookclub" ? (
-          <p className="font-data text-xs text-white/70">
-            No books from r/phbookclub in the latest published snapshot yet. Collection runs every 15 minutes; a book appears after the next successful run.
-          </p>
-        ) : platformKey === "booktokph" ? (
+        {platformKey === "booktokph" ? (
           <p className="font-data text-xs text-white/70">
             BookTokPH is not configured in production, so no TikTok observations are published. BookPulse does not scrape TikTok. See Methodology for source availability.
           </p>
-        ) : (
+        ) : platformKey === "goodreads" ? (
           <p className="font-data text-xs text-white/70">
             Goodreads is unavailable in production (no supported API route), so no Goodreads observations are published. See Methodology for source availability.
+          </p>
+        ) : isFiltered ? (
+          <p className="font-data text-xs text-white/70">
+            No multi-source books from {config.label} in this snapshot. This filter only shows books
+            observed on two or more sources; clear it to see every ranked book.
+          </p>
+        ) : (
+          <p className="font-data text-xs text-white/70">
+            No books from {config.label} in the latest published snapshot yet. Collection runs every 15 minutes; a book appears after the next successful run.
           </p>
         )}
       </div>
@@ -332,7 +334,7 @@ function PlatformBoard({ platformKey, books, onSelect, filteredBy, totalBooks })
 export default function TrendingBoard({
   booktokph, phbookclub, goodreads,
   status, mode, error,
-  activeVibeFilter, setActiveVibeFilter, filterCounts,
+  activeVibeFilter, setActiveVibeFilter, filterCounts, unfilteredCounts,
   onSelectBook, onRetry,
 }) {
   const sectionRef = useRef(null);
@@ -405,9 +407,9 @@ export default function TrendingBoard({
 
         {/* Platform Boards */}
         <div className="flex flex-col" style={{ gap: "4rem", marginTop: "2.5rem" }}>
-          <PlatformBoard platformKey="booktokph" books={booktokph} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} />
-          <PlatformBoard platformKey="phbookclub" books={phbookclub} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} />
-          <PlatformBoard platformKey="goodreads" books={goodreads} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} />
+          <PlatformBoard platformKey="booktokph" books={booktokph} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.booktokph} />
+          <PlatformBoard platformKey="phbookclub" books={phbookclub} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.phbookclub} />
+          <PlatformBoard platformKey="goodreads" books={goodreads} onSelect={onSelectBook} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} unfilteredCount={unfilteredCounts?.goodreads} />
         </div>
 
       </div>

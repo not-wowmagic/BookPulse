@@ -1,18 +1,15 @@
 import { useEffect, useRef, useMemo } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Layers, Hash, MessageCircle, BookOpen } from "lucide-react";
+import { Layers } from "lucide-react";
 import BookCover from "./BookCover";
 import { SOURCE_DISPLAY } from "../services/sourceMeta";
+import { SOURCE_ICONS } from "./sourceIcons";
 import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SOURCE_ICONS = {
-  TikTok: Hash,
-  Reddit: MessageCircle,
-  Goodreads: BookOpen,
-};
+
 const SOURCE_LABELS = SOURCE_DISPLAY;
 
 /**

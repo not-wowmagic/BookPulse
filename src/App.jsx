@@ -46,7 +46,7 @@ export default function App() {
   const {
     booktokph, phbookclub, goodreads, fullFeed,
     lastUpdated, status, mode, error,
-    activeVibeFilter, setActiveVibeFilter, filterCounts, refreshData,
+    activeVibeFilter, setActiveVibeFilter, filterCounts, unfilteredCounts, refreshData,
   } = useBookData();
 
   return (
@@ -87,6 +87,7 @@ export default function App() {
               activeVibeFilter={activeVibeFilter}
               setActiveVibeFilter={setActiveVibeFilter}
               filterCounts={filterCounts}
+              unfilteredCounts={unfilteredCounts}
               onSelectBook={setSelectedBook}
               onRetry={refreshData}
             />
