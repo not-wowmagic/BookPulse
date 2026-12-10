@@ -2,6 +2,7 @@ import { useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mail } from "lucide-react";
+import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,17 +16,18 @@ export default function EmailDigest() {
   const cardRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (cardRef.current) {
-        gsap.fromTo(cardRef.current,
-          { y: 30, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: "power3.out",
-            scrollTrigger: { trigger: cardRef.current, start: "top 88%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
+    const el = cardRef.current;
+    if (prefersReducedMotion() || !el) return undefined;
+    gsap.set(el, { opacity: 0, y: 20 });
+    const tween = gsap.to(el, {
+      opacity: 1, y: 0, duration: 0.6, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(el, { clearProps: "opacity,transform" });
+    };
   }, []);
 
   return (
@@ -37,7 +39,7 @@ export default function EmailDigest() {
       aria-label="Weekly email digest — coming soon"
     >
       <div className="container-bp">
-        <div ref={cardRef} className="email-digest-card" style={{ opacity: 0 }}>
+        <div ref={cardRef} className="email-digest-card">
           <div className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-4">

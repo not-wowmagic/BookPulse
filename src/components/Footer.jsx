@@ -19,7 +19,7 @@ export default function Footer() {
                 Pulse
               </span>
             </div>
-            <p className="font-data text-xs text-white/25 max-w-xs leading-loose">
+            <p className="font-data text-xs text-white/60 max-w-xs leading-loose">
               Book discussion trends from scheduled snapshots.
               <br />
               Philippines-first.
@@ -31,7 +31,7 @@ export default function Footer() {
           {/* Links + Back to top */}
           <div className="flex flex-col md:flex-row items-start md:items-center gap-8 md:gap-12">
             <nav aria-label="Footer">
-              <span className="font-data text-[10px] text-white/15 tracking-widest uppercase block mb-3">
+              <span className="font-data text-[10px] text-white/60 tracking-widest uppercase block mb-3">
                 Sections
               </span>
               <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -67,10 +67,10 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-14 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="font-data text-[10px] text-white/12">
+          <p className="font-data text-[10px] text-white/55">
             © 2026 BOOKPULSE. BUILT FOR FILIPINO READERS.
           </p>
-          <p className="font-data text-[10px] text-white/12">
+          <p className="font-data text-[10px] text-white/55">
             NO ADS · NO AFFILIATES · NO NOISE
           </p>
         </div>

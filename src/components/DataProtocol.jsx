@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Download, Filter, LayoutDashboard } from "lucide-react";
+import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,18 +44,18 @@ export default function DataProtocol() {
   const cardsRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = cardsRef.current?.children;
-      if (cards) {
-        gsap.fromTo(Array.from(cards),
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5, ease: "power2.out", stagger: 0.1,
-            scrollTrigger: { trigger: cardsRef.current, start: "top 85%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
+    if (prefersReducedMotion() || !cardsRef.current?.children?.length) return undefined;
+    const cards = Array.from(cardsRef.current.children);
+    gsap.set(cards, { opacity: 0, y: 16 });
+    const tween = gsap.to(cards, {
+      opacity: 1, y: 0, duration: 0.55, ease: "power2.out", stagger: 0.1,
+      scrollTrigger: { trigger: cardsRef.current, start: "top 85%", toggleActions: "play none none none" },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(cards, { clearProps: "opacity,transform" });
+    };
   }, []);
 
   return (

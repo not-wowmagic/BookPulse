@@ -39,6 +39,8 @@ body {
   font-family: var(--font-heading);
   background-color: var(--color-paper);
   color: var(--color-black);
+  /* overflow-x audited in Fix 6: hero/board grids fit 360px; hidden kept
+     only as a guard against decorative absolutely-positioned bleed. */
   overflow-x: hidden;
 }
 
@@ -227,14 +229,14 @@ a:focus-visible {
    NEW COMPONENT STYLES — v2 Features
    ═══════════════════════════════════════════════════ */
 
-/* ── Vibe Filter Bar ───────────────────────────────── */
+/* ── Snapshot Filter Bar ─────────────────────────────── */
 
-.vibe-filter-bar {
+.snapshot-filter-bar {
   position: relative;
   margin-bottom: 0.5rem;
 }
 
-.vibe-filter-scroll {
+.snapshot-filter-scroll {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
@@ -242,9 +244,9 @@ a:focus-visible {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.vibe-filter-scroll::-webkit-scrollbar { display: none; }
+.snapshot-filter-scroll::-webkit-scrollbar { display: none; }
 
-.vibe-pill {
+.snapshot-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -252,7 +254,7 @@ a:focus-visible {
   border-radius: 9999px;
   border: 1.5px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.03);
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.72);
   font-size: 0.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -260,18 +262,18 @@ a:focus-visible {
   cursor: pointer;
   transition: all 0.25s ease;
 }
-.vibe-pill:hover {
+.snapshot-pill:hover {
   border-color: rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.7);
 }
-.vibe-pill--active {
+.snapshot-pill--active {
   border-color: var(--color-signal);
   background: rgba(230, 59, 46, 0.12);
   color: var(--color-signal);
   font-weight: 700;
 }
-.vibe-pill--active:hover {
+.snapshot-pill--active:hover {
   border-color: var(--color-signal);
   background: rgba(230, 59, 46, 0.18);
   color: var(--color-signal);

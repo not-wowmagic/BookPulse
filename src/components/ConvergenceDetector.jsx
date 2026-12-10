@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Layers, Hash, MessageCircle, BookOpen } from "lucide-react";
 import BookCover from "./BookCover";
 import { SOURCE_DISPLAY } from "../services/sourceMeta";
+import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,19 +31,19 @@ export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
   }, [fullFeed]);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = cardsRef.current?.children;
-      if (cards) {
-        gsap.fromTo(Array.from(cards),
-          { y: 30, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.08,
-            scrollTrigger: { trigger: cardsRef.current, start: "top 85%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, [convergentBooks]);
+    if (prefersReducedMotion() || !cardsRef.current?.children?.length) return undefined;
+    const cards = Array.from(cardsRef.current.children);
+    gsap.set(cards, { opacity: 0, y: 20 });
+    const tween = gsap.to(cards, {
+      opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08,
+      scrollTrigger: { trigger: cardsRef.current, start: "top 85%", toggleActions: "play none none none" },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(cards, { clearProps: "opacity,transform" });
+    };
+  }, [convergentBooks.length]);
 
   if (convergentBooks.length === 0) return null;
 
@@ -64,7 +65,7 @@ export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
             <h2 className="font-heading text-2xl md:text-3xl font-bold text-white tracking-tight">
               Cross-Platform Convergence
             </h2>
-            <p className="font-data text-[10px] text-white/30 tracking-wider uppercase mt-1">
+            <p className="font-data text-[10px] text-white/60 tracking-wider uppercase mt-1">
               Books trending on 2+ platforms simultaneously
             </p>
           </div>
@@ -98,7 +99,7 @@ export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
                     {book.title}
                   </p>
                   <p className="font-data text-[10px] text-white/35 truncate mt-1">{book.author}</p>
-                  {book.publishedYear != null && <p className="font-data text-[10px] text-white/20 mt-0.5">{book.publishedYear}</p>}
+                  {book.publishedYear != null && <p className="font-data text-[10px] text-white/55 mt-0.5">{book.publishedYear}</p>}
                 </div>
               </div>
 
@@ -121,7 +122,7 @@ export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
                   <span className="font-data text-2xl font-bold text-signal tabular-nums">
                     {book.trendScore ?? "—"}
                   </span>
-                  <span className="font-data text-[9px] text-white/20">/100</span>
+                  <span className="font-data text-[9px] text-white/55">/100</span>
                 </div>
                 <span className="convergence-badge convergence-badge--card font-data">
                   <Layers size={9} />

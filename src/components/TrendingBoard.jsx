@@ -7,8 +7,9 @@ import {
   ChevronDown, ChevronUp,
 } from "lucide-react";
 import BookCover from "./BookCover";
-import VibeFilterBar from "./VibeFilterBar";
+import SnapshotFilterBar from "./SnapshotFilterBar";
 import { SOURCE_DISPLAY } from "../services/sourceMeta";
+import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,21 +83,20 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
       <div
         className={`hidden md:grid book-grid-v2 group border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200 cursor-pointer`}
         style={{ padding: "1.5rem 2rem" }}
-        role="row"
-        aria-label={`Rank ${rank}: ${safeTitle} by ${safeAuthor}, score ${score}`}
+        aria-label={`Rank ${rank}: ${safeTitle} by ${safeAuthor}, score ${score ?? "not available"}`}
         tabIndex={0}
         onClick={() => onSelect(book)}
         onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(book); } }}
       >
         {/* Col 1: Rank */}
-        <div className="text-right flex items-center justify-end" role="cell">
-          <span className="font-data text-xl font-bold text-white/20 tabular-nums">
+        <div className="text-right flex items-center justify-end">
+          <span className="font-data text-xl font-bold text-white/50 tabular-nums">
             {String(rank).padStart(2, "0")}
           </span>
         </div>
 
         {/* Col 2: Cover + Title + Badges */}
-        <div className="flex items-center gap-4 min-w-0" role="cell">
+        <div className="flex items-center gap-4 min-w-0">
           <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={52} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -113,28 +113,28 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
             <p className="font-data text-[11px] text-white/35 truncate mt-1.5 tracking-wide">
               {safeAuthor}
               {book.publishedYear != null && (
-                <span className="text-white/15"> · {book.publishedYear}</span>
+                <span className="text-white/50"> · {book.publishedYear}</span>
               )}
             </p>
           </div>
         </div>
 
         {/* Col 3: Stat */}
-        <div className="text-right flex items-center justify-end" role="cell">
+        <div className="text-right flex items-center justify-end">
           <span className="font-data text-sm text-white/50 tabular-nums">
             {book.mentions != null ? config.formatStat(book.mentions) : "—"}
           </span>
         </div>
 
         {/* Col 4: previous published snapshot */}
-        <div className="flex items-center justify-center" role="cell">
-          <span className="font-data text-xs text-white/30 tabular-nums">
+        <div className="flex items-center justify-center">
+          <span className="font-data text-xs text-white/60 tabular-nums">
             {book.previousTrendScore ?? "—"}
           </span>
         </div>
 
         {/* Col 5: Momentum Delta */}
-        <div className="flex items-center justify-end gap-1" role="cell">
+        <div className="flex items-center justify-end gap-1">
           {delta > 0 ? (
             <span className="momentum-tag momentum-tag--up font-data">
               <TrendingUp size={10} />
@@ -151,17 +151,17 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
         </div>
 
         {/* Col 6: Score */}
-        <div className="text-right flex items-center justify-end" role="cell">
+        <div className="text-right flex items-center justify-end">
           <span className={`font-data text-xl font-bold tabular-nums ${
             score >= 85 ? "text-signal" : score >= 70 ? "text-white" : "text-white/40"
           }`}>
             {score ?? "—"}
           </span>
-          <span className="font-data text-[9px] text-white/15 ml-0.5">/100</span>
+          <span className="font-data text-[9px] text-white/55 ml-0.5">/100</span>
         </div>
 
         {/* Col 7: Status + Expand */}
-        <div className="flex items-center justify-end gap-2" role="cell">
+        <div className="flex items-center justify-end gap-2">
           {isRising ? (
             <div className="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20"
                  style={{ padding: "0.35rem 0.75rem" }}>
@@ -175,7 +175,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
               <span className="font-data text-[9px] uppercase tracking-widest">Steady</span>
             </div>
           )}
-          <button onClick={(event) => { event.stopPropagation(); setExpanded((e) => !e); }} aria-expanded={expanded} className="text-white/20 hover:text-white/50 transition-colors bg-transparent border-none cursor-pointer inline-flex items-center justify-center" style={{ minWidth: "44px", minHeight: "44px" }} aria-label={expanded ? "Collapse row detail" : "Expand row detail"}>
+          <button onClick={(event) => { event.stopPropagation(); setExpanded((e) => !e); }} aria-expanded={expanded} className="text-white/60 hover:text-white transition-colors bg-transparent border-none cursor-pointer inline-flex items-center justify-center" style={{ minWidth: "44px", minHeight: "44px" }} aria-label={expanded ? "Collapse row detail" : "Expand row detail"}>
             {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         </div>
@@ -191,28 +191,27 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
 
       {/* ── MOBILE: Card layout ── */}
       <div className="flex md:hidden items-center gap-4 border-b border-white/[0.04] last:border-none"
-           style={{ padding: "1.25rem 1.25rem" }}
-           role="row"
+           style={{ padding: "1.25rem 1.25rem", minHeight: "44px" }}
            tabIndex={0}
            onClick={() => onSelect(book)}
            onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(book); } }}
-           aria-label={`Rank ${rank}: ${safeTitle}, score ${score}`}>
-        <span className="font-data text-base font-bold text-white/20 tabular-nums w-8 text-right flex-shrink-0" role="cell">
+           aria-label={`Rank ${rank}: ${safeTitle}, score ${score ?? "not available"}`}>
+        <span className="font-data text-base font-bold text-white/55 tabular-nums w-8 text-right flex-shrink-0">
           {String(rank).padStart(2, "0")}
         </span>
         <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={44} />
-        <div className="flex-1 min-w-0" role="cell">
+        <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
             <p className="font-heading font-semibold text-white text-base truncate leading-tight">
               {safeTitle}
             </p>
             {book.isConvergent && <Layers size={10} className="text-signal flex-shrink-0" aria-label="Trending on multiple platforms" />}
           </div>
-          <p className="font-data text-[10px] text-white/30 truncate mt-1">
+          <p className="font-data text-[10px] text-white/60 truncate mt-1">
             {safeAuthor}
           </p>
         </div>
-        <div className="flex flex-col items-end gap-1 flex-shrink-0" role="cell">
+        <div className="flex flex-col items-end gap-1 flex-shrink-0">
           <div className="flex items-center gap-1.5">
             <span className={`font-data text-lg font-bold tabular-nums ${
               score >= 85 ? "text-signal" : "text-white/45"
@@ -243,15 +242,18 @@ function PlatformBoard({ platformKey, books, onSelect }) {
   const sortedBooks = [...books].sort((a, b) => (b.trendScore ?? -1) - (a.trendScore ?? -1));
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(boardRef.current,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, ease: "power2.out",
-          scrollTrigger: { trigger: boardRef.current, start: "top 88%", toggleActions: "play none none none" }
-        }
-      );
-    }, boardRef);
-    return () => ctx.revert();
+    const el = boardRef.current;
+    if (prefersReducedMotion() || !el) return undefined;
+    gsap.set(el, { opacity: 0, y: 16 });
+    const tween = gsap.to(el, {
+      opacity: 1, y: 0, duration: 0.55, ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(el, { clearProps: "opacity,transform" });
+    };
   }, []);
 
   if (sortedBooks.length === 0) {
@@ -282,7 +284,7 @@ function PlatformBoard({ platformKey, books, onSelect }) {
 
   return (
     <div ref={boardRef} className="bg-[#131313] border border-white/[0.07] rounded-2xl overflow-hidden"
-         role="table" aria-label={`${config.label} trending books`}>
+         aria-label={`${config.label} trending books`}>
 
       {/* Platform Header */}
       <div className="flex items-center gap-6 border-b border-white/[0.07] bg-[#171717]"
@@ -294,11 +296,11 @@ function PlatformBoard({ platformKey, books, onSelect }) {
           <h3 className="font-heading text-xl md:text-2xl font-bold text-white tracking-tight leading-none">
             {config.label}
           </h3>
-          <p className="font-data text-[11px] text-white/35 tracking-wide mt-1.5">
+          <p className="font-data text-[11px] text-white/65 tracking-wide mt-1.5">
             {config.sublabel}
           </p>
         </div>
-        <span className="font-data text-[9px] text-white/20 tracking-widest uppercase hidden sm:block" aria-hidden="true">
+        <span className="font-data text-[9px] text-white/55 tracking-widest uppercase hidden sm:block" aria-hidden="true">
           {sortedBooks.length} titles
         </span>
       </div>
@@ -307,20 +309,18 @@ function PlatformBoard({ platformKey, books, onSelect }) {
       <div
         className="hidden md:grid book-grid-v2 border-b border-white/[0.04] bg-[#151515]"
         style={{ padding: "0.75rem 2rem" }}
-        role="row"
-        aria-hidden="true"
       >
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>#</div>
-        <div className="font-data text-[10px] text-white/25 uppercase pl-1" style={{ letterSpacing: "0.2em" }}>Title</div>
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>{config.statLabel}</div>
-        <div className="text-center font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Previous</div>
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Δ</div>
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Score</div>
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Status</div>
+        <div className="text-right font-data text-[10px] text-white/60 uppercase" style={{ letterSpacing: "0.2em" }}>#</div>
+        <div className="font-data text-[10px] text-white/60 uppercase pl-1" style={{ letterSpacing: "0.2em" }}>Title</div>
+        <div className="text-right font-data text-[10px] text-white/60 uppercase" style={{ letterSpacing: "0.2em" }}>{config.statLabel}</div>
+        <div className="text-center font-data text-[10px] text-white/60 uppercase" style={{ letterSpacing: "0.2em" }}>Previous</div>
+        <div className="text-right font-data text-[10px] text-white/60 uppercase" style={{ letterSpacing: "0.2em" }}>Δ</div>
+        <div className="text-right font-data text-[10px] text-white/60 uppercase" style={{ letterSpacing: "0.2em" }}>Score</div>
+        <div className="text-right font-data text-[10px] text-white/60 uppercase" style={{ letterSpacing: "0.2em" }}>Status</div>
       </div>
 
       {/* Book Rows */}
-      <div role="rowgroup">
+      <div>
         {sortedBooks.map((book, i) => (
           <BookRow key={book.id} book={book} rank={i + 1} config={config} onSelect={onSelect} />
         ))}
@@ -343,17 +343,18 @@ export default function TrendingBoard({
   const headerRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (headerRef.current) {
-        gsap.fromTo(headerRef.current.children,
-          { y: 24, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.08,
-            scrollTrigger: { trigger: headerRef.current, start: "top 85%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
+    if (prefersReducedMotion() || !headerRef.current?.children?.length) return undefined;
+    const items = Array.from(headerRef.current.children);
+    gsap.set(items, { opacity: 0, y: 18 });
+    const tween = gsap.to(items, {
+      opacity: 1, y: 0, duration: 0.6, ease: "power2.out", stagger: 0.08,
+      scrollTrigger: { trigger: headerRef.current, start: "top 85%", toggleActions: "play none none none" },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(items, { clearProps: "opacity,transform" });
+    };
   }, []);
 
   return (
@@ -388,8 +389,8 @@ export default function TrendingBoard({
           </p>
         </div>
 
-        {/* Vibe Filter Bar */}
-        <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} counts={filterCounts} />
+        {/* Snapshot Filter Bar */}
+        <SnapshotFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} counts={filterCounts} />
 
         {/* Platform Boards */}
         <div className="flex flex-col" style={{ gap: "4rem", marginTop: "2.5rem" }}>

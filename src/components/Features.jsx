@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Hash, MessageCircle, BookOpen, TrendingUp } from "lucide-react";
 import BookCover from "./BookCover";
+import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,7 +48,7 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
 
   useEffect(() => {
     if (contentRef.current) {
-      gsap.fromTo(contentRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
+      if (!prefersReducedMotion()) gsap.fromTo(contentRef.current, { opacity: 0.35, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
     }
   }, [activePlatform, activeBookIdx]);
 
@@ -120,15 +121,18 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
   const cardsRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = cardsRef.current?.children;
-      if (!cards) return;
-      gsap.fromTo(cards, { y: 50, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.15,
-        scrollTrigger: { trigger: sectionRef.current, start: "top 75%", toggleActions: "play none none none" },
-      });
-    }, sectionRef);
-    return () => ctx.revert();
+    if (prefersReducedMotion() || !cardsRef.current?.children?.length) return undefined;
+    const cards = Array.from(cardsRef.current.children);
+    gsap.set(cards, { opacity: 0, y: 24 });
+    const tween = gsap.to(cards, {
+      opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.12,
+      scrollTrigger: { trigger: sectionRef.current, start: "top 75%", toggleActions: "play none none none" },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(cards, { clearProps: "opacity,transform" });
+    };
   }, []);
 
   const hasAnyBooks = [booktokph, phbookclub, goodreads].some((books) => books?.length);

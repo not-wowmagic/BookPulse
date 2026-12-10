@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "../utils/motion";
 
 const SYNC_LABELS = {
   loading: "Loading snapshot",
@@ -26,11 +27,13 @@ export default function Navbar({ status }) {
   }, []);
 
   useEffect(() => {
-    gsap.fromTo(
+    if (prefersReducedMotion() || !navRef.current) return undefined;
+    const tween = gsap.fromTo(
       navRef.current,
-      { y: -80, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.3 }
+      { y: -24 },
+      { y: 0, duration: 0.6, ease: "power3.out", delay: 0.15, clearProps: "transform" }
     );
+    return () => { tween.kill(); };
   }, []);
 
   return (
@@ -40,7 +43,6 @@ export default function Navbar({ status }) {
       className={`fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 w-auto max-w-[calc(100vw-2rem)] ${
         scrolled ? "top-3" : "top-5"
       }`}
-      style={{ opacity: 0 }}
     >
       <div
         className={`flex items-center gap-4 md:gap-6 px-5 md:px-8 py-3 md:py-3.5 border-2 border-black transition-all duration-500 ${
@@ -54,7 +56,7 @@ export default function Navbar({ status }) {
         <a
           href="#hero-section"
           id="navbar-logo"
-          className="flex items-center gap-1 no-underline"
+          className="flex items-center no-underline min-h-[44px]"
           aria-label="BookPulse — back to top"
         >
           <span
@@ -62,12 +64,7 @@ export default function Navbar({ status }) {
               scrolled ? "text-white" : "text-black"
             }`}
           >
-            Book
-          </span>
-          <span
-            className="text-lg md:text-xl font-bold tracking-tight font-heading text-signal"
-          >
-            Pulse
+            Book<span className="text-signal">Pulse</span>
           </span>
         </a>
 

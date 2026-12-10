@@ -1,5 +1,6 @@
 import { useRef, useEffect } from "react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "../utils/motion";
 
 const FILTER_OPTIONS = [
   { key: "all", label: "All books" },
@@ -7,32 +8,32 @@ const FILTER_OPTIONS = [
 ];
 
 /**
- * VibeFilterBar — Snapshot filter pills with live counts.
+ * SnapshotFilterBar — Snapshot filter pills with live counts.
  * Only filters the contract actually supports (all vs multi-source).
  * Counts come from the current snapshot; missing counts hide the pill.
  */
-export default function VibeFilterBar({ activeFilter, setActiveFilter, counts }) {
+export default function SnapshotFilterBar({ activeFilter, setActiveFilter, counts }) {
   const barRef = useRef(null);
 
   useEffect(() => {
-    if (barRef.current) {
-      gsap.fromTo(
-        barRef.current,
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }
-      );
-    }
+    const el = barRef.current;
+    if (prefersReducedMotion() || !el) return undefined;
+    gsap.set(el, { opacity: 0, y: 12 });
+    const tween = gsap.to(el, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" });
+    return () => {
+      tween.kill();
+      gsap.set(el, { clearProps: "opacity,transform" });
+    };
   }, []);
 
   return (
     <div
       ref={barRef}
-      className="vibe-filter-bar"
+      className="snapshot-filter-bar"
       role="toolbar"
       aria-label="Filter trend books"
-      style={{ opacity: 0 }}
     >
-      <div className="vibe-filter-scroll">
+      <div className="snapshot-filter-scroll">
         {FILTER_OPTIONS.map((opt) => {
           const isActive = activeFilter === opt.key;
           const count = counts?.[opt.key];
@@ -40,9 +41,10 @@ export default function VibeFilterBar({ activeFilter, setActiveFilter, counts })
             <button
               key={opt.key}
               onClick={() => setActiveFilter(isActive ? "all" : opt.key)}
-              className={`vibe-pill ${isActive ? "vibe-pill--active" : ""}`}
+              className={`snapshot-pill ${isActive ? "snapshot-pill--active" : ""}`}
               aria-pressed={isActive}
               aria-label={`Filter by ${opt.label}${count != null ? `, ${count} books` : ""}`}
+              style={{ minHeight: "44px" }}
             >
               {opt.label}
               {count != null && (
