@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import BookCover from "./BookCover";
 import VibeFilterBar from "./VibeFilterBar";
+import { SOURCE_DISPLAY } from "../services/sourceMeta";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,11 +46,7 @@ const PLATFORM_CONFIG = {
   },
 };
 
-const PLATFORM_LABELS = {
-  TikTok: "BookTokPH",
-  Reddit: "r/phbookclub",
-  Goodreads: "Goodreads",
-};
+const PLATFORM_LABELS = SOURCE_DISPLAY;
 
 /* Sanitize text to prevent XSS from any future external data source */
 function sanitize(str) {
@@ -75,9 +72,9 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
   const [expanded, setExpanded] = useState(false);
   const safeTitle = sanitize(book.title);
   const safeAuthor = sanitize(book.author);
-  const safeGenre = sanitize(book.genre);
-  const score = Number(book.trendScore) || 0;
+  const score = book.trendScore ?? null;
   const delta = book.scoreChange;
+  const isRising = delta != null && delta > 0;
 
   return (
     <>
@@ -112,17 +109,11 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
                   CROSSOVER
                 </span>
               )}
-              {book.isPHAuthor && (
-                <span className="ph-badge font-data" aria-label="Filipino author">
-                  🇵🇭
-                </span>
-              )}
-            </div>
+              </div>
             <p className="font-data text-[11px] text-white/35 truncate mt-1.5 tracking-wide">
               {safeAuthor}
-              <span className="text-white/15"> · {safeGenre}</span>
-              {book.vibe && (
-                <span className="text-white/20"> · {book.vibe}</span>
+              {book.publishedYear != null && (
+                <span className="text-white/15"> · {book.publishedYear}</span>
               )}
             </p>
           </div>
@@ -131,7 +122,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
         {/* Col 3: Stat */}
         <div className="text-right flex items-center justify-end" role="cell">
           <span className="font-data text-sm text-white/50 tabular-nums">
-            {config.formatStat(book[config.statKey] || book.mentions || 0)}
+            {book.mentions != null ? config.formatStat(book.mentions) : "—"}
           </span>
         </div>
 
@@ -164,18 +155,18 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
           <span className={`font-data text-xl font-bold tabular-nums ${
             score >= 85 ? "text-signal" : score >= 70 ? "text-white" : "text-white/40"
           }`}>
-            {score}
+            {score ?? "—"}
           </span>
           <span className="font-data text-[9px] text-white/15 ml-0.5">/100</span>
         </div>
 
         {/* Col 7: Status + Expand */}
         <div className="flex items-center justify-end gap-2" role="cell">
-          {book.trending ? (
+          {isRising ? (
             <div className="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20"
                  style={{ padding: "0.35rem 0.75rem" }}>
               <Zap size={10} fill="currentColor" aria-hidden="true" />
-              <span className="font-data text-[9px] font-bold uppercase tracking-widest">Trending</span>
+              <span className="font-data text-[9px] font-bold uppercase tracking-widest">Rising</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-2 bg-white/[0.04] text-white/30 rounded-full border border-white/8"
@@ -184,7 +175,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
               <span className="font-data text-[9px] uppercase tracking-widest">Steady</span>
             </div>
           )}
-          <button onClick={(event) => { event.stopPropagation(); setExpanded((e) => !e); }} className="text-white/20 hover:text-white/50 transition-colors bg-transparent border-none cursor-pointer p-1" aria-label={expanded ? "Collapse spread and purchase links" : "Expand spread and purchase links"}>
+          <button onClick={(event) => { event.stopPropagation(); setExpanded((e) => !e); }} aria-expanded={expanded} className="text-white/20 hover:text-white/50 transition-colors bg-transparent border-none cursor-pointer inline-flex items-center justify-center" style={{ minWidth: "44px", minHeight: "44px" }} aria-label={expanded ? "Collapse row detail" : "Expand row detail"}>
             {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         </div>
@@ -215,8 +206,7 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
             <p className="font-heading font-semibold text-white text-base truncate leading-tight">
               {safeTitle}
             </p>
-            {book.isConvergent && <Layers size={10} className="text-signal flex-shrink-0" />}
-            {book.isPHAuthor && <span className="text-[10px] flex-shrink-0">🇵🇭</span>}
+            {book.isConvergent && <Layers size={10} className="text-signal flex-shrink-0" aria-label="Trending on multiple platforms" />}
           </div>
           <p className="font-data text-[10px] text-white/30 truncate mt-1">
             {safeAuthor}
@@ -227,9 +217,9 @@ const BookRow = memo(function BookRow({ book, rank, config, onSelect }) {
             <span className={`font-data text-lg font-bold tabular-nums ${
               score >= 85 ? "text-signal" : "text-white/45"
             }`}>
-              {score}
+              {score ?? "—"}
             </span>
-            {book.trending && <Zap size={12} className="text-signal" fill="currentColor" aria-hidden="true" />}
+            {isRising && <Zap size={12} className="text-signal" fill="currentColor" aria-label="Rising since previous snapshot" />}
           </div>
           {delta != null && delta !== 0 && (
             <span className={`font-data text-[9px] ${delta > 0 ? "text-green-400" : "text-red-400"}`}>
@@ -250,7 +240,7 @@ function PlatformBoard({ platformKey, books, onSelect }) {
   const boardRef = useRef(null);
   const config = PLATFORM_CONFIG[platformKey];
   const { Icon } = config;
-  const sortedBooks = [...books].sort((a, b) => (b.trendScore || b.velocityScore || 0) - (a.trendScore || a.velocityScore || 0));
+  const sortedBooks = [...books].sort((a, b) => (b.trendScore ?? -1) - (a.trendScore ?? -1));
 
   useEffect(() => {
     const ctx = gsap.context(() => {

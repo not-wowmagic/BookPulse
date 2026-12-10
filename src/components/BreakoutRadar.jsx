@@ -24,8 +24,8 @@ export default function BreakoutRadar({ onSelectBook }) {
     {state.status === "warming" && <p>No books have sufficient genuine history for breakout analysis yet.</p>}
     {state.items.length > 0 && <ol className="breakout-list">{state.items.map((item) => <li key={item.canonicalKey}>
       <button type="button" onClick={() => onSelectBook(item)}>
-        <span className="font-data">{item.breakoutScore}</span><strong>{item.title}</strong><small>{item.author}</small>
-        <p>{REASONS[item.breakoutReason] || item.breakoutReason}</p><small>Sources: {item.provenance.join(", ")}</small>
+        <span className="font-data">{item.breakoutScore ?? "—"}</span><strong>{item.title}</strong><small>{item.author}</small>
+        <p>{REASONS[item.breakoutReason] || item.breakoutReason || "Breakout evidence available."}</p><small>Sources: {(item.provenance ?? []).join(", ") || "Provenance not recorded"}</small>
       </button>
     </li>)}</ol>}
   </div></section>;

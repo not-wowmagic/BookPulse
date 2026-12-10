@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Crown, Layers, Hash, MessageCircle, BookOpen } from "lucide-react";
 import BookCover from "./BookCover";
+import { SOURCE_DISPLAY } from "../services/sourceMeta";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,11 +13,7 @@ const SOURCE_ICONS = {
   Goodreads: BookOpen,
 };
 
-const SOURCE_LABELS = {
-  TikTok: "BookTokPH",
-  Reddit: "r/phbookclub",
-  Goodreads: "Goodreads",
-};
+const SOURCE_LABELS = SOURCE_DISPLAY;
 
 /**
  * BookOfTheWeek — Pinned editorial hero card for the #1 book.
@@ -97,7 +94,7 @@ export default function BookOfTheWeek({ fullFeed, onSelectBook }) {
               {/* Stats row */}
               <div className="flex items-center justify-center md:justify-start gap-6 mb-6">
                 <div>
-                  <span className="font-data text-3xl font-bold text-signal tabular-nums">{topBook.trendScore || topBook.velocityScore}</span>
+                  <span className="font-data text-3xl font-bold text-signal tabular-nums">{topBook.trendScore ?? "—"}</span>
                   <span className="font-data text-xs text-white/25 ml-1">/100</span>
                   <p className="font-data text-[9px] text-white/30 mt-1 uppercase tracking-wider">Trend Score</p>
                 </div>

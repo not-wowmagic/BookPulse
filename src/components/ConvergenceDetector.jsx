@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Layers, Hash, MessageCircle, BookOpen } from "lucide-react";
 import BookCover from "./BookCover";
+import { SOURCE_DISPLAY } from "../services/sourceMeta";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,11 +12,7 @@ const SOURCE_ICONS = {
   Reddit: MessageCircle,
   Goodreads: BookOpen,
 };
-const SOURCE_LABELS = {
-  TikTok: "BookTokPH",
-  Reddit: "r/phbookclub",
-  Goodreads: "Goodreads",
-};
+const SOURCE_LABELS = SOURCE_DISPLAY;
 
 /**
  * ConvergenceDetector — Highlights books trending on 2+ platforms.
@@ -28,7 +25,7 @@ export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
     if (!fullFeed) return [];
     return fullFeed
       .filter((b) => b.isConvergent)
-      .sort((a, b) => b.platformCount - a.platformCount || (b.trendScore || b.velocityScore || 0) - (a.trendScore || a.velocityScore || 0))
+      .sort((a, b) => (b.platformCount ?? 0) - (a.platformCount ?? 0) || (b.trendScore ?? -1) - (a.trendScore ?? -1))
       .slice(0, 6);
   }, [fullFeed]);
 
@@ -101,7 +98,7 @@ export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
                     {book.title}
                   </p>
                   <p className="font-data text-[10px] text-white/35 truncate mt-1">{book.author}</p>
-                  <p className="font-data text-[10px] text-white/20 mt-0.5">{book.genre}</p>
+                  {book.publishedYear != null && <p className="font-data text-[10px] text-white/20 mt-0.5">{book.publishedYear}</p>}
                 </div>
               </div>
 
@@ -122,7 +119,7 @@ export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
               <div className="flex items-center justify-between">
                 <div className="flex items-baseline gap-1">
                   <span className="font-data text-2xl font-bold text-signal tabular-nums">
-                    {book.trendScore || book.velocityScore}
+                    {book.trendScore ?? "—"}
                   </span>
                   <span className="font-data text-[9px] text-white/20">/100</span>
                 </div>

@@ -20,22 +20,30 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
   const [activeBookIdx, setActiveBookIdx] = useState(0);
   const contentRef = useRef(null);
 
-  const platform = platforms[activePlatform];
-  const book = platform.books[activeBookIdx];
+  // Only platforms with persisted books participate; indices clamp when
+  // data shrinks between refreshes (C-06 witness).
+  const available = platforms.filter((p) => p.books?.length);
+  const safePlatformIdx = Math.min(activePlatform, Math.max(0, available.length - 1));
+  const platform = available[safePlatformIdx] ?? platforms[1];
+  const safeBookIdx = Math.min(activeBookIdx, Math.max(0, (platform.books?.length ?? 1) - 1));
+  const book = platform.books?.[safeBookIdx];
   const PlatIcon = platform.Icon;
 
   useEffect(() => {
     const interval = setInterval(() => {
+      if (document.hidden) return;
       setActiveBookIdx((b) => {
-        if (b >= 2) {
-          setActivePlatform((p) => (p + 1) % 3);
+        const count = platform.books?.length ?? 0;
+        if (count === 0 || b >= count - 1) {
+          setActivePlatform((p) => (p + 1) % Math.max(1, available.length));
           return 0;
         }
         return b + 1;
       });
     }, 3000);
     return () => clearInterval(interval);
-  }, [activePlatform]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safePlatformIdx, platform.books?.length]);
 
   useEffect(() => {
     if (contentRef.current) {
@@ -57,13 +65,15 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
       <div className="flex-1 flex flex-col justify-between" ref={contentRef}>
         {/* Book Info with Cover */}
         <div className="flex gap-4 items-start mb-6">
-          <BookCover cover={book.cover} title={book.title} author={book.author} size={56} />
+          <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
           <div className="min-w-0 flex-1 pt-1">
             <p className="font-drama text-lg leading-tight mb-1">
               {book.title}
             </p>
             <p className="font-data text-[11px] text-midgray">{book.author}</p>
-            <p className="font-data text-[10px] text-midgray/50 mt-0.5">{book.genre}</p>
+            {book.publishedYear != null && (
+              <p className="font-data text-[10px] text-midgray/50 mt-0.5">First published {book.publishedYear}</p>
+            )}
           </div>
         </div>
 
@@ -76,16 +86,16 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-5">
           <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold text-signal">#{activeBookIdx + 1}</p>
+            <p className="font-data text-xl font-bold text-signal">#{safeBookIdx + 1}</p>
             <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Rank</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold">{book.velocity}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Velocity</p>
+            <p className="font-data text-xl font-bold">{book.scoreChange != null ? `${book.scoreChange > 0 ? "+" : ""}${book.scoreChange}` : "—"}</p>
+            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Snapshot Δ</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold">{book.trendScore}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Score</p>
+            <p className="font-data text-xl font-bold">{book.trendScore ?? "—"}</p>
+            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Score /100</p>
           </div>
         </div>
 
