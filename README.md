@@ -34,7 +34,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  C[Vercel cron every 15 minutes] --> RUN[Create ingest run]
+  C[Scheduled collection every 15 minutes] --> RUN[Create ingest run]
   RUN --> SOURCES[Collect bounded source records]
   SOURCES --> STORE[Persist books and idempotent observations]
   STORE --> COVERAGE{Required coverage complete?}
@@ -104,7 +104,7 @@ docs/                        Contracts, feasibility, operations, and audits
 
 - React 19 and Vite 8
 - Tailwind CSS 4 and GSAP 3
-- Vercel Functions/Edge handlers and Vercel Cron
+- Vercel Functions/Edge handlers; scheduled collection through GitHub Actions calling the protected cron endpoint
 - Supabase Postgres with RLS and server-only administrative writes
 - Redis-compatible cache for enrichment and ingestion locking
 - Node's built-in test runner, ESLint 9, and explicit dependency-free boundary validation
@@ -139,7 +139,8 @@ Use [`.env.example`](.env.example) as the complete non-secret template. Importan
 | `SUPABASE_ANON_KEY` | Restricted edge read access | Only under configured RLS/grants |
 | `SUPABASE_SERVICE_ROLE_KEY` | Database administration and ingestion writes | **No** |
 | `CRON_SECRET` | Protects manual/scheduled ingestion | **No** |
-| `REDDIT_API_TOKEN`, `REDDIT_USER_AGENT` | Authorized Reddit collection | **No** |
+| `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | Authorized Reddit collection with automatic token refresh | **No** |
+| `REDDIT_API_TOKEN`, `REDDIT_USER_AGENT` | Static Reddit token fallback when client credentials are absent | **No** |
 | `REDIS_URL` / REST credentials | Cache and distributed ingestion lock | **No** |
 | `ADMIN_EDIT_TOKEN` | Cover override administration | **No** |
 
@@ -165,7 +166,7 @@ Run one controlled ingestion only after the database is migrated and required se
 npm run ingest:once
 ```
 
-The deployed cron invokes `/api/cron/ingest` every 15 minutes. Manual HTTP invocation requires `Authorization: Bearer <CRON_SECRET>`. After the first run, verify that `ingest_runs` is finalized, observation replay is idempotent, and only a coverage-complete run updates the read model.
+The scheduled collection workflow (`.github/workflows/collection.yml`) invokes `/api/cron/ingest` every 15 minutes. It runs from the repository's default branch and requires the `CRON_SECRET` Actions secret. Set the optional `VERCEL_BYPASS_SECRET` secret only when the target deployment is protected by Vercel Authentication (for example a preview URL); leave it unset for the default project domain. Set the optional `BOOKPULSE_BASE_URL` Actions variable to target a different deployment host. GitHub schedules are best-effort and pause after 60 days without repository activity, so a stalled job surfaces as snapshot age and source health rather than as an instantaneous-collection claim. Manual HTTP invocation requires `Authorization: Bearer <CRON_SECRET>`. After the first run, verify that `ingest_runs` is finalized, observation replay is idempotent, and only a coverage-complete run updates the read model.
 
 ## Verification
 
@@ -192,9 +193,10 @@ The backend command runs `backend/tests/*.test.js` with Node's built-in test run
 
 1. Apply and verify migrations in the intended Supabase project.
 2. Configure server-only variables from `.env.example` in Vercel; do not use `VITE_` for secrets.
-3. Deploy, then invoke one controlled protected ingestion.
-4. Verify finalized runs, idempotent replay, latest book state, snapshot coverage policy, and all public APIs.
-5. Simulate one provider failure and confirm the prior snapshot remains available while source health reports the outage.
+3. Add the repository Actions secret `CRON_SECRET` (matching the deployment), and optionally `VERCEL_BYPASS_SECRET` and the `BOOKPULSE_BASE_URL` variable. The default target is the live production deployment, so the workflow only reaches the endpoint once that deployment includes it.
+4. Deploy, then invoke one controlled protected ingestion.
+5. Verify finalized runs, idempotent replay, latest book state, snapshot coverage policy, and all public APIs.
+6. Simulate one provider failure and confirm the prior snapshot remains available while source health reports the outage.
 
 Do not claim a deployment verified until these checks have run against that deployment.
 
