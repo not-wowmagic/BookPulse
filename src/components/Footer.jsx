@@ -19,30 +19,36 @@ export default function Footer() {
                 Pulse
               </span>
             </div>
-            <p className="font-data text-xs text-white/25 max-w-xs leading-loose">
-              Real-time book trend aggregator.
+            <p className="font-data text-xs text-white/60 max-w-xs leading-loose">
+              Book discussion trends from scheduled snapshots.
               <br />
               Philippines-first.
               <br />
-              Tracking BookTokPH · r/phbookclub · Goodreads.
+              Production source: r/phbookclub. Collected every 15 minutes.
             </p>
           </div>
 
           {/* Links + Back to top */}
           <div className="flex flex-col md:flex-row items-start md:items-center gap-8 md:gap-12">
-            <nav aria-label="Data source links">
-              <span className="font-data text-[10px] text-white/15 tracking-widest uppercase block mb-3">
-                Data Sources
+            <nav aria-label="Footer">
+              <span className="font-data text-[10px] text-white/60 tracking-widest uppercase block mb-3">
+                Sections
               </span>
-              <div className="flex gap-5">
-                <span className="font-data text-xs text-white/40 hover:text-signal transition-colors cursor-pointer">
-                  BookTokPH
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <a href="#trending-board" className="font-data text-xs text-white/60 hover:text-signal transition-colors inline-flex items-center min-h-[44px]">
+                  Trending
+                </a>
+                <a href="#source-health" className="font-data text-xs text-white/60 hover:text-signal transition-colors inline-flex items-center min-h-[44px]">
+                  Source health
+                </a>
+                <a href="#methodology" className="font-data text-xs text-white/60 hover:text-signal transition-colors inline-flex items-center min-h-[44px]">
+                  Methodology
+                </a>
+                <span className="font-data text-xs text-white/40 inline-flex items-center min-h-[44px]" title="TikTok is not configured in production">
+                  BookTokPH (not configured)
                 </span>
-                <span className="font-data text-xs text-white/40 hover:text-signal transition-colors cursor-pointer">
-                  r/phbookclub
-                </span>
-                <span className="font-data text-xs text-white/40 hover:text-signal transition-colors cursor-pointer">
-                  Goodreads
+                <span className="font-data text-xs text-white/40 inline-flex items-center min-h-[44px]" title="Goodreads has no supported API route">
+                  Goodreads (unavailable)
                 </span>
               </div>
             </nav>
@@ -61,10 +67,10 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-14 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="font-data text-[10px] text-white/12">
+          <p className="font-data text-[10px] text-white/55">
             © 2026 BOOKPULSE. BUILT FOR FILIPINO READERS.
           </p>
-          <p className="font-data text-[10px] text-white/12">
+          <p className="font-data text-[10px] text-white/55">
             NO ADS · NO AFFILIATES · NO NOISE
           </p>
         </div>

@@ -1,28 +1,19 @@
 import { useEffect, useRef, useMemo } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Layers, Hash, MessageCircle, BookOpen, Newspaper } from "lucide-react";
+import { Layers } from "lucide-react";
 import BookCover from "./BookCover";
+import { SOURCE_ICONS } from "./sourceIcons";
+import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SOURCE_ICONS = {
-  TikTok: Hash,
-  Reddit: MessageCircle,
-  Goodreads: BookOpen,
-  NYT: Newspaper,
-};
-const SOURCE_LABELS = {
-  TikTok: "BookTokPH",
-  Reddit: "r/phbookclub",
-  Goodreads: "Goodreads",
-  NYT: "NYT",
-};
+
 
 /**
  * ConvergenceDetector — Highlights books trending on 2+ platforms.
  */
-export default function ConvergenceDetector({ fullFeed }) {
+export default function ConvergenceDetector({ fullFeed, onSelectBook }) {
   const sectionRef = useRef(null);
   const cardsRef = useRef(null);
 
@@ -30,24 +21,24 @@ export default function ConvergenceDetector({ fullFeed }) {
     if (!fullFeed) return [];
     return fullFeed
       .filter((b) => b.isConvergent)
-      .sort((a, b) => b.platformCount - a.platformCount || (b.trendScore || b.velocityScore || 0) - (a.trendScore || a.velocityScore || 0))
+      .sort((a, b) => (b.platformCount ?? 0) - (a.platformCount ?? 0) || (b.trendScore ?? -1) - (a.trendScore ?? -1))
       .slice(0, 6);
   }, [fullFeed]);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = cardsRef.current?.children;
-      if (cards) {
-        gsap.fromTo(Array.from(cards),
-          { y: 30, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.08,
-            scrollTrigger: { trigger: cardsRef.current, start: "top 85%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, [convergentBooks]);
+    if (prefersReducedMotion() || !cardsRef.current?.children?.length) return undefined;
+    const cards = Array.from(cardsRef.current.children);
+    gsap.set(cards, { opacity: 0, y: 20 });
+    const tween = gsap.to(cards, {
+      opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08,
+      scrollTrigger: { trigger: cardsRef.current, start: "top 85%", toggleActions: "play none none none" },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(cards, { clearProps: "opacity,transform" });
+    };
+  }, [convergentBooks.length]);
 
   if (convergentBooks.length === 0) return null;
 
@@ -69,7 +60,7 @@ export default function ConvergenceDetector({ fullFeed }) {
             <h2 className="font-heading text-2xl md:text-3xl font-bold text-white tracking-tight">
               Cross-Platform Convergence
             </h2>
-            <p className="font-data text-[10px] text-white/30 tracking-wider uppercase mt-1">
+            <p className="font-data text-[10px] text-white/60 tracking-wider uppercase mt-1">
               Books trending on 2+ platforms simultaneously
             </p>
           </div>
@@ -82,7 +73,20 @@ export default function ConvergenceDetector({ fullFeed }) {
         {/* Cards grid */}
         <div ref={cardsRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {convergentBooks.map((book) => (
-            <article key={book.id} className="convergence-card group">
+            <article
+              key={book.id}
+              className="convergence-card group"
+              role="button"
+              tabIndex={0}
+              aria-label={`View history for ${book.title} by ${book.author}`}
+              onClick={() => onSelectBook?.(book)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onSelectBook?.(book);
+                }
+              }}
+            >
               <div className="flex items-start gap-4 mb-4">
                 <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
                 <div className="min-w-0 flex-1">
@@ -90,7 +94,7 @@ export default function ConvergenceDetector({ fullFeed }) {
                     {book.title}
                   </p>
                   <p className="font-data text-[10px] text-white/35 truncate mt-1">{book.author}</p>
-                  <p className="font-data text-[10px] text-white/20 mt-0.5">{book.genre}</p>
+                  {book.publishedYear != null && <p className="font-data text-[10px] text-white/55 mt-0.5">{book.publishedYear}</p>}
                 </div>
               </div>
 
@@ -101,7 +105,7 @@ export default function ConvergenceDetector({ fullFeed }) {
                   return (
                     <span key={src} className="inline-flex items-center gap-1 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-[9px] px-2.5 py-0.5">
                       <SrcIcon size={9} aria-hidden="true" />
-                      {SOURCE_LABELS[src] || src}
+                      {src}
                     </span>
                   );
                 })}
@@ -111,9 +115,9 @@ export default function ConvergenceDetector({ fullFeed }) {
               <div className="flex items-center justify-between">
                 <div className="flex items-baseline gap-1">
                   <span className="font-data text-2xl font-bold text-signal tabular-nums">
-                    {book.trendScore || book.velocityScore}
+                    {book.trendScore ?? "—"}
                   </span>
-                  <span className="font-data text-[9px] text-white/20">/100</span>
+                  <span className="font-data text-[9px] text-white/55">/100</span>
                 </div>
                 <span className="convergence-badge convergence-badge--card font-data">
                   <Layers size={9} />

@@ -17,16 +17,26 @@ const SourceHealth = lazy(() => import("./components/SourceHealth"));
 const Methodology = lazy(() => import("./components/Methodology"));
 const BreakoutRadar = lazy(() => import("./components/BreakoutRadar"));
 
-/* Minimal loading skeleton reused by Suspense boundaries */
-function SectionSkeleton() {
+/* Shape-matching skeletons reserve layout space (no spinner-only CLS).
+   Previous snapshot stays visible while polling; these only cover the
+   initial lazy-chunk load. */
+function SectionSkeleton({ label = "Loading section", lines = 3 }) {
   return (
     <div
-      className="flex items-center justify-center"
-      style={{ minHeight: "24rem" }}
+      className="container-bp"
+      style={{ paddingTop: "4rem", paddingBottom: "4rem" }}
       role="status"
-      aria-label="Loading section"
+      aria-label={label}
     >
-      <div className="w-6 h-6 border-2 border-signal border-t-transparent rounded-full animate-spin" />
+      <div className="skeleton-block" style={{ width: "38%", height: "1.5rem", marginBottom: "1rem" }} />
+      {Array.from({ length: lines }).map((_, i) => (
+        <div
+          key={i}
+          className="skeleton-block"
+          style={{ width: "100%", height: "4.5rem", marginBottom: "1rem" }}
+        />
+      ))}
+      <span className="sr-only">{label}</span>
     </div>
   );
 }
@@ -36,8 +46,7 @@ export default function App() {
   const {
     booktokph, phbookclub, goodreads, fullFeed,
     lastUpdated, status, mode, error,
-    activeVibeFilter, setActiveVibeFilter,
-    isDarkMode, setIsDarkMode,
+    activeVibeFilter, setActiveVibeFilter, filterCounts, unfilteredCounts, refreshData,
   } = useBookData();
 
   return (
@@ -54,32 +63,20 @@ export default function App() {
       </a>
 
       {/* Navbar (always visible) */}
-      <Navbar isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
+      <Navbar status={status} />
 
       <main>
-        {/* Hero loads eagerly — it's above the fold */}
+        {/* Hero loads eagerly — value, freshness, and data path above the fold */}
         <Hero lastUpdated={lastUpdated} />
 
-        {/* Book of the Week */}
-        <ErrorBoundary>
-          <Suspense fallback={<SectionSkeleton />}>
-            <BookOfTheWeek fullFeed={fullFeed} />
-          </Suspense>
-        </ErrorBoundary>
-
-        {/* Cross-Platform Convergence */}
-        <ErrorBoundary>
-          <Suspense fallback={<SectionSkeleton />}>
-            <ConvergenceDetector fullFeed={fullFeed} />
-          </Suspense>
-        </ErrorBoundary>
-
-        {/* Trending Board (with filters, sparklines, momentum, etc.) */}
+        {/* Trending Board first: data must be reachable without hunting.
+            Book of the Week / Convergence follow as summaries of the same
+            snapshot (progressive disclosure: row → detail drawer). */}
         <ErrorBoundary
           title="Trend data unavailable"
-          message="BookPulse couldn't load the live rankings. The data pipeline may need a moment. Try refreshing."
+          message="BookPulse couldn't load the latest published snapshot. The data pipeline may need a moment. Try refreshing."
         >
-          <Suspense fallback={<SectionSkeleton />}>
+          <Suspense fallback={<SectionSkeleton label="Loading trending books" lines={4} />}>
             <TrendingBoard
               booktokph={booktokph}
               phbookclub={phbookclub}
@@ -89,34 +86,46 @@ export default function App() {
               error={error}
               activeVibeFilter={activeVibeFilter}
               setActiveVibeFilter={setActiveVibeFilter}
+              filterCounts={filterCounts}
+              unfilteredCounts={unfilteredCounts}
               onSelectBook={setSelectedBook}
+              onRetry={refreshData}
             />
           </Suspense>
         </ErrorBoundary>
 
-        <ErrorBoundary><Suspense fallback={<SectionSkeleton />}><SourceHealth /></Suspense></ErrorBoundary>
-
-        <ErrorBoundary><Suspense fallback={<SectionSkeleton />}><BreakoutRadar onSelectBook={setSelectedBook} /></Suspense></ErrorBoundary>
-
-        <ErrorBoundary><Suspense fallback={<SectionSkeleton />}><Methodology /></Suspense></ErrorBoundary>
-
-        {/* Features (existing) */}
         <ErrorBoundary>
-          <Suspense fallback={<SectionSkeleton />}>
-            <Features booktokph={booktokph} phbookclub={phbookclub} goodreads={goodreads} />
+          <Suspense fallback={<SectionSkeleton label="Loading book of the week" lines={1} />}>
+            <BookOfTheWeek fullFeed={fullFeed} onSelectBook={setSelectedBook} />
           </Suspense>
         </ErrorBoundary>
 
-        {/* Data Protocol (existing) */}
         <ErrorBoundary>
-          <Suspense fallback={<SectionSkeleton />}>
+          <Suspense fallback={<SectionSkeleton label="Loading cross-platform highlights" lines={2} />}>
+            <ConvergenceDetector fullFeed={fullFeed} onSelectBook={setSelectedBook} />
+          </Suspense>
+        </ErrorBoundary>
+
+        <ErrorBoundary><Suspense fallback={<SectionSkeleton label="Loading source health" lines={2} />}><SourceHealth /></Suspense></ErrorBoundary>
+
+        <ErrorBoundary><Suspense fallback={<SectionSkeleton label="Loading breakout radar" lines={2} />}><BreakoutRadar onSelectBook={setSelectedBook} /></Suspense></ErrorBoundary>
+
+        <ErrorBoundary><Suspense fallback={<SectionSkeleton label="Loading methodology" lines={3} />}><Methodology /></Suspense></ErrorBoundary>
+
+        <ErrorBoundary>
+          <Suspense fallback={<SectionSkeleton label="Loading trend highlights" lines={1} />}>
+            <Features booktokph={booktokph} phbookclub={phbookclub} goodreads={goodreads} filteredBy={activeVibeFilter} totalBooks={filterCounts?.all} />
+          </Suspense>
+        </ErrorBoundary>
+
+        <ErrorBoundary>
+          <Suspense fallback={<SectionSkeleton label="Loading how BookPulse works" lines={2} />}>
             <DataProtocol />
           </Suspense>
         </ErrorBoundary>
 
-        {/* Email Digest */}
         <ErrorBoundary>
-          <Suspense fallback={<SectionSkeleton />}>
+          <Suspense fallback={<SectionSkeleton label="Loading digest signup" lines={1} />}>
             <EmailDigest />
           </Suspense>
         </ErrorBoundary>

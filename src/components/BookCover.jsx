@@ -2,11 +2,19 @@ import { useState, useRef, useCallback } from "react";
 
 /**
  * BookCover — displays a book cover image with styled fallback.
- * Uses the hardcoded cover URL from the book data.
- * Detects Open Library's 1x1 transparent pixel "no cover" response via onLoad check.
+ * Uses the coverUrl from the API payload. Detects Open Library's 1x1
+ * transparent pixel "no cover" response via onLoad check.
+ * Fallback resets whenever the cover prop changes (C-07 witness).
  */
 export default function BookCover({ cover, title, author, size = 48 }) {
   const [showFallback, setShowFallback] = useState(!cover);
+  const [prevCover, setPrevCover] = useState(cover);
+
+  // Reset fallback when the cover prop changes (render-phase adjustment).
+  if (cover !== prevCover) {
+    setPrevCover(cover);
+    setShowFallback(!cover);
+  }
   const imgRef = useRef(null);
 
   const w = size;
@@ -25,7 +33,7 @@ export default function BookCover({ cover, title, author, size = 48 }) {
     setShowFallback(true);
   }, []);
 
-  const stamp = cover ? "STILL SEARCHING" : "MISSING DATA";
+  const stamp = cover ? "COVER NOT FOUND" : "NO COVER ON RECORD";
   const isSignalTheme = ((title || "").length % 2) === 0;
 
   // Fallback placeholder

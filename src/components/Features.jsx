@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Hash, MessageCircle, BookOpen, TrendingUp } from "lucide-react";
-import { TELEMETRY_MESSAGES } from "../data/books";
 import BookCover from "./BookCover";
+import { prefersReducedMotion } from "../utils/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,26 +21,34 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
   const [activeBookIdx, setActiveBookIdx] = useState(0);
   const contentRef = useRef(null);
 
-  const platform = platforms[activePlatform];
-  const book = platform.books[activeBookIdx];
+  // Only platforms with persisted books participate; indices clamp when
+  // data shrinks between refreshes (C-06 witness).
+  const available = platforms.filter((p) => p.books?.length);
+  const safePlatformIdx = Math.min(activePlatform, Math.max(0, available.length - 1));
+  const platform = available[safePlatformIdx] ?? platforms[1];
+  const safeBookIdx = Math.min(activeBookIdx, Math.max(0, (platform.books?.length ?? 1) - 1));
+  const book = platform.books?.[safeBookIdx];
   const PlatIcon = platform.Icon;
 
   useEffect(() => {
     const interval = setInterval(() => {
+      if (document.hidden) return;
       setActiveBookIdx((b) => {
-        if (b >= 2) {
-          setActivePlatform((p) => (p + 1) % 3);
+        const count = platform.books?.length ?? 0;
+        if (count === 0 || b >= count - 1) {
+          setActivePlatform((p) => (p + 1) % Math.max(1, available.length));
           return 0;
         }
         return b + 1;
       });
     }, 3000);
     return () => clearInterval(interval);
-  }, [activePlatform]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safePlatformIdx, platform.books?.length]);
 
   useEffect(() => {
     if (contentRef.current) {
-      gsap.fromTo(contentRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
+      if (!prefersReducedMotion()) gsap.fromTo(contentRef.current, { opacity: 0.35, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
     }
   }, [activePlatform, activeBookIdx]);
 
@@ -58,13 +66,15 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
       <div className="flex-1 flex flex-col justify-between" ref={contentRef}>
         {/* Book Info with Cover */}
         <div className="flex gap-4 items-start mb-6">
-          <BookCover cover={book.cover} title={book.title} author={book.author} size={56} />
+          <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
           <div className="min-w-0 flex-1 pt-1">
             <p className="font-drama text-lg leading-tight mb-1">
               {book.title}
             </p>
             <p className="font-data text-[11px] text-midgray">{book.author}</p>
-            <p className="font-data text-[10px] text-midgray/50 mt-0.5">{book.genre}</p>
+            {book.publishedYear != null && (
+              <p className="font-data text-[10px] text-midgray mt-0.5">First published {book.publishedYear}</p>
+            )}
           </div>
         </div>
 
@@ -77,26 +87,26 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-5">
           <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold text-signal">#{activeBookIdx + 1}</p>
+            <p className="font-data text-xl font-bold text-signal">#{safeBookIdx + 1}</p>
             <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Rank</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold">{book.velocity}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Velocity</p>
+            <p className="font-data text-xl font-bold">{book.scoreChange != null ? `${book.scoreChange > 0 ? "+" : ""}${book.scoreChange}` : "—"}</p>
+            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Snapshot Δ</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold">{book.trendScore}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Score</p>
+            <p className="font-data text-xl font-bold">{book.trendScore ?? "—"}</p>
+            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Score /100</p>
           </div>
         </div>
 
-        {/* Platform Indicators */}
+        {/* Platform Indicators — one dot per configured source that has books */}
         <div className="flex gap-2">
-          {platforms.map((_, i) => (
+          {available.map((p, i) => (
             <div
-              key={i}
+              key={p.key}
               className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${
-                i === activePlatform ? "bg-signal" : "bg-black/10"
+                i === safePlatformIdx ? "bg-signal" : "bg-black/10"
               }`}
             />
           ))}
@@ -106,209 +116,58 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
   );
 }
 
-/* ════════════════════════════════════════════════════
-   Card 2 — Telemetry Feed
-   ════════════════════════════════════════════════════ */
-function TelemetryFeed() {
-  const [lines, setLines] = useState([]);
-  const [currentMsg, setCurrentMsg] = useState("");
-  const [msgIdx, setMsgIdx] = useState(0);
-  const feedRef = useRef(null);
-
-  useEffect(() => {
-    let charIdx = 0;
-    const msg = TELEMETRY_MESSAGES[msgIdx % TELEMETRY_MESSAGES.length];
-    const typeInterval = setInterval(() => {
-      if (charIdx <= msg.length) {
-        setCurrentMsg(msg.slice(0, charIdx));
-        charIdx++;
-      } else {
-        clearInterval(typeInterval);
-        setTimeout(() => {
-          setLines((prev) => [...prev, msg].slice(-6));
-          setCurrentMsg("");
-          setMsgIdx((i) => i + 1);
-        }, 800);
-      }
-    }, 35);
-    return () => clearInterval(typeInterval);
-  }, [msgIdx]);
-
-  useEffect(() => {
-    if (feedRef.current) feedRef.current.scrollTop = feedRef.current.scrollHeight;
-  }, [lines, currentMsg]);
-
-  return (
-    <div className="card-brutal flex flex-col min-h-[380px] bg-black! text-white! border-black!">
-      <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 bg-signal rounded-xl flex items-center justify-center">
-          <MessageCircle size={15} className="text-white" />
-        </div>
-        <span className="font-heading font-bold text-xs tracking-wide uppercase text-white">
-          Telemetry Feed
-        </span>
-        <div className="ml-auto flex items-center gap-1.5">
-          <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-          <span className="font-data text-[10px] text-white/40">ACTIVE</span>
-        </div>
-      </div>
-
-      <div ref={feedRef} className="flex-1 overflow-hidden font-data text-xs leading-loose space-y-2 min-h-[200px]">
-        {lines.map((line, i) => (
-          <div key={i} className="text-white/35">
-            <span className="text-signal/50 mr-2">▸</span>{line}
-          </div>
-        ))}
-        {currentMsg && (
-          <div className="text-white/75">
-            <span className="text-signal mr-2">▸</span>{currentMsg}
-            <span className="inline-block w-1.5 h-3.5 bg-signal ml-0.5 animate-pulse" />
-          </div>
-        )}
-      </div>
-
-      <div className="mt-5 pt-3 border-t border-white/8 flex items-center justify-between">
-        <span className="font-data text-[10px] text-white/20">BOOKPULSE://TELEMETRY</span>
-        <span className="font-data text-[10px] text-white/20">{lines.length} events</span>
-      </div>
-    </div>
-  );
-}
-
-/* ════════════════════════════════════════════════════
-   Card 3 — Velocity Map
-   ════════════════════════════════════════════════════ */
-function VelocityMap({ booktokph }) {
-  const svgRef = useRef(null);
-  const pathRef = useRef(null);
-  const primary = booktokph[0];
-
-  const generateCurve = (score) => {
-    const points = [];
-    for (let i = 0; i < 9; i++) {
-      const progress = i / 8;
-      const base = score * progress;
-      const noise = Math.sin(i * 1.7) * 5;
-      points.push(Math.max(0, Math.min(100, Math.round(base + noise))));
-    }
-    return points;
-  };
-
-  const data = generateCurve(primary.trendScore);
-
-  useEffect(() => {
-    if (pathRef.current) {
-      const length = pathRef.current.getTotalLength();
-      gsap.fromTo(pathRef.current,
-        { strokeDasharray: length, strokeDashoffset: length },
-        { strokeDashoffset: 0, duration: 2, ease: "power2.inOut",
-          scrollTrigger: { trigger: svgRef.current, start: "top 80%", toggleActions: "play none none none" },
-        }
-      );
-    }
-  }, [data]);
-
-  const width = 300, height = 130, padding = 12;
-  const graphW = width - padding * 2, graphH = height - padding * 2;
-
-  const points = data.map((val, i) => {
-    const x = padding + (i / (data.length - 1)) * graphW;
-    const y = padding + graphH - (val / 100) * graphH;
-    return `${x},${y}`;
-  });
-
-  const pathD = "M " + points.map((p, i) => {
-    if (i === 0) return p;
-    const [px, py] = points[i - 1].split(",").map(Number);
-    const [cx, cy] = p.split(",").map(Number);
-    const cpx = (px + cx) / 2;
-    return `C ${cpx},${py} ${cpx},${cy} ${cx},${cy}`;
-  }).join(" ");
-
-  const lastPoint = points[points.length - 1].split(",").map(Number);
-  const areaD = pathD + ` L ${padding + graphW},${padding + graphH} L ${padding},${padding + graphH} Z`;
-
-  return (
-    <div className="card-brutal flex flex-col min-h-[380px]">
-      <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 bg-black rounded-xl flex items-center justify-center">
-          <TrendingUp size={15} className="text-signal" />
-        </div>
-        <span className="font-heading font-bold text-xs tracking-wide uppercase">Velocity Map</span>
-      </div>
-
-      <div className="flex items-center gap-3 mb-4">
-        <BookCover cover={primary.cover} title={primary.title} author={primary.author} size={40} />
-        <div>
-          <p className="font-drama text-base leading-tight">{primary.title}</p>
-          <p className="font-data text-[10px] text-midgray mt-0.5">Trend velocity — last 24 hours</p>
-        </div>
-      </div>
-
-      <div className="flex-1 flex items-center justify-center bg-paper rounded-2xl p-4">
-        <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" style={{ maxHeight: "150px" }}>
-          {[0, 25, 50, 75, 100].map((val) => {
-            const y = padding + graphH - (val / 100) * graphH;
-            return (
-              <g key={val}>
-                <line x1={padding} y1={y} x2={padding + graphW} y2={y} stroke="#111" strokeOpacity={0.05} strokeDasharray="2,5" />
-                <text x={padding - 3} y={y + 3} fill="#6B6B6B" fontSize="7" fontFamily="Space Mono" textAnchor="end">{val}</text>
-              </g>
-            );
-          })}
-          <path d={areaD} fill="#E63B2E" fillOpacity={0.06} />
-          <path ref={pathRef} d={pathD} fill="none" stroke="#E63B2E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="4" fill="#E63B2E" />
-          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="8" fill="#E63B2E" fillOpacity={0.15} />
-        </svg>
-      </div>
-
-      <div className="flex items-center justify-between mt-5">
-        <span className="font-data text-[11px] text-midgray">24h ago</span>
-        <div className="flex items-baseline gap-1">
-          <span className="font-data text-2xl font-bold text-signal">{data[data.length - 1]}</span>
-          <span className="font-data text-xs text-midgray">/100</span>
-        </div>
-        <span className="font-data text-[11px] text-midgray">Now</span>
-      </div>
-    </div>
-  );
-}
-
-/* ════════════════════════════════════════════════════
-   Features Section Wrapper
-   ════════════════════════════════════════════════════ */
-export default function Features({ booktokph, phbookclub, goodreads }) {
+export default function Features({ booktokph, phbookclub, goodreads, filteredBy, totalBooks }) {
   const sectionRef = useRef(null);
   const cardsRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = cardsRef.current?.children;
-      if (!cards) return;
-      gsap.fromTo(cards, { y: 50, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.15,
-        scrollTrigger: { trigger: sectionRef.current, start: "top 75%", toggleActions: "play none none none" },
-      });
-    }, sectionRef);
-    return () => ctx.revert();
+    if (prefersReducedMotion() || !cardsRef.current?.children?.length) return undefined;
+    const cards = Array.from(cardsRef.current.children);
+    gsap.set(cards, { opacity: 0, y: 24 });
+    const tween = gsap.to(cards, {
+      opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.12,
+      scrollTrigger: { trigger: sectionRef.current, start: "top 75%", toggleActions: "play none none none" },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      gsap.set(cards, { clearProps: "opacity,transform" });
+    };
   }, []);
 
-  if (![booktokph, phbookclub, goodreads].every((books) => books.length)) return null;
+  const hasAnyBooks = [booktokph, phbookclub, goodreads].some((books) => books?.length);
+  if (!hasAnyBooks) {
+    // A filter can empty this section while a current snapshot exists.
+    const isFiltered = filteredBy && filteredBy !== "all" && (totalBooks ?? 0) > 0;
+    return (
+      <section id="features" className="py-16 md:py-24 bg-paper">
+        <div className="container-bp">
+          <div className="mb-10 md:mb-14">
+            <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">A closer look at</h2>
+            <h2 className="font-drama text-3xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</h2>
+          </div>
+          <p className="font-data text-sm text-midgray max-w-xl leading-relaxed">
+            {isFiltered
+              ? "No multi-source books in this snapshot, so this highlight is empty. Clear the filter to see every ranked book."
+              : "No published snapshot is available yet, so there are no persisted observations to show here. Collection runs every 15 minutes from r/phbookclub; check back after the next successful run."}
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section ref={sectionRef} id="features" className="py-16 md:py-24 bg-paper">
       <div className="container-bp">
         <div className="mb-10 md:mb-14">
           <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on</h2>
+          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">A closer look at</h2>
           <h2 className="font-drama text-3xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</h2>
         </div>
 
-        <div ref={cardsRef} className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+        <div ref={cardsRef} className="grid grid-cols-1 gap-6 md:gap-8">
           <PlatformShuffler booktokph={booktokph} phbookclub={phbookclub} goodreads={goodreads} />
-          <TelemetryFeed />
-          <VelocityMap booktokph={booktokph} />
         </div>
       </div>
     </section>

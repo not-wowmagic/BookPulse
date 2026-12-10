@@ -165,6 +165,14 @@ function normalizeBookForReadModel(book) {
   };
 }
 
+/**
+ * Publish gate input: a run may replace `trending:latest` only when every
+ * required source succeeded. Exported so tests assert the real predicate.
+ */
+export function hasRequiredSourceCoverage(requiredSources, successfulSources) {
+  return requiredSources.every((sourceName) => successfulSources.includes(sourceName));
+}
+
 export async function runIngestion({
   env,
   supabase,
@@ -210,9 +218,7 @@ export async function runIngestion({
 
     const successfulSources = successEntries.map((entry) => entry.sourceName);
     const sourceRecordCounts = Object.fromEntries(successEntries.map((entry) => [entry.sourceName, entry.records.length]));
-    const sourceCoverageComplete = requiredSources.every((sourceName) =>
-      successfulSources.includes(sourceName)
-    );
+    const sourceCoverageComplete = hasRequiredSourceCoverage(requiredSources, successfulSources);
 
     const mergedBooks = mergeSourceRecords(successEntries);
     const enriched = await mapWithConcurrency(mergedBooks, 4, async (book) => {
