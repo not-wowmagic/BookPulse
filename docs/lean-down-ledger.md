@@ -14,7 +14,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 007 | e1858b2 | chore(lean-down): confirm backend suites green post-install | PASS — 19/19, zero pre-existing failures (see below) |
 | 008 | 34f7dd0 | chore(lean-down): fix lint config errors (none found) | PASS — lint clean, ledger-only commit (see below) |
 | 009 | bc63ac9 | feat(lean-down): add headless screenshot script (1440x900 + 390x844) | PASS — phase1-before PNGs captured (see below) |
-| 010 | pending | ci(lean-down): expand triggers to lean-down/**, split lint/test/build jobs | PASS — YAML parses, triggers verified; lint clean (see below) |
+| 010 | 6227438 | ci(lean-down): expand triggers to lean-down/**, split lint/test/build jobs | PASS — YAML parses, triggers verified; lint clean (see below) |
+| 011 | pending | feat(lean-down): add scripts/preflight.mjs + npm run preflight | PASS — preflight green locally, mirrors CI job steps (see below) |
+
+011 details: preflight runs lint → test:frontend → test:backend → build → measure sequentially, exits at first failure; measure step becomes `measure + budgets` automatically once budgets.json exists (012). Same npm scripts CI jobs invoke, so local green ⇒ CI green modulo environment (node 24 local vs 22 CI).
 
 010 details: ci.yml triggers now push+PR on main and lean-down/**; single quality job split into lint / test-backend / test-frontend / build (frontend job added since harness landed at 006); concurrency cancel-in-progress kept, permissions contents:read kept, per-job timeouts 10/10/10/15 min, no secrets/env. YAML validated via python yaml.safe_load (jobs + triggers printed). Live-fire proof at 014.
 

@@ -11,7 +11,8 @@
     "ingest:once": "node backend/scripts/runIngestOnce.js",
     "test:backend": "node --test backend/tests/*.test.js",
     "test:frontend": "vitest run",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
