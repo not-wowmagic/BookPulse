@@ -1,14 +1,11 @@
-import { useEffect, useRef, memo } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { memo } from "react";
 import {
   Hash, MessageCircle, BookOpen, Zap, ArrowUp,
   TrendingUp, TrendingDown, Layers,
 } from "lucide-react";
 import BookCover from "./BookCover";
+import Reveal from "./Reveal";
 import VibeFilterBar from "./VibeFilterBar";
-
-gsap.registerPlugin(ScrollTrigger);
 
 /* ═══════════════════════════════════════════════════════
    Platform Config
@@ -184,26 +181,13 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
    ═══════════════════════════════════════════════════════ */
 
 function PlatformBoard({ platformKey, books }) {
-  const boardRef = useRef(null);
   const config = PLATFORM_CONFIG[platformKey];
   const { Icon } = config;
   const sortedBooks = [...books].sort((a, b) => (b.trendScore || b.velocityScore || 0) - (a.trendScore || a.velocityScore || 0));
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(boardRef.current,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, ease: "power2.out",
-          scrollTrigger: { trigger: boardRef.current, start: "top 88%", toggleActions: "play none none none" }
-        }
-      );
-    }, boardRef);
-    return () => ctx.revert();
-  }, []);
-
   if (sortedBooks.length === 0) {
     return (
-      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden px-5 py-12 md:px-8">
+      <Reveal y={20} duration={600} rootMargin="0px 0px -12% 0px" className="bg-surface border border-white/[0.07] rounded-card overflow-hidden px-5 py-12 md:px-8">
         <div className="flex items-center gap-4 mb-4">
           <div className={`w-10 h-10 ${config.accentBg} rounded-icon flex items-center justify-center`}>
             <Icon size={18} className="text-white" aria-hidden="true" />
@@ -211,12 +195,12 @@ function PlatformBoard({ platformKey, books }) {
           <h3 className="font-heading text-lg font-bold text-white">{config.label}</h3>
         </div>
         <p className="font-data text-xs text-white/50">No books match the current filter.</p>
-      </div>
+      </Reveal>
     );
   }
 
   return (
-    <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden"
+    <Reveal y={20} duration={600} rootMargin="0px 0px -12% 0px" className="bg-surface border border-white/[0.07] rounded-card overflow-hidden"
          role="table" aria-label={`${config.label} trending books`}>
 
       {/* Platform Header */}
@@ -257,7 +241,7 @@ function PlatformBoard({ platformKey, books }) {
           <BookRow key={book.id} book={book} rank={i + 1} config={config} />
         ))}
       </div>
-    </div>
+    </Reveal>
   );
 }
 
@@ -270,25 +254,8 @@ export default function TrendingBoard({
   status, mode, error,
   activeVibeFilter, setActiveVibeFilter,
 }) {
-  const sectionRef = useRef(null);
-  const headerRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (headerRef.current) {
-        gsap.fromTo(headerRef.current.children,
-          { y: 24, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.08,
-            scrollTrigger: { trigger: headerRef.current, start: "top 85%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <section ref={sectionRef} id="trending-board" tabIndex={-1} className="bg-black section-bp"
+    <section id="trending-board" tabIndex={-1} className="bg-black section-bp"
              aria-label="Live book trend rankings for the Philippines">
       <div className="container-bp">
 
@@ -303,20 +270,23 @@ export default function TrendingBoard({
         )}
 
         {/* Section Header */}
-        <div ref={headerRef} className="mb-8">
-          <p className="font-data text-xs text-signal uppercase mb-4 tracking-eyebrow" 
+        <div className="mb-8">
+          <Reveal as="p" y={24} duration={600} delay={0} rootMargin="0px 0px -15% 0px"
+             className="font-data text-xs text-signal uppercase mb-4 tracking-eyebrow"
              aria-hidden="true">
             // Live Rankings
-          </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none text-white">
+          </Reveal>
+          <Reveal as="h2" y={24} duration={600} delay={80} rootMargin="0px 0px -15% 0px"
+             className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none text-white">
             Trending in the
             <span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-3">
               Philippines.
             </span>
-          </h2>
-          <p className="font-data text-xs text-white/50 mt-6 max-w-xl leading-relaxed tracking-[0.05em]">
+          </Reveal>
+          <Reveal as="p" y={24} duration={600} delay={160} rootMargin="0px 0px -15% 0px"
+             className="font-data text-xs text-white/50 mt-6 max-w-xl leading-relaxed tracking-[0.05em]">
             Separated by platform. Ranked by trend velocity. Auto-updated every 60 seconds.
-          </p>
+          </Reveal>
         </div>
 
         {/* Vibe Filter Bar */}
