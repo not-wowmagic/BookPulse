@@ -103,7 +103,7 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
                 </span>
               )}
             </div>
-            <p className="font-data text-[11px] text-white/35 truncate mt-1.5 tracking-wide">
+            <p className="font-data text-micro text-white/35 truncate mt-1.5 tracking-wide">
               {safeAuthor}
               <span className="text-white/15"> · {safeGenre}</span>
               {book.vibe && (
@@ -151,7 +151,7 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
           }`}>
             {score}
           </span>
-          <span className="font-data text-[9px] text-white/15 ml-0.5">/100</span>
+          <span className="font-data text-micro text-white/15 ml-0.5">/100</span>
         </div>
 
         {/* Col 7: Status + Expand */}
@@ -160,13 +160,13 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
             <div className="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20"
                  style={{ padding: "0.35rem 0.75rem" }}>
               <Zap size={10} fill="currentColor" aria-hidden="true" />
-              <span className="font-data text-[9px] font-bold uppercase tracking-widest">Trending</span>
+              <span className="font-data text-micro font-bold uppercase tracking-widest">Trending</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-2 bg-white/[0.04] text-white/30 rounded-full border border-white/8"
                  style={{ padding: "0.35rem 0.75rem" }}>
               <ArrowUp size={10} aria-hidden="true" />
-              <span className="font-data text-[9px] uppercase tracking-widest">Steady</span>
+              <span className="font-data text-micro uppercase tracking-widest">Steady</span>
             </div>
           )}
         </div>
@@ -187,9 +187,9 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
               {safeTitle}
             </p>
             {book.isConvergent && <Layers size={10} className="text-signal flex-shrink-0" />}
-            {book.isPHAuthor && <span className="text-[10px] flex-shrink-0">🇵🇭</span>}
+            {book.isPHAuthor && <span className="text-micro flex-shrink-0">🇵🇭</span>}
           </div>
-          <p className="font-data text-[10px] text-white/30 truncate mt-1">
+          <p className="font-data text-micro text-white/30 truncate mt-1">
             {safeAuthor}
           </p>
         </div>
@@ -203,7 +203,7 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
             {book.trending && <Zap size={12} className="text-signal" fill="currentColor" aria-hidden="true" />}
           </div>
           {delta != null && delta !== 0 && (
-            <span className={`font-data text-[9px] ${delta > 0 ? "text-up" : "text-down"}`}>
+            <span className={`font-data text-micro ${delta > 0 ? "text-up" : "text-down"}`}>
               {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
             </span>
           )}
@@ -263,11 +263,11 @@ function PlatformBoard({ platformKey, books }) {
           <h3 className="font-heading text-xl md:text-2xl font-bold text-white tracking-tight leading-none">
             {config.label}
           </h3>
-          <p className="font-data text-[11px] text-white/35 tracking-wide mt-1.5">
+          <p className="font-data text-micro text-white/35 tracking-wide mt-1.5">
             {config.sublabel}
           </p>
         </div>
-        <span className="font-data text-[9px] text-white/20 tracking-widest uppercase hidden sm:block" aria-hidden="true">
+        <span className="font-data text-micro text-white/20 tracking-widest uppercase hidden sm:block" aria-hidden="true">
           {sortedBooks.length} titles
         </span>
       </div>
@@ -279,13 +279,13 @@ function PlatformBoard({ platformKey, books }) {
         role="row"
         aria-hidden="true"
       >
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>#</div>
-        <div className="font-data text-[10px] text-white/25 uppercase pl-1" style={{ letterSpacing: "0.2em" }}>Title</div>
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>{config.statLabel}</div>
-        <div className="text-center font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Previous</div>
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Δ</div>
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Score</div>
-        <div className="text-right font-data text-[10px] text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Status</div>
+        <div className="text-right font-data text-micro text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>#</div>
+        <div className="font-data text-micro text-white/25 uppercase pl-1" style={{ letterSpacing: "0.2em" }}>Title</div>
+        <div className="text-right font-data text-micro text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>{config.statLabel}</div>
+        <div className="text-center font-data text-micro text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Previous</div>
+        <div className="text-right font-data text-micro text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Δ</div>
+        <div className="text-right font-data text-micro text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Score</div>
+        <div className="text-right font-data text-micro text-white/25 uppercase" style={{ letterSpacing: "0.2em" }}>Status</div>
       </div>
 
       {/* Book Rows */}

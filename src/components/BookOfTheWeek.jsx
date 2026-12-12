@@ -74,7 +74,7 @@ export default function BookOfTheWeek({ fullFeed }) {
                 <div className="w-8 h-8 bg-signal rounded-lg flex items-center justify-center">
                   <Crown size={16} className="text-white" aria-hidden="true" />
                 </div>
-                <span className="font-data text-[10px] text-signal uppercase tracking-[0.25em] font-bold">
+                <span className="font-data text-micro text-signal uppercase tracking-[0.25em] font-bold">
                   Book of the Week
                 </span>
               </div>
@@ -91,19 +91,19 @@ export default function BookOfTheWeek({ fullFeed }) {
                 <div>
                   <span className="font-data text-3xl font-bold text-signal tabular-nums">{topBook.trendScore || topBook.velocityScore}</span>
                   <span className="font-data text-xs text-white/25 ml-1">/100</span>
-                  <p className="font-data text-[9px] text-white/30 mt-1 uppercase tracking-wider">Trend Score</p>
+                  <p className="font-data text-micro text-white/30 mt-1 uppercase tracking-wider">Trend Score</p>
                 </div>
                 <div className="w-px h-10 bg-white/10" />
                 <div>
                   <span className="font-data text-3xl font-bold text-white tabular-nums">{topBook.platformCount}</span>
-                  <p className="font-data text-[9px] text-white/30 mt-1 uppercase tracking-wider">Platforms</p>
+                  <p className="font-data text-micro text-white/30 mt-1 uppercase tracking-wider">Platforms</p>
                 </div>
                 <div className="w-px h-10 bg-white/10" />
                 <div>
                   <span className="font-data text-3xl font-bold text-white tabular-nums">
                     {topBook.mentions >= 1000 ? `${(topBook.mentions / 1000).toFixed(1)}K` : topBook.mentions}
                   </span>
-                  <p className="font-data text-[9px] text-white/30 mt-1 uppercase tracking-wider">Mentions</p>
+                  <p className="font-data text-micro text-white/30 mt-1 uppercase tracking-wider">Mentions</p>
                 </div>
               </div>
 
@@ -112,7 +112,7 @@ export default function BookOfTheWeek({ fullFeed }) {
                 {topBook.sources?.map((src) => {
                   const SrcIcon = SOURCE_ICONS[src] || Layers;
                   return (
-                    <span key={src} className="inline-flex items-center gap-1.5 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-[10px] px-3 py-1">
+                    <span key={src} className="inline-flex items-center gap-1.5 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-micro px-3 py-1">
                       <SrcIcon size={10} aria-hidden="true" />
                       {SOURCE_LABELS[src] || src}
                     </span>

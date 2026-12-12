@@ -69,7 +69,7 @@ export default function ConvergenceDetector({ fullFeed }) {
             <h2 className="font-heading text-2xl md:text-3xl font-bold text-white tracking-tight">
               Cross-Platform Convergence
             </h2>
-            <p className="font-data text-[10px] text-white/30 tracking-wider uppercase mt-1">
+            <p className="font-data text-micro text-white/30 tracking-wider uppercase mt-1">
               Books trending on 2+ platforms simultaneously
             </p>
           </div>
@@ -89,8 +89,8 @@ export default function ConvergenceDetector({ fullFeed }) {
                   <p className="font-heading font-bold text-white text-base group-hover:text-signal transition-colors truncate leading-tight">
                     {book.title}
                   </p>
-                  <p className="font-data text-[10px] text-white/35 truncate mt-1">{book.author}</p>
-                  <p className="font-data text-[10px] text-white/20 mt-0.5">{book.genre}</p>
+                  <p className="font-data text-micro text-white/35 truncate mt-1">{book.author}</p>
+                  <p className="font-data text-micro text-white/20 mt-0.5">{book.genre}</p>
                 </div>
               </div>
 
@@ -99,7 +99,7 @@ export default function ConvergenceDetector({ fullFeed }) {
                 {book.sources?.map((src) => {
                   const SrcIcon = SOURCE_ICONS[src] || Layers;
                   return (
-                    <span key={src} className="inline-flex items-center gap-1 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-[9px] px-2.5 py-0.5">
+                    <span key={src} className="inline-flex items-center gap-1 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-micro px-2.5 py-0.5">
                       <SrcIcon size={9} aria-hidden="true" />
                       {SOURCE_LABELS[src] || src}
                     </span>
@@ -113,7 +113,7 @@ export default function ConvergenceDetector({ fullFeed }) {
                   <span className="font-data text-2xl font-bold text-signal tabular-nums">
                     {book.trendScore || book.velocityScore}
                   </span>
-                  <span className="font-data text-[9px] text-white/20">/100</span>
+                  <span className="font-data text-micro text-white/20">/100</span>
                 </div>
                 <span className="convergence-badge convergence-badge--card font-data">
                   <Layers size={9} />

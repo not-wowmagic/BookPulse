@@ -62,8 +62,8 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
             <p className="font-drama text-lg leading-tight mb-1">
               {book.title}
             </p>
-            <p className="font-data text-[11px] text-midgray">{book.author}</p>
-            <p className="font-data text-[10px] text-midgray/50 mt-0.5">{book.genre}</p>
+            <p className="font-data text-micro text-midgray">{book.author}</p>
+            <p className="font-data text-micro text-midgray/50 mt-0.5">{book.genre}</p>
           </div>
         </div>
 
@@ -77,15 +77,15 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
         <div className="grid grid-cols-3 gap-3 mb-5">
           <div className="bg-paper px-3 py-2.5 rounded-xl">
             <p className="font-data text-xl font-bold text-signal">#{activeBookIdx + 1}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Rank</p>
+            <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Rank</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-xl">
             <p className="font-data text-xl font-bold">{book.velocity}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Velocity</p>
+            <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Velocity</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-xl">
             <p className="font-data text-xl font-bold">{book.trendScore}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Score</p>
+            <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Score</p>
           </div>
         </div>
 
@@ -134,7 +134,7 @@ function DataSources() {
               <Icon size={15} className="text-signal flex-shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="font-heading font-bold text-sm text-white leading-tight">{label}</p>
-                <p className="font-data text-[11px] text-white/50 leading-snug">{detail}</p>
+                <p className="font-data text-micro text-white/50 leading-snug">{detail}</p>
               </div>
             </div>
           );
@@ -146,8 +146,8 @@ function DataSources() {
       </div>
 
       <div className="mt-5 pt-3 border-t border-white/8 flex items-center justify-between">
-        <span className="font-data text-[10px] text-white/20">BOOKPULSE://SOURCES</span>
-        <span className="font-data text-[10px] text-white/20">60s refresh</span>
+        <span className="font-data text-micro text-white/20">BOOKPULSE://SOURCES</span>
+        <span className="font-data text-micro text-white/20">60s refresh</span>
       </div>
     </div>
   );
@@ -219,7 +219,7 @@ function VelocityMap({ booktokph }) {
         <BookCover cover={primary.cover} title={primary.title} author={primary.author} size={40} />
         <div>
           <p className="font-drama text-base leading-tight">{primary.title}</p>
-          <p className="font-data text-[10px] text-midgray mt-0.5">Trend velocity — last 24 hours</p>
+          <p className="font-data text-micro text-midgray mt-0.5">Trend velocity — last 24 hours</p>
         </div>
       </div>
 
@@ -242,12 +242,12 @@ function VelocityMap({ booktokph }) {
       </div>
 
       <div className="flex items-center justify-between mt-5">
-        <span className="font-data text-[11px] text-midgray">24h ago</span>
+        <span className="font-data text-micro text-midgray">24h ago</span>
         <div className="flex items-baseline gap-1">
           <span className="font-data text-2xl font-bold text-signal">{data[data.length - 1]}</span>
           <span className="font-data text-xs text-midgray">/100</span>
         </div>
-        <span className="font-data text-[11px] text-midgray">Now</span>
+        <span className="font-data text-micro text-midgray">Now</span>
       </div>
     </div>
   );
@@ -277,8 +277,8 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
       <div className="container-bp">
         <div className="mb-10 md:mb-14">
           <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on</h2>
-          <h2 className="font-drama text-3xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</h2>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on</h2>
+          <h2 className="font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</h2>
         </div>
 
         <div ref={cardsRef} className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">

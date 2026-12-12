@@ -109,7 +109,7 @@ export default function DataProtocol() {
                     <div className={`w-14 h-14 md:w-16 md:h-16 ${card.accent} rounded-xl flex items-center justify-center`}>
                       <Icon size={24} className="text-white" aria-hidden="true" />
                     </div>
-                    <span className="font-data text-[9px] text-black/35 uppercase font-bold" style={{ letterSpacing: "0.2em" }}>
+                    <span className="font-data text-micro text-black/35 uppercase font-bold" style={{ letterSpacing: "0.2em" }}>
                       {card.detail}
                     </span>
                   </div>
