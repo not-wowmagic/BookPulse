@@ -1,6 +1,8 @@
 <script lang="ts">
   import { browser } from "$app/environment";
   import Hero from "$lib/components/Hero.svelte";
+  import BookOfTheWeek from "$lib/components/BookOfTheWeek.svelte";
+  import ConvergenceDetector from "$lib/components/ConvergenceDetector.svelte";
   import TrendingBoard from "$lib/components/TrendingBoard.svelte";
   import { createBookData } from "$lib/book-data.svelte";
 
@@ -15,6 +17,10 @@
 
 <main>
   <Hero lastUpdated={data.lastUpdated} />
+
+  <BookOfTheWeek fullFeed={data.fullFeed} />
+
+  <ConvergenceDetector fullFeed={data.fullFeed} />
 
   <TrendingBoard
     booktokph={data.booktokph}

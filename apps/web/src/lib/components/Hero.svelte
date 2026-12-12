@@ -21,7 +21,7 @@
 <section
   id="hero-section"
   class="relative min-h-screen flex items-center justify-center overflow-hidden"
-  aria-label="BookPulse hero, real-time Filipino book trends"
+  aria-label="BookPulse hero — real-time Filipino book trends"
 >
   <div class="absolute inset-0 bg-black" aria-hidden="true">
     <div class="absolute inset-0 opacity-15 hero-grid-bg"></div>
