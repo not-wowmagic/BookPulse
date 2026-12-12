@@ -21,7 +21,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 014 | 295d2e4 | fix(lean-down): sol-loop round-1..3 fixes; push epic branch, prove CI fires | PASS — sol-loop APPROVED round 3; preflight green; CI proof below (see below) |
 | 015 | f2b6a8d | chore(lean-down): delete src/services/engine.js (zero importers) | PASS — preflight green (see below) |
 | 016 | b9715ab | chore(lean-down): delete dead exports in src/data/books.js | PASS — preflight green (see below) |
-| 017 | pending | feat(lean-down): remove fake rotating telemetry from Features, static factual copy | PASS — preflight green (see below) |
+| 017 | f250e6c | feat(lean-down): remove fake rotating telemetry from Features, static factual copy | PASS — preflight green (see below) |
+| 018 | pending | chore(lean-down): delete unused src/utils/seo.js | PASS — preflight green (see below) |
+
+018 grep-proof: `generateCinematicPoster|utils/seo|from.*seo` repo-wide → only seo.js:7 (definition). Zero importers. Deleted (48 lines, pure deletion).
 
 017 details: Features TelemetryFeed (setInterval typewriter over hard-coded TELEMETRY_MESSAGES, fake ACTIVE pulse) replaced by static DataSources card listing the three real sources and the verified 60s snapshot refresh (useBookData.js:47). No fake events, no live-state claims. src/data/books.js deleted with its last consumer (grep: zero code importers remain). Antislop applied during editing (R-17/C-5 honesty; existing Brutalist Signal direction from AGENTS.md).
 
