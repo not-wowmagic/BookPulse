@@ -7,7 +7,7 @@
   }
 </script>
 
-<footer id="footer" class="bg-black border-t border-white/5 section-bp" role="contentinfo">
+<footer id="footer" class="bg-black border-t border-white/5 section-bp">
   <div class="container-bp">
     <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-10 md:gap-12">
       <div>

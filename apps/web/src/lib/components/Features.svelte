@@ -12,11 +12,11 @@
     goodreads,
   }: { booktokph: TrendingBook[]; phbookclub: TrendingBook[]; goodreads: TrendingBook[] } = $props();
 
-  const PLATFORM_TABS: { key: string; label: string; icon: IconName; books: TrendingBook[] }[] = [
+  const PLATFORM_TABS = $derived<{ key: string; label: string; icon: IconName; books: TrendingBook[] }[]>([
     { key: "booktokph", label: "BookTokPH", icon: "hash", books: booktokph },
     { key: "phbookclub", label: "r/phbookclub", icon: "message-circle", books: phbookclub },
     { key: "goodreads", label: "Goodreads", icon: "book-open", books: goodreads },
-  ];
+  ]);
 
   let activePlatform = $state(0);
   let activeBookIdx = $state(0);
