@@ -23,7 +23,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 016 | b9715ab | chore(lean-down): delete dead exports in src/data/books.js | PASS — preflight green (see below) |
 | 017 | f250e6c | feat(lean-down): remove fake rotating telemetry from Features, static factual copy | PASS — preflight green (see below) |
 | 018 | 44285aa | chore(lean-down): delete unused src/utils/seo.js | PASS — preflight green (see below) |
-| 019 | pending | chore(lean-down): delete unreferenced cover SVG | PASS — preflight green (see below) |
+| 019 | 5165c99 | chore(lean-down): delete unreferenced cover SVG | PASS — preflight green (see below) |
+| 020 | pending | chore(lean-down): remove terser dependency + Vite config (esbuild minify) | PASS — preflight green (see below) |
+
+020 details: vite.config minify terser→esbuild, terserOptions dropped; `npm uninstall terser` removed 6 packages (audit 6→5 vulns). Zero console.* calls exist in src/, so losing drop_console changes nothing. Attempt 1 (no esbuild pkg) failed: Vite 8 requires esbuild installed separately (ERR_MODULE_NOT_FOUND). Attempt 2: `npm i -D esbuild` (0.28.2) → preflight PASSED, build 1.5s (vs ~4-6s terser), JS gzip 128408 vs budget 126503 (+1.5%, within 5% slack). Local allow-scripts warning noted; binary resolves via optional platform package. GSAP manualChunk untouched (021).
 
 019 grep-proof: `son-of-a-dead|covers/` repo-wide → zero matches after 015/016 removed the only referrers (dead COVER_MAP/PHBOOKCLUB_BOOKS/engine override). Deleted public/covers/son-of-a-dead-1980s-bold-star.svg (sole file under covers/; public/favicon.svg and icons.svg untouched, out of scope).
 
