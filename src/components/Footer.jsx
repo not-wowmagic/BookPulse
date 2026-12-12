@@ -6,7 +6,7 @@ export default function Footer() {
   };
 
   return (
-    <footer id="footer" className="bg-black border-t border-white/5 py-16 md:py-20" role="contentinfo">
+    <footer id="footer" className="bg-black border-t border-white/5 section-bp" role="contentinfo">
       <div className="container-bp">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-10 md:gap-12">
           {/* Brand */}

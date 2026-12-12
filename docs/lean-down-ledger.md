@@ -152,6 +152,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 037 details: .book-grid-v2 was already the one template for header and rows. Removed stale sparkline comment (column 4 is Previous), dropped display !important (media-gated unlayered rule plus md:grid utility agree), removed the Title header pl-1 drift with no row counterpart. Column widths stay locked by the fixed rem tracks. Gate: preflight PASSED.
 
-| 038 | pending | refactor(lean-down): tabular numerals everywhere, locked stat columns | PASS — preflight green (see below) |
+| 038 | 782ce20 | refactor(lean-down): tabular numerals everywhere, locked stat columns | PASS — preflight green (see below) |
 
 038 details: tabular-nums added to Features stat values (rank, velocity, score) and velocity end value, mobile delta, and the momentum-tag rule. Stat/previous/score column widths were already locked by the fixed rem grid tracks at 037; rank/stat/score cells already right-aligned with tabular numerals. Gate: preflight PASSED.
+
+| 039 | pending | refactor(lean-down): one section-padding token, delete per-section paddings | PASS — preflight green (see below) |
+
+039 details: .section-bp (4rem block padding, 6rem at md+) replaces inline 4rem/6rem section styles in BookOfTheWeek, ConvergenceDetector, TrendingBoard and DataProtocol, plus py-16/md:py-24 in Features and py-16/md:py-20 in Footer. Desktop BookOfWeek/Convergence grow 4rem to 6rem; mobile Trending/DataProtocol shrink 6rem to 4rem. That is the alignment intent. Gate: preflight PASSED.

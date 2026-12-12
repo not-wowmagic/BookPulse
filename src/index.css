@@ -104,6 +104,13 @@ h1, h2, h3, h4, h5, h6 {
   .container-bp { padding-left: 4rem; padding-right: 4rem; }
 }
 
+.section-bp {
+  padding-block: 4rem;
+}
+@media (min-width: 768px) {
+  .section-bp { padding-block: 6rem; }
+}
+
 /* Board grid: single template shared by column header and rows.
    Columns: rank | cover+title | stat | previous | delta | score | status */
 

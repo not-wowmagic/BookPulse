@@ -273,7 +273,7 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
   }, []);
 
   return (
-    <section ref={sectionRef} id="features" className="py-16 md:py-24 bg-paper">
+    <section ref={sectionRef} id="features" className="section-bp bg-paper">
       <div className="container-bp">
         <div className="mb-10 md:mb-14">
           <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>

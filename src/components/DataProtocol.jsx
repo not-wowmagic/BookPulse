@@ -61,8 +61,7 @@ export default function DataProtocol() {
     <section
       ref={sectionRef}
       id="data-protocol"
-      style={{ paddingTop: "6rem", paddingBottom: "6rem" }}
-      className="bg-paper"
+      className="bg-paper section-bp"
       aria-label="How BookPulse processes trend data"
     >
       <div className="container-bp">

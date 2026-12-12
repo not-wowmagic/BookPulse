@@ -55,8 +55,7 @@ export default function ConvergenceDetector({ fullFeed }) {
     <section
       ref={sectionRef}
       id="convergence-detector"
-      className="bg-black"
-      style={{ paddingTop: "4rem", paddingBottom: "4rem" }}
+      className="bg-black section-bp"
       aria-label="Cross-platform convergence"
     >
       <div className="container-bp">

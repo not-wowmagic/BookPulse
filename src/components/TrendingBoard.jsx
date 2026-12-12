@@ -324,7 +324,7 @@ export default function TrendingBoard({
   }, []);
 
   return (
-    <section ref={sectionRef} id="trending-board" tabIndex={-1} style={{ paddingTop: "6rem", paddingBottom: "6rem" }} className="bg-black"
+    <section ref={sectionRef} id="trending-board" tabIndex={-1} className="bg-black section-bp"
              aria-label="Live book trend rankings for the Philippines">
       <div className="container-bp">
 

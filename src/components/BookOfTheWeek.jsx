@@ -49,8 +49,7 @@ export default function BookOfTheWeek({ fullFeed }) {
     <section
       ref={sectionRef}
       id="book-of-the-week"
-      className="bg-black"
-      style={{ paddingTop: "4rem", paddingBottom: "4rem" }}
+      className="bg-black section-bp"
       aria-label="Book of the Week"
     >
       <div className="container-bp">
