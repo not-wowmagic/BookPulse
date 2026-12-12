@@ -123,6 +123,24 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* BookRow single DOM (044): mobile areas stack score over delta in the
+   last column; at md and up .book-grid-v2 tracks take over and the cell
+   area classes below stop applying. */
+.book-row-single { column-gap: 1rem; }
+@media (max-width: 767.98px) {
+  .book-row-single {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-areas: "rank title score" "rank title delta";
+    align-items: center;
+    row-gap: 0.25rem;
+  }
+  .br-rank { grid-area: rank; }
+  .br-title { grid-area: title; }
+  .br-score { grid-area: score; }
+  .br-delta { grid-area: delta; }
+}
+
 /* ── Hero Gradient ────────────────────────────────── */
 
 .hero-gradient {
