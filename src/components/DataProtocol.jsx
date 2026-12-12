@@ -75,11 +75,11 @@ export default function DataProtocol() {
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">
             How the machine
+            <span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-3">
+              reads for you.
+            </span>
           </h2>
-          <span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-3">
-            reads for you.
-          </span>
-          <p className="font-data text-xs text-black/45 mt-8 max-w-xl leading-relaxed" style={{ letterSpacing: "0.05em" }}>
+          <p className="font-data text-xs text-black/70 mt-8 max-w-xl leading-relaxed" style={{ letterSpacing: "0.05em" }}>
             Three automated steps. Zero manual intervention. BookPulse runs in the background so you never miss a trend.
           </p>
         </div>
@@ -109,7 +109,7 @@ export default function DataProtocol() {
                     <div className={`w-14 h-14 md:w-16 md:h-16 ${card.accent} rounded-icon flex items-center justify-center`}>
                       <Icon size={24} className="text-white" aria-hidden="true" />
                     </div>
-                    <span className="font-data text-micro text-black/35 uppercase font-bold" style={{ letterSpacing: "0.2em" }}>
+                    <span className="font-data text-micro text-black/60 uppercase font-bold" style={{ letterSpacing: "0.2em" }}>
                       {card.detail}
                     </span>
                   </div>

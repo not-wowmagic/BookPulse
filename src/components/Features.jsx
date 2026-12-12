@@ -47,7 +47,7 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
     <div className="card-brutal flex flex-col min-h-[380px]">
       <div className="flex items-center gap-2 mb-6">
         <div className="w-8 h-8 bg-black rounded-icon flex items-center justify-center">
-          <TrendingUp size={15} className="text-signal" />
+          <TrendingUp size={15} className="text-signal" aria-hidden="true" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase">
           Platform Shuffler
@@ -63,13 +63,13 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
               {book.title}
             </p>
             <p className="font-data text-micro text-midgray">{book.author}</p>
-            <p className="font-data text-micro text-midgray/50 mt-0.5">{book.genre}</p>
+            <p className="font-data text-micro text-midgray mt-0.5">{book.genre}</p>
           </div>
         </div>
 
         {/* Platform label */}
         <div className="flex items-center gap-2 mb-3">
-          <PlatIcon size={13} className="text-signal" />
+          <PlatIcon size={13} className="text-signal" aria-hidden="true" />
           <span className="font-data text-xs font-bold">{platform.label}</span>
         </div>
 
@@ -77,15 +77,15 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
         <div className="grid grid-cols-3 gap-3 mb-5">
           <div className="bg-paper px-3 py-2.5 rounded-icon">
             <p className="font-data text-xl font-bold text-signal">#{activeBookIdx + 1}</p>
-            <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Rank</p>
+            <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Rank</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-icon">
             <p className="font-data text-xl font-bold">{book.velocity}</p>
-            <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Velocity</p>
+            <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Velocity</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-icon">
             <p className="font-data text-xl font-bold">{book.trendScore}</p>
-            <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Score</p>
+            <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Score</p>
           </div>
         </div>
 
@@ -210,7 +210,7 @@ function VelocityMap({ booktokph }) {
     <div className="card-brutal flex flex-col min-h-[380px]">
       <div className="flex items-center gap-2 mb-6">
         <div className="w-8 h-8 bg-black rounded-icon flex items-center justify-center">
-          <TrendingUp size={15} className="text-signal" />
+          <TrendingUp size={15} className="text-signal" aria-hidden="true" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase">Velocity Map</span>
       </div>
@@ -224,13 +224,13 @@ function VelocityMap({ booktokph }) {
       </div>
 
       <div className="flex-1 flex items-center justify-center bg-paper rounded-card p-4">
-        <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" style={{ maxHeight: "150px" }}>
+        <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" style={{ maxHeight: "150px" }} role="img" aria-label={`Trend velocity rising to ${data[data.length - 1]} over 24 hours`}>
           {[0, 25, 50, 75, 100].map((val) => {
             const y = padding + graphH - (val / 100) * graphH;
             return (
               <g key={val}>
                 <line x1={padding} y1={y} x2={padding + graphW} y2={y} stroke="var(--color-black)" strokeOpacity={0.05} strokeDasharray="2,5" />
-                <text x={padding - 3} y={y + 3} fill="var(--color-midgray)" fontSize="7" fontFamily="Space Mono" textAnchor="end">{val}</text>
+                <text x={padding - 3} y={y + 3} fill="var(--color-black)" fillOpacity={0.65} fontSize="7" fontFamily="Space Mono" textAnchor="end">{val}</text>
               </g>
             );
           })}
@@ -277,8 +277,7 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
       <div className="container-bp">
         <div className="mb-10 md:mb-14">
           <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on</h2>
-          <h2 className="font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</h2>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on<span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</span></h2>
         </div>
 
         <div ref={cardsRef} className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">

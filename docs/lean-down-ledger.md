@@ -132,6 +132,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 032 details: deleted the universal margin/padding/box-sizing rule (7 lines). Tailwind preflight already applies the same reset in its base layer (confirmed in built CSS). Visual verification via phase2-mid screenshots at 033. Gate: preflight PASSED.
 
-| 033 | pending | refactor(lean-down): noise overlay to spec opacity 0.05 | PASS — preflight green (see below) |
+| 033 | e2b3226 | refactor(lean-down): noise overlay to spec opacity 0.05 | PASS — preflight green (see below) |
 
 033 details: .noise-overlay opacity 0.03 to 0.05 per AGENTS.md (fixed, pointer-events none already). Visual proof: phase2-mid 1440x900 and 390x844 screenshots captured and viewed against phase2-before; layout, spacing and type unchanged after 032 reset deletion, boards/cards show the 031 radius lock. Gate: preflight PASSED.
+
+| 034 | pending | refactor(lean-down): unify focus-visible, fix skip link and faint text contrast | PASS — preflight green (see below) |
+
+034 details: one :focus-visible rule (signal 2px, offset 2px). Skip-link target section gains tabIndex -1; the .sr-only layer conflict is removed at 035. Contrast bumps to AA-normal pass: white/12,15,20,25,30,35 text to /50 (steady pill /60, momentum flat to 60 percent), midgray/50 to midgray, black/45 to /70 and black/35 to /60 on light cards, Features paper labels to black/70, SVG axis to black 65 percent. Kept documented brand exceptions: white on signal 4.18 (hover signal-dark 5.54 passes) and signal small text on tinted dark 4.02-4.19; remaining /40s are large bold text. Also: columnheader roles (header row no longer aria-hidden), velocity SVG role img with value label, aria-hidden on 11 decorative icons, Hero CTA aria-label removed (visible label names it), split headings merged in 3 sections, footer dead spans lose fake pointer affordance, footer smooth scroll respects reduced motion. Gate: preflight PASSED.

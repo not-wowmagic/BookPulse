@@ -74,7 +74,7 @@ export default function Hero({ lastUpdated }) {
 
         {/* Platform list */}
         <p ref={platformsRef}
-           className="font-data text-xs text-white/25 mt-8 tracking-[0.25em] uppercase"
+           className="font-data text-xs text-white/50 mt-8 tracking-[0.25em] uppercase"
            style={{ opacity: 0 }}
            aria-label="Data sources: BookTokPH, r/phbookclub, Goodreads">
           BookTokPH · r/phbookclub · Goodreads
@@ -84,15 +84,14 @@ export default function Hero({ lastUpdated }) {
         <div ref={ctaRef} className="mt-12" style={{ opacity: 0 }}>
           <a href="#trending-board" id="hero-cta"
              className="inline-flex items-center justify-center gap-3 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-sm tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 no-underline shadow-glow hover:shadow-glow-hover"
-             style={{ padding: "1rem 2.5rem", minHeight: "44px" }}
-             aria-label="Scroll to trending books section">
+             style={{ padding: "1rem 2.5rem", minHeight: "44px" }}>
             Explore Trending Books
             <ArrowDown size={18} className="animate-bounce" aria-hidden="true" />
           </a>
         </div>
 
         {/* Meta — PHT-locked timestamp */}
-        <div ref={metaRef} className="mt-10 flex items-center justify-center gap-4 text-white/20 font-data text-micro tracking-wide"
+        <div ref={metaRef} className="mt-10 flex items-center justify-center gap-4 text-white/50 font-data text-micro tracking-wide"
              style={{ opacity: 0 }}
              aria-label={`Last synced at ${formattedTime} Philippine Standard Time`}>
           <Clock size={12} aria-hidden="true" />

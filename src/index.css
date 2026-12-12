@@ -165,13 +165,6 @@ h1, h2, h3, h4, h5, h6 {
 :focus-visible {
   outline: 2px solid var(--color-signal);
   outline-offset: 2px;
-  border-radius: 4px;
-}
-
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--color-signal);
-  outline-offset: 3px;
 }
 
 /* ── Screen Reader Only ───────────────────────────── */
@@ -356,7 +349,7 @@ a:focus-visible {
   background: color-mix(in srgb, var(--color-down) 8%, transparent);
 }
 .momentum-tag--flat {
-  color: color-mix(in srgb, var(--color-offwhite) 20%, transparent);
+  color: color-mix(in srgb, var(--color-offwhite) 60%, transparent);
 }
 
 /* ── Book of the Week Card ─────────────────────────── */

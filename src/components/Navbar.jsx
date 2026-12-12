@@ -43,14 +43,14 @@ export default function Navbar() {
           className="flex items-center gap-1 no-underline"
         >
           <span
-            className={`text-lg md:text-xl font-bold tracking-tight font-heading ${
+            className={`text-xl font-bold tracking-tight font-heading ${
               scrolled ? "text-white" : "text-black"
             }`}
           >
             Book
           </span>
           <span
-            className="text-lg md:text-xl font-bold tracking-tight font-heading text-signal"
+            className="text-xl font-bold tracking-tight font-heading text-signal"
           >
             Pulse
           </span>
@@ -87,9 +87,9 @@ export default function Navbar() {
             scrolled ? "text-white/70" : "text-midgray"
           }`}
         >
-          <Radio size={13} />
+          <Radio size={13} aria-hidden="true" />
           <span>PH</span>
-          <ChevronDown size={12} />
+          <ChevronDown size={12} aria-hidden="true" />
         </button>
       </div>
     </nav>

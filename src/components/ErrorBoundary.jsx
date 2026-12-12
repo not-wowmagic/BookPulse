@@ -35,7 +35,7 @@ export default class ErrorBoundary extends Component {
             {this.props.title || "Something went wrong"}
           </h3>
 
-          <p className="font-data text-xs text-white/40 max-w-md leading-relaxed mb-8">
+          <p className="font-data text-xs text-white/50 max-w-md leading-relaxed mb-8">
             {this.props.message ||
               "BookPulse encountered an unexpected error. The data feed may have interrupted. Try refreshing."}
           </p>
@@ -46,7 +46,7 @@ export default class ErrorBoundary extends Component {
             style={{ padding: "0.75rem 2rem", minWidth: "44px", minHeight: "44px" }}
             aria-label="Retry loading this section"
           >
-            <RefreshCw size={14} />
+            <RefreshCw size={14} aria-hidden="true" />
             Retry
           </button>
         </div>
