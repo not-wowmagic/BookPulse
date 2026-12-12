@@ -28,7 +28,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 021 | cbb4154 | chore(lean-down): remove gsap manualChunk from Vite config | PASS — preflight green (see below) |
 | 022 | 04cb295 | chore(lean-down): delete half-built dark mode (ThemeToggle + data-theme state) | PASS — preflight green (see below) |
 | 023 | 7cba967 | chore(lean-down): delete EmailDigest fake success flow + section | PASS — preflight green (see below) |
-| 024 | pending | chore(lean-down): remove TrendingBoard affiliates/spreadTimeline rendering | PASS — preflight green (see below) |
+| 024 | 5bbabab | chore(lean-down): remove TrendingBoard affiliates/spreadTimeline rendering | PASS — preflight green (see below) |
+| 025 | pending | chore(lean-down): prune unused lucide-react imports | PASS — preflight green (see below) |
+
+025 details: per-symbol scan of every lucide-react import in src/components (word-boundary occurrence count) found only TrendingBoard ArrowDown + Star unused (import-line only); all other files clean. Removed both; re-scan shows zero unused symbols project-wide.
 
 024 details: neither field has a producer in the live pipeline (no producer in api/backend; normalizer never synthesizes them), so both always rendered null inside an empty expanded row. Removed SpreadTimeline/BuyLinks components, PLATFORM_LABELS, the expanded-row block + its now-dead expand state/chevron/cursor affordance, ExternalLink/Chevron imports, and .spread-timeline*/.buy-links CSS (83 lines). Post-edit grep over src/: zero matches.
 

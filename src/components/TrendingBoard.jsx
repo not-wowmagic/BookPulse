@@ -2,8 +2,8 @@ import { useEffect, useRef, memo } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  Hash, MessageCircle, BookOpen, Zap, ArrowUp, ArrowDown,
-  Star, TrendingUp, TrendingDown, Layers,
+  Hash, MessageCircle, BookOpen, Zap, ArrowUp,
+  TrendingUp, TrendingDown, Layers,
 } from "lucide-react";
 import BookCover from "./BookCover";
 import VibeFilterBar from "./VibeFilterBar";
