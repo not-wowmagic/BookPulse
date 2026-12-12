@@ -12,6 +12,8 @@
     "ingest:once": "node backend/scripts/runIngestOnce.js",
     "test:backend": "node --test backend/tests/*.test.js",
     "test:frontend": "vitest run",
+    "test:web": "npm --prefix apps/web run test",
+    "build:web": "npm --prefix apps/web run build",
     "screenshots": "node scripts/screenshots.mjs",
     "screenshots:web": "node scripts/screenshots-web.mjs",
     "measure:web": "node scripts/measure-web.mjs",

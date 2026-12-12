@@ -30,8 +30,10 @@ const steps = [
   ["lint", "npm", ["run", "lint"]],
   ["apps/web typecheck", "npm", ["run", "check:web"]],
   ["frontend tests", "npm", ["run", "test:frontend"]],
+  ["apps/web tests", "npm", ["run", "test:web"]],
   ["backend tests", "npm", ["run", "test:backend"]],
   ["build", "npm", ["run", "build"]],
+  ["apps/web build", "npm", ["run", "build:web"]],
   hasBudgets
     ? ["measure + budgets", "node", ["scripts/measure.mjs", "--budgets", "budgets.json"]]
     : ["measure", "node", ["scripts/measure.mjs"]],
