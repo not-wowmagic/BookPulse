@@ -1,6 +1,7 @@
 <script lang="ts">
   import "../app.css";
   import type { Snippet } from "svelte";
+  import Navbar from "$lib/components/Navbar.svelte";
 
   let { children }: { children: Snippet } = $props();
 </script>
@@ -13,5 +14,7 @@
 >
   Skip to trending books
 </a>
+
+<Navbar />
 
 {@render children()}
