@@ -160,6 +160,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 039 details: .section-bp (4rem block padding, 6rem at md+) replaces inline 4rem/6rem section styles in BookOfTheWeek, ConvergenceDetector, TrendingBoard and DataProtocol, plus py-16/md:py-24 in Features and py-16/md:py-20 in Footer. Desktop BookOfWeek/Convergence grow 4rem to 6rem; mobile Trending/DataProtocol shrink 6rem to 4rem. That is the alignment intent. Gate: preflight PASSED.
 
-| 040 | pending | refactor(lean-down): kill inline layout style one-offs | PASS — preflight green (see below) |
+| 040 | 6205ead | refactor(lean-down): kill inline layout style one-offs | PASS — preflight green (see below) |
 
 040 details: 39 static inline styles become utilities or tokens (row/card/header padding, gaps, margins, letterSpacing to tracking-eyebrow x10, hero clamp to arbitrary utility, hero grid bg to .hero-grid-bg, watermark size to utility). Remaining style props are exactly the dynamic set: BookCover prop sizing x3 and GSAP initial opacity x9 (GSAP port is Phase 3). Verified by grep over src. Gate: preflight PASSED.
+
+| 041 | pending | refactor(lean-down): mobile 320/390 pass, tap targets 44px | PASS — preflight green plus probe (see below) |
+
+041 details: BookOfWeek and DataProtocol card padding p-6 on mobile (was p-12), platform header and empty board px-5 on mobile, hero meta wraps, vibe pills min-height 44px, navbar logo and PH button min-h-11, skip link focus py-3 min-h-11. Probe proof (Playwright, temp script deleted after run): scrollWidth equals innerWidth at 320, 390 and 768 (no h-scroll); pill/logo/PH heights measure 44px; focused skip link computes position fixed, clip none, 44px tall, confirming the 035 sr-only fix. Gate: preflight PASSED.

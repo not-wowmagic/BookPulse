@@ -99,7 +99,7 @@ export default function DataProtocol() {
                 </div>
 
                 {/* Card Content */}
-                <div className="relative z-10 flex flex-col md:flex-row md:items-start p-12 gap-10">
+                <div className="relative z-10 flex flex-col md:flex-row md:items-start p-6 md:p-12 gap-6 md:gap-10">
 
                   {/* Icon Column */}
                   <div className="flex md:flex-col items-center md:items-start gap-4 md:gap-4 shrink-0 min-w-24">

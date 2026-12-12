@@ -238,6 +238,8 @@ h1, h2, h3, h4, h5, h6 {
 .vibe-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 44px;
   gap: 0.25rem;
   padding: 0.5rem 1rem;
   border-radius: var(--radius-pill);

@@ -40,7 +40,7 @@ export default function Navbar() {
         <a
           href="#"
           id="navbar-logo"
-          className="flex items-center gap-1 no-underline"
+          className="flex items-center gap-1 no-underline min-h-11"
         >
           <span
             className={`text-xl font-bold tracking-tight font-heading ${
@@ -83,7 +83,7 @@ export default function Navbar() {
         {/* Country Toggle */}
         <button
           id="navbar-country"
-          className={`flex items-center gap-1.5 text-xs font-data tracking-wide cursor-pointer bg-transparent border-none hidden md:flex ${
+          className={`flex items-center gap-1.5 text-xs font-data tracking-wide cursor-pointer bg-transparent border-none hidden md:flex min-h-11 px-2 ${
             scrolled ? "text-white/70" : "text-midgray"
           }`}
         >

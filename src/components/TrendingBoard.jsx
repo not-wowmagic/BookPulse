@@ -235,7 +235,7 @@ function PlatformBoard({ platformKey, books }) {
 
   if (sortedBooks.length === 0) {
     return (
-      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden px-8 py-12">
+      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden px-5 py-12 md:px-8">
         <div className="flex items-center gap-4 mb-4">
           <div className={`w-10 h-10 ${config.accentBg} rounded-icon flex items-center justify-center`}>
             <Icon size={18} className="text-white" aria-hidden="true" />
@@ -252,7 +252,7 @@ function PlatformBoard({ platformKey, books }) {
          role="table" aria-label={`${config.label} trending books`}>
 
       {/* Platform Header */}
-      <div className="flex items-center gap-6 border-b border-white/[0.07] bg-surface-2 px-8 py-6">
+      <div className="flex items-center gap-4 md:gap-6 border-b border-white/[0.07] bg-surface-2 px-5 py-6 md:px-8">
         <div className={`w-11 h-11 ${config.accentBg} rounded-icon flex items-center justify-center flex-shrink-0`}>
           <Icon size={20} className="text-white" aria-hidden="true" />
         </div>
