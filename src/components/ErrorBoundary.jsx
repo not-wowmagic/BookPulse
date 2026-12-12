@@ -23,7 +23,7 @@ export default class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div
-          className="flex flex-col items-center justify-center text-center bg-[#131313] border border-white/[0.07] rounded-2xl"
+          className="flex flex-col items-center justify-center text-center bg-surface border border-white/[0.07] rounded-2xl"
           style={{ padding: "4rem 2rem", minHeight: "20rem" }}
           role="alert"
         >

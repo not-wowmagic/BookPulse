@@ -28,7 +28,7 @@ const PLATFORM_CONFIG = {
     label: "r/phbookclub",
     sublabel: "Trending on Reddit Philippines",
     Icon: MessageCircle,
-    accentBg: "bg-[#FF4500]",
+    accentBg: "bg-platform-reddit",
     statLabel: "Discussions",
     statKey: "mentions",
     formatStat: (v) => (typeof v === "number" && v >= 1000 ? `${(v / 1000).toFixed(1)}K` : String(v || 0)),
@@ -37,7 +37,7 @@ const PLATFORM_CONFIG = {
     label: "Goodreads",
     sublabel: "Trending on Goodreads Philippines",
     Icon: BookOpen,
-    accentBg: "bg-[#372213]",
+    accentBg: "bg-platform-goodreads",
     statLabel: "Reviews",
     statKey: "reviews",
     formatStat: (v) => (typeof v === "number" && v >= 1000 ? `${(v / 1000).toFixed(1)}K` : String(v || 0)),
@@ -203,7 +203,7 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
             {book.trending && <Zap size={12} className="text-signal" fill="currentColor" aria-hidden="true" />}
           </div>
           {delta != null && delta !== 0 && (
-            <span className={`font-data text-[9px] ${delta > 0 ? "text-green-400" : "text-red-400"}`}>
+            <span className={`font-data text-[9px] ${delta > 0 ? "text-up" : "text-down"}`}>
               {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
             </span>
           )}
@@ -237,7 +237,7 @@ function PlatformBoard({ platformKey, books }) {
 
   if (sortedBooks.length === 0) {
     return (
-      <div ref={boardRef} className="bg-[#131313] border border-white/[0.07] rounded-2xl overflow-hidden" style={{ padding: "3rem 2rem" }}>
+      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-2xl overflow-hidden" style={{ padding: "3rem 2rem" }}>
         <div className="flex items-center gap-4 mb-4">
           <div className={`w-10 h-10 ${config.accentBg} rounded-xl flex items-center justify-center`}>
             <Icon size={18} className="text-white" />
@@ -250,11 +250,11 @@ function PlatformBoard({ platformKey, books }) {
   }
 
   return (
-    <div ref={boardRef} className="bg-[#131313] border border-white/[0.07] rounded-2xl overflow-hidden"
+    <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-2xl overflow-hidden"
          role="table" aria-label={`${config.label} trending books`}>
 
       {/* Platform Header */}
-      <div className="flex items-center gap-6 border-b border-white/[0.07] bg-[#171717]"
+      <div className="flex items-center gap-6 border-b border-white/[0.07] bg-surface-2"
            style={{ padding: "1.5rem 2rem" }}>
         <div className={`w-11 h-11 ${config.accentBg} rounded-xl flex items-center justify-center flex-shrink-0`}>
           <Icon size={20} className="text-white" aria-hidden="true" />
@@ -274,7 +274,7 @@ function PlatformBoard({ platformKey, books }) {
 
       {/* Column Headers */}
       <div
-        className="hidden md:grid book-grid-v2 border-b border-white/[0.04] bg-[#151515]"
+        className="hidden md:grid book-grid-v2 border-b border-white/[0.04] bg-surface-2"
         style={{ padding: "0.75rem 2rem" }}
         role="row"
         aria-hidden="true"

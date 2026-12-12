@@ -83,7 +83,7 @@ export default function Hero({ lastUpdated }) {
         {/* CTA — mt-12, min 44px touch target */}
         <div ref={ctaRef} className="mt-12" style={{ opacity: 0 }}>
           <a href="#trending-board" id="hero-cta"
-             className="inline-flex items-center justify-center gap-3 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-sm tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 no-underline shadow-[0_0_48px_rgba(230,59,46,0.15)] hover:shadow-[0_0_64px_rgba(230,59,46,0.3)]"
+             className="inline-flex items-center justify-center gap-3 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-sm tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 no-underline shadow-glow hover:shadow-glow-hover"
              style={{ padding: "1rem 2.5rem", minHeight: "44px" }}
              aria-label="Scroll to trending books section">
             Explore Trending Books

@@ -32,8 +32,8 @@ export default function Navbar() {
       <div
         className={`flex items-center gap-4 md:gap-6 px-5 md:px-8 py-3 md:py-3.5 border-2 border-black transition-all duration-500 ${
           scrolled
-            ? "bg-black/95 backdrop-blur-xl shadow-[4px_4px_0px_#E63B2E]"
-            : "bg-offwhite/95 backdrop-blur-xl shadow-[4px_4px_0px_#111111]"
+            ? "bg-black/95 backdrop-blur-xl shadow-brutal-hover"
+            : "bg-offwhite/95 backdrop-blur-xl shadow-brutal"
         }`}
         style={{ borderRadius: "2rem" }}
       >
@@ -65,7 +65,7 @@ export default function Navbar() {
         {/* Live Sync */}
         <div className="flex items-center gap-2" id="navbar-sync">
           <div className="pulse-dot">
-            <div className="w-2 h-2 rounded-full bg-green-500" />
+            <div className="w-2 h-2 rounded-full bg-up" />
           </div>
           <span
             className={`text-xs font-data tracking-wide hidden sm:inline ${

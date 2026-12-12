@@ -229,15 +229,15 @@ function VelocityMap({ booktokph }) {
             const y = padding + graphH - (val / 100) * graphH;
             return (
               <g key={val}>
-                <line x1={padding} y1={y} x2={padding + graphW} y2={y} stroke="#111" strokeOpacity={0.05} strokeDasharray="2,5" />
-                <text x={padding - 3} y={y + 3} fill="#6B6B6B" fontSize="7" fontFamily="Space Mono" textAnchor="end">{val}</text>
+                <line x1={padding} y1={y} x2={padding + graphW} y2={y} stroke="var(--color-black)" strokeOpacity={0.05} strokeDasharray="2,5" />
+                <text x={padding - 3} y={y + 3} fill="var(--color-midgray)" fontSize="7" fontFamily="Space Mono" textAnchor="end">{val}</text>
               </g>
             );
           })}
-          <path d={areaD} fill="#E63B2E" fillOpacity={0.06} />
-          <path ref={pathRef} d={pathD} fill="none" stroke="#E63B2E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="4" fill="#E63B2E" />
-          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="8" fill="#E63B2E" fillOpacity={0.15} />
+          <path d={areaD} fill="var(--color-signal)" fillOpacity={0.06} />
+          <path ref={pathRef} d={pathD} fill="none" stroke="var(--color-signal)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="4" fill="var(--color-signal)" />
+          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="8" fill="var(--color-signal)" fillOpacity={0.15} />
         </svg>
       </div>
 

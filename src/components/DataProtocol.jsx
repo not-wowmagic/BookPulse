@@ -90,7 +90,7 @@ export default function DataProtocol() {
             const { Icon } = card;
             return (
               <article key={card.step}
-                   className="relative bg-white border-2 border-black rounded-2xl overflow-hidden shadow-[4px_4px_0_#111] hover:shadow-[6px_6px_0_#111] hover:-translate-y-0.5 transition-all duration-300"
+                   className="relative bg-white border-2 border-black rounded-2xl overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300"
                    role="listitem">
 
                 {/* Background Watermark */}
