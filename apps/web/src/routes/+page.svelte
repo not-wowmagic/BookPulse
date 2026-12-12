@@ -8,6 +8,7 @@
   import DataProtocol from "$lib/components/DataProtocol.svelte";
   import Footer from "$lib/components/Footer.svelte";
   import SectionBoundary from "$lib/components/SectionBoundary.svelte";
+  import SectionSkeleton from "$lib/components/SectionSkeleton.svelte";
   import { createBookData } from "$lib/book-data.svelte";
 
   const data = createBookData();
@@ -22,33 +23,38 @@
 <main>
   <Hero lastUpdated={data.lastUpdated} />
 
-  <SectionBoundary>
-    <BookOfTheWeek fullFeed={data.fullFeed} />
-  </SectionBoundary>
+  <!-- Skeleton covers the first snapshot only, as the legacy Suspense fallback did. -->
+  {#if data.status === "loading" && data.fullFeed.length === 0}
+    <SectionSkeleton />
+  {:else}
+    <SectionBoundary>
+      <BookOfTheWeek fullFeed={data.fullFeed} />
+    </SectionBoundary>
 
-  <SectionBoundary>
-    <ConvergenceDetector fullFeed={data.fullFeed} />
-  </SectionBoundary>
+    <SectionBoundary>
+      <ConvergenceDetector fullFeed={data.fullFeed} />
+    </SectionBoundary>
 
-  <SectionBoundary
-    title="Trend data unavailable"
-    message="BookPulse couldn't load the live rankings. The data pipeline may need a moment. Try refreshing."
-  >
-    <TrendingBoard
-      booktokph={data.booktokph}
-      phbookclub={data.phbookclub}
-      goodreads={data.goodreads}
-      status={data.status}
-      mode={data.mode}
-      error={data.error}
-      activeVibeFilter={data.activeVibeFilter}
-      setActiveVibeFilter={data.setActiveVibeFilter}
-    />
-  </SectionBoundary>
+    <SectionBoundary
+      title="Trend data unavailable"
+      message="BookPulse couldn't load the live rankings. The data pipeline may need a moment. Try refreshing."
+    >
+      <TrendingBoard
+        booktokph={data.booktokph}
+        phbookclub={data.phbookclub}
+        goodreads={data.goodreads}
+        status={data.status}
+        mode={data.mode}
+        error={data.error}
+        activeVibeFilter={data.activeVibeFilter}
+        setActiveVibeFilter={data.setActiveVibeFilter}
+      />
+    </SectionBoundary>
 
-  <SectionBoundary>
-    <Features booktokph={data.booktokph} phbookclub={data.phbookclub} goodreads={data.goodreads} />
-  </SectionBoundary>
+    <SectionBoundary>
+      <Features booktokph={data.booktokph} phbookclub={data.phbookclub} goodreads={data.goodreads} />
+    </SectionBoundary>
+  {/if}
 
   <SectionBoundary>
     <DataProtocol />
