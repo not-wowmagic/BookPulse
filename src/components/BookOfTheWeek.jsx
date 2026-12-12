@@ -1,10 +1,6 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Crown, Layers, Hash, MessageCircle, BookOpen, Newspaper } from "lucide-react";
 import BookCover from "./BookCover";
-
-gsap.registerPlugin(ScrollTrigger);
+import Reveal from "./Reveal";
 
 const SOURCE_ICONS = {
   TikTok: Hash,
@@ -25,38 +21,23 @@ const SOURCE_LABELS = {
  * Full-bleed cover with gradient overlay, aggregate score, platform badges.
  */
 export default function BookOfTheWeek({ fullFeed }) {
-  const sectionRef = useRef(null);
-  const cardRef = useRef(null);
-
   const topBook = fullFeed?.[0];
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (cardRef.current) {
-        gsap.fromTo(cardRef.current,
-          { y: 40, opacity: 0, scale: 0.98 },
-          { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "power3.out",
-            scrollTrigger: { trigger: cardRef.current, start: "top 88%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
 
   if (!topBook) return null;
 
   return (
     <section
-      ref={sectionRef}
       id="book-of-the-week"
       className="bg-black section-bp"
       aria-label="Book of the Week"
     >
       <div className="container-bp">
-        <div
-          ref={cardRef}
+        <Reveal
+          y={40}
+          scale={0.98}
+          duration={800}
+          rootMargin="0px 0px -12% 0px"
           className="book-of-week-card"
-          style={{ opacity: 0 }}
         >
           {/* Background gradient */}
           <div className="book-of-week-card__bg" aria-hidden="true" />
@@ -120,7 +101,7 @@ export default function BookOfTheWeek({ fullFeed }) {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
