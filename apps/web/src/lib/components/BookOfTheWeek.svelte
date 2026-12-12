@@ -52,10 +52,12 @@
 
             <div class="flex items-center justify-center md:justify-start gap-6 mb-6">
               <div>
-                <span class="font-data text-3xl font-bold text-signal tabular-nums">
-                  {topBook.trendScore || topBook.velocityScore}
+                <span class="flex items-baseline whitespace-nowrap">
+                  <span class="font-data text-3xl font-bold text-signal tabular-nums">
+                    {topBook.trendScore || topBook.velocityScore}
+                  </span>
+                  <span class="font-data text-xs text-white/50 ml-1">/100</span>
                 </span>
-                <span class="font-data text-xs text-white/50 ml-1">/100</span>
                 <p class="font-data text-micro text-white/50 mt-1 uppercase tracking-wider">Trend Score</p>
               </div>
               <div class="w-px h-10 bg-white/10"></div>
