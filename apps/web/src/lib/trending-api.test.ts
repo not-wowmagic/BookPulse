@@ -1,24 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { normalizeTrendingResponse } from "./trending-api";
+import { loadDemoFixture } from "./testing/fixture";
 import type { TrendingEnvelope } from "./trending-types";
 
 // Single source of truth: the frozen demo response captured at commit 005.
-// Walk up from the app dir so the test works from apps/web or the repo root.
-function fixturePath(): string {
-  let dir = process.cwd();
-  for (let i = 0; i < 6; i += 1) {
-    const candidate = join(dir, "backend", "tests", "fixtures", "trendingDemoResponse.json");
-    if (existsSync(candidate)) return candidate;
-    const parent = dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  throw new Error(`frozen trending fixture not found from ${process.cwd()}`);
-}
-
-const fixture = JSON.parse(readFileSync(fixturePath(), "utf8")) as TrendingEnvelope;
+const fixture = loadDemoFixture() as TrendingEnvelope;
 
 // Keep this list identical to TrendingBookPayload in trending-types.ts.
 const PAYLOAD_BOOK_FIELDS = [

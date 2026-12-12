@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.ts"],
+    setupFiles: ["src/lib/testing/setup.ts"],
   },
   // Svelte 5 component tests must resolve the browser (client) runtime.
   resolve: process.env.VITEST ? { conditions: ["browser"] } : undefined,

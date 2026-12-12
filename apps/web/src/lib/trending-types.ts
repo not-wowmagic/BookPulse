@@ -40,6 +40,15 @@ export interface TrendingBook extends TrendingBookPayload {
   isConvergent: boolean;
   /** Display labels (TikTok/Reddit/Goodreads), not raw source keys. */
   sources: string[];
+  // Optional display-only fields legacy reads when a producer supplies them.
+  // The frozen fixture carries none of these, so they stay optional and unused
+  // in the demo path (no producer synthesizes them; see ledger 024).
+  genre?: string;
+  vibe?: string;
+  trending?: boolean;
+  isPHAuthor?: boolean;
+  velocityScore?: number;
+  reviews?: number;
 }
 
 export interface NormalizedTrending {
