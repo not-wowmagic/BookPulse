@@ -244,7 +244,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 | 063 | c411fa3 | refactor(lean-down): dedupe repository query shaping | PASS — backend 63/63 via heavy gate (see below) |
 | 064 | 7258a5b | refactor(lean-down): extract mapWithConcurrency into core | PASS — backend 66/66 via heavy gate (see below) |
 | 065 | 4e0cf77 | docs(lean-down): frontend sanitize kept per blocker protocol, backend sole ingest sanitizer | PASS — docs-only; no src/ change (see below) |
-| 066 | pending | refactor(lean-down): delete proven-unused backend exports | PASS — backend 66/66 via heavy gate (see below) |
+| 066 | 69aa9bf | refactor(lean-down): delete proven-unused backend exports | PASS — backend 66/66 via heavy gate (see below) |
+| 067 | pending | test(lean-down): table tests for scoreBooks freshness/source/ties | PASS — backend 70/70 via heavy gate (see below) |
+
+067 details: 4 table tests appended to trendScorer.test.js, expected values derived by hand from the weights (mentions .65/sources .20/confidence .15; recency <=1h x1, <=6h x.95, <=24h x.85, else x.7, missing x.8). Recency table pins all band boundaries (exactly 1h/6h/24h land in the higher band). Source-count table caught a real quirk on first run (red): `confidence: 0` does NOT clamp to .1 — the falsy-0 hits `confidence || 0.85`, so the pinned values are 50/65 via the .85 default, documented in-test. Tie-break test constructs two books rounding to 70 with different mentions (1000@25h vs 729@12h) and pins mentions-descending order; empty/non-array inputs return []. No scorer code changed. Backend 70/70.
 
 066 details: whole-repo export scan (every backend/api export vs word occurrences in backend+api+src+scripts, defining file excluded). Only fully-unused export: `normalizedText` (hash.js, definition only) — deleted. Internal-only exports unexported (function kept, used in-file): `fetchJsonRateLimited` (lookup.js), `fetchSourceRecords` + `fetchDemoRecords` (sourceAdapters/shared.js, used by makeSourceAdapter). All other exports have >=1 production importer or are test-seam exports with test importers (levenshteinDistance, similarityPercent, computeTrendScore, resetCachedEnvForTests kept); Vercel `config`/default handler exports are framework-consumed and untouched. Backend 66/66.
 
