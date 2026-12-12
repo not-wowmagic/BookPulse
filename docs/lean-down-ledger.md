@@ -30,7 +30,7 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 023 | 7cba967 | chore(lean-down): delete EmailDigest fake success flow + section | PASS — preflight green (see below) |
 | 024 | 5bbabab | chore(lean-down): remove TrendingBoard affiliates/spreadTimeline rendering | PASS — preflight green (see below) |
 | 025 | a1bc68a | chore(lean-down): prune unused lucide-react imports | PASS — preflight green (see below) |
-| 026 | pending | docs(lean-down): audit every remaining src file has an importer; open PR 1 | PASS — audit proof below; PR steps follow (see below) |
+| 026 | 2879e8e | docs(lean-down): audit every remaining src file has an importer; open PR 1 | PASS — audit proof below; PR steps follow (see below) |
 
 026 importer audit (17 src files, scan + entry-chain grep):
 - src/main.jsx ← index.html:38 (`/src/main.jsx`)
@@ -101,3 +101,13 @@ These numbers seed budgets.json at commit 012.
 003 details: `node scripts/measure.mjs` on clean tree + dist from 002 build → frontend 21 files / 3398 LOC, backend 30 files / 2884 LOC, total 6282 LOC; deps 10 prod + 9 dev = 19 direct; built JS 366688 B raw / 126503 B gzip, CSS 49433 B / 9479 B gzip. measure.mjs also supports `--budgets budgets.json` (+5% slack gate) for commit 012. `npm run lint` clean after commit (scripts/ is outside eslint blocks, src/backend/api unchanged).
 
 002 details: `npm ci` added 187 packages (31s). Local toolchain node v24.19.0 / npm 11.17.0 (CI pins node 22, ci.yml:24); installed vite 8.2.2, react ^19.2.4 per package-lock. Clean-tree gate on `lean-down/svelte-rewrite` @5f28320: `npm run lint` clean (no errors); `npm run test:backend` 16 pass / 0 fail; `npm run build` OK (1834 modules, CSS 49.43 kB / gzip 9.55 kB; JS incl. vendor 189.02 kB / gzip 59.90 kB, gsap chunk 112.55 kB / gzip 44.07 kB). npm audit at install: 6 vulnerabilities (1 moderate, 4 high, 1 critical) — pre-existing lockfile state, not introduced here; no audit fix in this phase (behavior frozen).
+
+## PR 2 (Phase 2, commits 027-042)
+Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same hash convention: filled in following commit.
+
+| # | Hash | Commit | Gate |
+|---|------|--------|------|
+| 027 | pending | docs(lean-down): token audit maps hardcoded values to tokens | PASS — preflight green; audit artifact docs/phase2-token-audit.md (see below) |
+
+027 details: three read-only audits (token/spacing, a11y, inline-style/container/grid) + computed contrast ratios, consolidated in docs/phase2-token-audit.md. Headline map: 67 hardcoded color lines, 42 arbitrary micro type sizes, 39 tokenizable inline styles, 8 dead CSS classes, 3 duplicate classes, container already unified on 6 sections (Hero drift), board grid already single-source (comment/pl-1/important drift). 026 hash backfilled from git log (2879e8e). Note: Tailwind v4 scans docs prose, CSS gzip moved 8868 to 8886 on this docs-only commit (within budget slack).
+
