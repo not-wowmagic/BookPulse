@@ -245,7 +245,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 | 064 | 7258a5b | refactor(lean-down): extract mapWithConcurrency into core | PASS — backend 66/66 via heavy gate (see below) |
 | 065 | 4e0cf77 | docs(lean-down): frontend sanitize kept per blocker protocol, backend sole ingest sanitizer | PASS — docs-only; no src/ change (see below) |
 | 066 | 69aa9bf | refactor(lean-down): delete proven-unused backend exports | PASS — backend 66/66 via heavy gate (see below) |
-| 067 | pending | test(lean-down): table tests for scoreBooks freshness/source/ties | PASS — backend 70/70 via heavy gate (see below) |
+| 067 | 8c4df01 | test(lean-down): table tests for scoreBooks freshness/source/ties | PASS — backend 70/70 via heavy gate (see below) |
+| 068 | pending | test(lean-down): partial-failure ingest preserves previous snapshot | PASS — backend 73/73 via heavy gate (see below) |
+
+068 details: `backend/tests/ingestPartial.test.js` drives the real `runIngestion` with a recording fake Supabase (insert/update/upsert/select/single/maybeSingle chains resolved per table) and fresh-cache enrichment short-circuit. Three cases: (1) reddit token missing -> tiktok+goodreads succeed, result partial_failed/published=false, `publishTrendingReadModel` never called (0 read_models writes), finalized row carries "Existing read model was preserved"; (2) all sources live -> completed, exactly one publish of 3 books under `trending:latest`; (3) all sources failing -> partial_failed, 0 books, no publish. No production code changed. Backend 73/73.
 
 067 details: 4 table tests appended to trendScorer.test.js, expected values derived by hand from the weights (mentions .65/sources .20/confidence .15; recency <=1h x1, <=6h x.95, <=24h x.85, else x.7, missing x.8). Recency table pins all band boundaries (exactly 1h/6h/24h land in the higher band). Source-count table caught a real quirk on first run (red): `confidence: 0` does NOT clamp to .1 — the falsy-0 hits `confidence || 0.85`, so the pinned values are 50/65 via the .85 default, documented in-test. Tie-break test constructs two books rounding to 70 with different mentions (1000@25h vs 729@12h) and pins mentions-descending order; empty/non-array inputs return []. No scorer code changed. Backend 70/70.
 
