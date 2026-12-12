@@ -1,10 +1,10 @@
+import { normalizeMatchText } from "./textNorm.js";
+
 function normalizeWhitespace(value) {
   return value.replace(/\s+/g, " ").trim();
 }
 
-function stripDiacritics(value) {
-  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
-}
+const LOOKUP_POLICY = { stripDiacritics: true, keepApostrophe: true };
 
 function removeSubtitleSegments(value) {
   let normalized = value;
@@ -21,24 +21,11 @@ function removeSubtitleSegments(value) {
 }
 
 export function normalizeTitleForLookup(rawTitle) {
-  const source = String(rawTitle ?? "");
-  const stripped = removeSubtitleSegments(source);
-
-  return normalizeWhitespace(
-    stripDiacritics(stripped)
-      .toLowerCase()
-      .replace(/<[^>]*>/g, " ")
-      .replace(/[^a-z0-9' ]/g, " ")
-  );
+  return normalizeMatchText(removeSubtitleSegments(String(rawTitle ?? "")), LOOKUP_POLICY);
 }
 
 export function normalizeAuthorForLookup(rawAuthor) {
-  return normalizeWhitespace(
-    stripDiacritics(String(rawAuthor ?? ""))
-      .toLowerCase()
-      .replace(/<[^>]*>/g, " ")
-      .replace(/[^a-z0-9' ]/g, " ")
-  );
+  return normalizeMatchText(rawAuthor, LOOKUP_POLICY);
 }
 
 export function levenshteinDistance(leftRaw, rightRaw) {

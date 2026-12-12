@@ -1,11 +1,7 @@
+import { normalizeMatchText } from "./textNorm.js";
+
 function normalizeToken(rawValue) {
-  return String(rawValue ?? "")
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/<[^>]+>/g, " ")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return normalizeMatchText(rawValue);
 }
 
 export function canonicalBookKey(title, author) {
