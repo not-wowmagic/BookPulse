@@ -1,4 +1,4 @@
-import { fetchJsonWithRetry } from "../../core/http.js";
+import { fetchJsonWithRetry, bearerHeaders } from "../../core/http.js";
 import { sanitizeExternalBookRecord } from "../../security/sanitize.js";
 
 function parseRecordsFromPayload(payload) {
@@ -35,10 +35,7 @@ export async function fetchSourceRecords({
     timeoutMs,
     retries,
     fetchImpl,
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${apiToken}`,
-    },
+    headers: bearerHeaders(apiToken, { Accept: "application/json" }),
   });
 
   const rawRecords = parseRecordsFromPayload(payload);

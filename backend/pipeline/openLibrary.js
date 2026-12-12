@@ -1,4 +1,4 @@
-import { fetchJsonWithRetry } from "../core/http.js";
+import { fetchJsonWithRetry, sleep, bearerHeaders } from "../core/http.js";
 import {
   authorMatchScore,
   normalizeAuthorForLookup,
@@ -15,10 +15,6 @@ const OPENLIBRARY_COVERS_BASE = "https://covers.openlibrary.org/b";
 
 let metadataApiQueue = Promise.resolve();
 let lastMetadataCallAtMs = 0;
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 function enqueueRateLimitedTask(env, task) {
   const scheduled = metadataApiQueue.then(async () => {
@@ -387,10 +383,7 @@ async function tryFirecrawlGoodreadsFallback({ title, author, env, fetchImpl }) 
     timeoutMs: env.SOURCE_TIMEOUT_MS,
     retries: env.SOURCE_RETRY_ATTEMPTS,
     fetchImpl,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.FIRECRAWL_API_KEY}`,
-    },
+    headers: bearerHeaders(env.FIRECRAWL_API_KEY, { "Content-Type": "application/json" }),
     body: JSON.stringify({
       query: searchQuery,
       limit: 3,
@@ -407,10 +400,7 @@ async function tryFirecrawlGoodreadsFallback({ title, author, env, fetchImpl }) 
     timeoutMs: env.SOURCE_TIMEOUT_MS,
     retries: env.SOURCE_RETRY_ATTEMPTS,
     fetchImpl,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.FIRECRAWL_API_KEY}`,
-    },
+    headers: bearerHeaders(env.FIRECRAWL_API_KEY, { "Content-Type": "application/json" }),
     body: JSON.stringify({
       url: candidateUrl,
       formats: ["markdown", "html"],
