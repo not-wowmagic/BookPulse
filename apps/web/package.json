@@ -17,6 +17,7 @@
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
     "@tailwindcss/vite": "^4.2.2",
     "@testing-library/svelte": "^5.0.0",
+    "@types/node": "^26.6.12",
     "jsdom": "^31.2.0",
     "svelte": "^5.0.0",
     "svelte-check": "^4.0.0",
