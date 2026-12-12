@@ -236,7 +236,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 | 055 | f47c5a0 | test(lean-down): characterization tests for openLibrary resolution | PASS — 11 new tests green on UNMODIFIED code; backend 30/30 via heavy gate |
 | 056 | 00a51f0 | refactor(lean-down): dedupe fetch/retry/jitter helpers in core/http | PASS — backend 36/36 via heavy gate (see below) |
 | 057 | 9dd5b4e | refactor(lean-down): dedupe time helpers, single UTC-ISO source | PASS — backend 42/42 via heavy gate (see below) |
-| 058 | pending | refactor(lean-down): extract shared adapter plumbing in sourceAdapters/shared | PASS — backend 42/42 via heavy gate (see below) |
+| 058 | c8ee72e | refactor(lean-down): extract shared adapter plumbing in sourceAdapters/shared | PASS — backend 42/42 via heavy gate (see below) |
+| 059 | pending | refactor(lean-down): trim source adapters to shared plumbing calls | PASS — backend 46/46 via heavy gate (see below) |
+
+059 details: `backend/tests/sourceAdapters.test.js` first (4 tests green on the untrimmed adapters: demo records per source, ALLOW_DEMO_SOURCES branch, exact per-source missing-config messages incl. endpoint-without-token, live bearer/items-parse/zero-mention filter). Then tiktok/reddit/goodreads.js (26 lines each) become 8-line `makeSourceAdapter({...})` calls differing only in sourceName/label/env keys. Backend 46/46 post-trim; demo fixture snapshot unchanged.
 
 058 details: shared.js gains `fetchDemoRecords(sourceName)` (demo sanitize-map, deliberately no mentions>0 filter — the live path in `fetchSourceRecords` keeps its filter) and `makeSourceAdapter({sourceName,label,endpointKey,tokenKey})` owning the demo branch, per-source config guard (message `${label} source config missing in production mode`), and live delegation with SOURCE_TIMEOUT_MS/SOURCE_RETRY_ATTEMPTS. The three adapter files are trimmed to factory calls at 059; this commit leaves them untouched. Backend 42/42.
 
