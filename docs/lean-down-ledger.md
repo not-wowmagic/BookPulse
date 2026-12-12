@@ -6,6 +6,9 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | # | Hash | Commit | Gate |
 |---|------|--------|------|
 | 001 | 5f28320 | chore(lean-down): create epic branch, ledger and blockers skeletons | docs-only; no deps installed yet (002 installs); lint/test/build n/a |
-| 002 | pending | chore(lean-down): npm ci, record versions and clean-tree gate | PASS — see below |
+| 002 | 89465e3 | chore(lean-down): npm ci, record versions and clean-tree gate | PASS — see below |
+| 003 | pending | feat(lean-down): add scripts/measure.mjs (LOC/files/deps/built gzip, frontend vs backend) | PASS — measure smoke + lint clean (see below) |
+
+003 details: `node scripts/measure.mjs` on clean tree + dist from 002 build → frontend 21 files / 3398 LOC, backend 30 files / 2884 LOC, total 6282 LOC; deps 10 prod + 9 dev = 19 direct; built JS 366688 B raw / 126503 B gzip, CSS 49433 B / 9479 B gzip. measure.mjs also supports `--budgets budgets.json` (+5% slack gate) for commit 012. `npm run lint` clean after commit (scripts/ is outside eslint blocks, src/backend/api unchanged).
 
 002 details: `npm ci` added 187 packages (31s). Local toolchain node v24.19.0 / npm 11.17.0 (CI pins node 22, ci.yml:24); installed vite 8.2.2, react ^19.2.4 per package-lock. Clean-tree gate on `lean-down/svelte-rewrite` @5f28320: `npm run lint` clean (no errors); `npm run test:backend` 16 pass / 0 fail; `npm run build` OK (1834 modules, CSS 49.43 kB / gzip 9.55 kB; JS incl. vendor 189.02 kB / gzip 59.90 kB, gsap chunk 112.55 kB / gzip 44.07 kB). npm audit at install: 6 vulnerabilities (1 moderate, 4 high, 1 critical) — pre-existing lockfile state, not introduced here; no audit fix in this phase (behavior frozen).
