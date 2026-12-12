@@ -8,7 +8,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 001 | 5f28320 | chore(lean-down): create epic branch, ledger and blockers skeletons | docs-only; no deps installed yet (002 installs); lint/test/build n/a |
 | 002 | 89465e3 | chore(lean-down): npm ci, record versions and clean-tree gate | PASS — see below |
 | 003 | a5b1011 | feat(lean-down): add scripts/measure.mjs (LOC/files/deps/built gzip, frontend vs backend) | PASS — measure smoke + lint clean (see below) |
-| 004 | pending | chore(lean-down): record baseline metrics from measure.mjs | PASS — measure re-run on clean tree identical (see below) |
+| 004 | 832689e | chore(lean-down): record baseline metrics from measure.mjs | PASS — measure re-run on clean tree identical (see below) |
+| 005 | pending | test(lean-down): freeze /api/trending demo fixture, snapshot contract shape | PASS — 3 new tests green, suite + lint via heavy gate (see below) |
+
+005 details: `backend/tests/fixtures/trendingDemoResponse.json` freezes the demo-mode 200 response (11 merged demo books, published field set per ingestRun.js:125-145; golden-captured once via scoreBooks/addSnapshotMovement/buildTrendingResponse with fixed clock, coverUrl/publishedYear null as enrichment is out of test scope). `backend/tests/trendingDemoFixture.test.js` (TDD red→green): envelope deepEqual vs fixture, exact per-book key set vs independent literal, cross-source merge (Fourth Wing 51700 mentions, 2 sources), normalize buckets 4/4/4. No backend behavior change.
 
 004 BASELINE (clean tree @a5b1011, dist from 002 build, `node scripts/measure.mjs`):
 - Frontend (src/): 21 files, 3398 LOC (3043 non-empty)

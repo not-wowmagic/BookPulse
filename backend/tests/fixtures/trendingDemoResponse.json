@@ -1,0 +1,296 @@
+{
+  "status": "stale",
+  "mode": "demo",
+  "generatedAtUtc": "2026-08-27T00:00:00.000Z",
+  "lastUpdatedPht": "Aug 27, 2026, 8:00:00 AM GMT+8",
+  "requiredSources": [
+    "tiktok",
+    "reddit",
+    "goodreads"
+  ],
+  "successfulSources": [
+    "tiktok",
+    "reddit",
+    "goodreads"
+  ],
+  "sourceFailures": {},
+  "books": [
+    {
+      "canonicalKey": "fourth wing::rebecca yarros",
+      "title": "Fourth Wing",
+      "author": "Rebecca Yarros",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 51700,
+      "trendScore": 98,
+      "sourceCount": 2,
+      "sources": [
+        "tiktok",
+        "goodreads"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "tiktok": 48200,
+          "goodreads": 3500
+        }
+      },
+      "rank": 1,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "the housemaid::freida mcfadden",
+      "title": "The Housemaid",
+      "author": "Freida McFadden",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 34800,
+      "trendScore": 67,
+      "sourceCount": 1,
+      "sources": [
+        "tiktok"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "tiktok": 34800
+        }
+      },
+      "rank": 2,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "a court of thorns and roses::sarah j maas",
+      "title": "A Court of Thorns and Roses",
+      "author": "Sarah J. Maas",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 31200,
+      "trendScore": 62,
+      "sourceCount": 1,
+      "sources": [
+        "tiktok"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "tiktok": 31200
+        }
+      },
+      "rank": 3,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "iron flame::rebecca yarros",
+      "title": "Iron Flame",
+      "author": "Rebecca Yarros",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 24100,
+      "trendScore": 53,
+      "sourceCount": 1,
+      "sources": [
+        "tiktok"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "tiktok": 24100
+        }
+      },
+      "rank": 4,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "dear debbie::freida mcfadden",
+      "title": "Dear Debbie",
+      "author": "Freida McFadden",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 4000,
+      "trendScore": 28,
+      "sourceCount": 1,
+      "sources": [
+        "goodreads"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "goodreads": 4000
+        }
+      },
+      "rank": 5,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "sunrise on the reaping::suzanne collins",
+      "title": "Sunrise on the Reaping",
+      "author": "Suzanne Collins",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 3800,
+      "trendScore": 28,
+      "sourceCount": 1,
+      "sources": [
+        "goodreads"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "goodreads": 3800
+        }
+      },
+      "rank": 6,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "the love hypothesis::ali hazelwood",
+      "title": "The Love Hypothesis",
+      "author": "Ali Hazelwood",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 2500,
+      "trendScore": 26,
+      "sourceCount": 1,
+      "sources": [
+        "goodreads"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "goodreads": 2500
+        }
+      },
+      "rank": 7,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "trese::budjette tan",
+      "title": "Trese",
+      "author": "Budjette Tan",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 1550,
+      "trendScore": 25,
+      "sourceCount": 1,
+      "sources": [
+        "reddit"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "reddit": 1550
+        }
+      },
+      "rank": 8,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "sikodiwa::carl cervantes",
+      "title": "Sikodiwa",
+      "author": "Carl Cervantes",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 1420,
+      "trendScore": 25,
+      "sourceCount": 1,
+      "sources": [
+        "reddit"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "reddit": 1420
+        }
+      },
+      "rank": 9,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "some people need killing::patricia evangelista",
+      "title": "Some People Need Killing",
+      "author": "Patricia Evangelista",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 1280,
+      "trendScore": 24,
+      "sourceCount": 1,
+      "sources": [
+        "reddit"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "reddit": 1280
+        }
+      },
+      "rank": 10,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    },
+    {
+      "canonicalKey": "babel::r f kuang",
+      "title": "Babel",
+      "author": "R. F. Kuang",
+      "coverUrl": null,
+      "coverStatus": "missing",
+      "publishedYear": null,
+      "mentions24h": 760,
+      "trendScore": 24,
+      "sourceCount": 1,
+      "sources": [
+        "reddit"
+      ],
+      "lastSeenAtUtc": "2026-08-27T00:00:00.000Z",
+      "metadata": {
+        "sourceBreakdown": {
+          "reddit": 760
+        }
+      },
+      "rank": 11,
+      "previousTrendScore": null,
+      "scoreChange": null,
+      "previousRank": null,
+      "rankChange": null
+    }
+  ]
+}

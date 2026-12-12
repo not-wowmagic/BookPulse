@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { buildTrendingResponse } from "../../api/trending.js";
+import { normalizeTrendingResponse } from "../../src/services/trendingApi.js";
+
+// Frozen demo-mode /api/trending response (see docs/lean-down-ledger.md 005).
+// Books are the 11 unique titles from backend/data/demoSourceBooks.js merged
+// across sources, in the published read-model shape (ingestRun.js:125-145).
+const fixture = JSON.parse(readFileSync(new URL("./fixtures/trendingDemoResponse.json", import.meta.url), "utf8"));
+
+const ENV = {
+  BOOKPULSE_MODE: "demo",
+  PHT_TIMEZONE: "Asia/Manila",
+  SWR_FRESH_SECONDS: 3600,
+};
+const NOW = new Date("2026-08-27T02:00:00.000Z");
+
+// Independent literal of the published per-book field set.
+const PUBLISHED_BOOK_KEYS = [
+  "author", "canonicalKey", "coverStatus", "coverUrl", "lastSeenAtUtc", "mentions24h",
+  "metadata", "previousRank", "previousTrendScore", "publishedYear", "rank",
+  "rankChange", "scoreChange", "sourceCount", "sources", "title", "trendScore",
+].sort();
+
+test("demo fixture: /api/trending response matches the frozen snapshot", () => {
+  const readModel = {
+    payload: {
+      generatedAtUtc: fixture.generatedAtUtc,
+      requiredSources: fixture.requiredSources,
+      successfulSources: fixture.successfulSources,
+      sourceFailures: fixture.sourceFailures,
+      books: fixture.books,
+    },
+  };
+  const response = buildTrendingResponse(readModel, ENV, NOW);
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body, fixture);
+});
+
+test("demo fixture: every book carries exactly the published field set", () => {
+  assert.equal(fixture.books.length, 11);
+  for (const book of fixture.books) {
+    assert.deepEqual(Object.keys(book).sort(), PUBLISHED_BOOK_KEYS, `keys for ${book.canonicalKey}`);
+    assert.equal(typeof book.title, "string");
+    assert.equal(typeof book.mentions24h, "number");
+    assert.equal(typeof book.trendScore, "number");
+    assert.ok(Array.isArray(book.sources));
+  }
+  // Cross-source merge: Fourth Wing is in tiktok + goodreads demo fixtures.
+  const fourthWing = fixture.books.find((b) => b.title === "Fourth Wing");
+  assert.equal(fourthWing.mentions24h, 48200 + 3500);
+  assert.deepEqual([...fourthWing.sources].sort(), ["goodreads", "tiktok"]);
+  assert.equal(fourthWing.sourceCount, 2);
+});
+
+test("demo fixture: frontend normalization buckets by platform", () => {
+  const normalized = normalizeTrendingResponse(fixture);
+  assert.equal(normalized.books.length, 11);
+  assert.equal(normalized.booktokph.length, 4);
+  assert.equal(normalized.phbookclub.length, 4);
+  assert.equal(normalized.goodreads.length, 4);
+  const fourthWing = normalized.books.find((b) => b.id === fourthWingId(fixture));
+  assert.equal(fourthWing.isConvergent, true);
+  assert.equal(fourthWing.mentions, 51700);
+});
+
+function fourthWingId(f) {
+  return f.books.find((b) => b.title === "Fourth Wing").canonicalKey;
+}
