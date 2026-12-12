@@ -21,18 +21,25 @@ workaround chosen, remainder for user. Entries are appended, never rewritten.
 
 ### SvelteKit app has no Vercel preview either (Phase 5, PR 5)
 
-- Blocker: same Hobby cron limit as the open entry above. The apps/web branch gets its own
-  deployment record on push, but it fails validation before build exactly like the React tree, so no
-  preview URL exists to open. This phase does not change `vercel.json` (cron cadence is backend
-  behaviour) and does not change any Vercel project setting.
-- Attempts: (1) local production proof instead of a hosted preview: `apps/web` `npm run build`
+- Blocker: same Hobby cron limit as the open entry above. On push, the apps/web branch gets its own
+  deployment record (dpl_2v5pR2G8BJzUQxjDKehWYQxGVhP7, alias
+  book-pulse-git-lean-down-phase-b45a27-gmawong10-5302s-projects.vercel.app, source git, commit
+  c6f23ce) whose `state` is ERROR with `errorMessage`: "Hobby accounts are limited to daily cron jobs.
+  This cron expression (*/15 * * * *) would run more than once per day. Upgrade to the Pro plan to
+  unlock all Cron Jobs features on Vercel." It fails before any build step, so no preview URL can be
+  opened. This phase did not change `vercel.json` (cron cadence is backend behaviour) or any Vercel
+  project setting; the project's framework is still detected as `vite` at the repo root, which is a
+  Phase 6 decision.
+- Attempts: (1) local production proof instead of a hosted preview: apps/web `npm run build`
   (adapter-vercel, strict prerender) + `vite preview` captures at 1440x900 and 390x844
-  (`artifacts/phase5-new-*.png`, script `scripts/screenshots-web.mjs`, fixture-mocked
-  `/api/trending`); (2) deployment records checked through the Vercel MCP for the branch head: state
-  ERROR, cron expression rejected before build, no loading URL produced; (3) confirmed this phase
-  touched neither `vercel.json` nor project settings, so the failure is inherited, not introduced.
+  (`artifacts/phase5-new-*.png` via `scripts/screenshots-web.mjs`, fixture-mocked `/api/trending`),
+  layout metrics measured equal to the legacy captures; (2) the deployment record read through the
+  Vercel MCP (`get_deployment`) for this branch head, quoted above: ERROR + cron validation message,
+  hence no URL to load; (3) confirmed the deployment's commit is this phase's head and that
+  `vercel.json` diff vs the phase base is empty, so the rejection is inherited, not introduced.
 - Workaround chosen: none in code. The local production build is the preview proof for this phase;
   the PR body states plainly that no live preview exists and why.
 - Remainder for user/lead: unchanged from the Phase 0 entry (upgrade the plan, move the cron off
   Vercel, or accept a daily schedule), plus the Phase 6 question of where `apps/web` deploys from
-  once the root is flattened (a root-level `vercel.json` cron still blocks every deployment).
+  once the root is flattened: a root-level `vercel.json` cron still blocks every deployment, and the
+  detected framework is still the legacy `vite` app at the repo root.
