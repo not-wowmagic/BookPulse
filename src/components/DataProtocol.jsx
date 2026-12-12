@@ -1,9 +1,5 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Download, Filter, LayoutDashboard } from "lucide-react";
-
-gsap.registerPlugin(ScrollTrigger);
+import Reveal from "./Reveal";
 
 const PROTOCOL_CARDS = [
   {
@@ -39,27 +35,8 @@ const PROTOCOL_CARDS = [
 ];
 
 export default function DataProtocol() {
-  const sectionRef = useRef(null);
-  const cardsRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = cardsRef.current?.children;
-      if (cards) {
-        gsap.fromTo(Array.from(cards),
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5, ease: "power2.out", stagger: 0.1,
-            scrollTrigger: { trigger: cardsRef.current, start: "top 85%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
-      ref={sectionRef}
       id="data-protocol"
       className="bg-paper section-bp"
       aria-label="How BookPulse processes trend data"
@@ -84,11 +61,12 @@ export default function DataProtocol() {
         </div>
 
         {/* Protocol Cards */}
-        <div ref={cardsRef} className="flex flex-col gap-12" role="list">
-          {PROTOCOL_CARDS.map((card) => {
+        <div className="flex flex-col gap-12" role="list">
+          {PROTOCOL_CARDS.map((card, i) => {
             const { Icon } = card;
             return (
-              <article key={card.step}
+              <Reveal key={card.step} y={20} duration={600} delay={i * 80} rootMargin="0px 0px -15% 0px">
+              <article
                    className="relative bg-white border-2 border-black rounded-card overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300"
                    role="listitem">
 
@@ -125,6 +103,7 @@ export default function DataProtocol() {
                   </div>
                 </div>
               </article>
+              </Reveal>
             );
           })}
         </div>
