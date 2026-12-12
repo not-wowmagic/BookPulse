@@ -98,7 +98,7 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
                 </span>
               )}
               {book.isPHAuthor && (
-                <span className="ph-badge font-data" aria-label="Filipino author">
+                <span className="text-micro shrink-0 font-data" aria-label="Filipino author">
                   🇵🇭
                 </span>
               )}

@@ -136,6 +136,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 033 details: .noise-overlay opacity 0.03 to 0.05 per AGENTS.md (fixed, pointer-events none already). Visual proof: phase2-mid 1440x900 and 390x844 screenshots captured and viewed against phase2-before; layout, spacing and type unchanged after 032 reset deletion, boards/cards show the 031 radius lock. Gate: preflight PASSED.
 
-| 034 | pending | refactor(lean-down): unify focus-visible, fix skip link and faint text contrast | PASS — preflight green (see below) |
+| 034 | 4d19cd2 | refactor(lean-down): unify focus-visible, fix skip link and faint text contrast | PASS — preflight green (see below) |
 
 034 details: one :focus-visible rule (signal 2px, offset 2px). Skip-link target section gains tabIndex -1; the .sr-only layer conflict is removed at 035. Contrast bumps to AA-normal pass: white/12,15,20,25,30,35 text to /50 (steady pill /60, momentum flat to 60 percent), midgray/50 to midgray, black/45 to /70 and black/35 to /60 on light cards, Features paper labels to black/70, SVG axis to black 65 percent. Kept documented brand exceptions: white on signal 4.18 (hover signal-dark 5.54 passes) and signal small text on tinted dark 4.02-4.19; remaining /40s are large bold text. Also: columnheader roles (header row no longer aria-hidden), velocity SVG role img with value label, aria-hidden on 11 decorative icons, Hero CTA aria-label removed (visible label names it), split headings merged in 3 sections, footer dead spans lose fake pointer affordance, footer smooth scroll respects reduced motion. Gate: preflight PASSED.
+
+| 035 | pending | refactor(lean-down): delete dead and Tailwind-duplicate CSS classes | PASS — preflight green (see below) |
+
+035 details: pure deletion exception (138 CSS lines). Deleted 8 dead classes (genre-bar x4, forecast-card/delta, ph-spotlight-card/flag, zero JSX usage grep-confirmed), duplicate .font-data/.tabular-nums/.sr-only (Tailwind provides all three; deleting the unlayered .sr-only fixes the skip-link reveal conflict from 034), .ph-badge/.convergence-icon-wrap/.vibe-filter-bar (usages inlined as utilities). .font-drama kept by design (italic + weight on top of family token). CSS gzip 9214 to 8854. Gate: preflight PASSED.

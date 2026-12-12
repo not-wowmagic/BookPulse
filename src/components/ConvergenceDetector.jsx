@@ -62,7 +62,7 @@ export default function ConvergenceDetector({ fullFeed }) {
       <div className="container-bp">
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
-          <div className="convergence-icon-wrap">
+          <div className="w-10 h-10 rounded-icon bg-signal/10 border border-signal/20 flex items-center justify-center shrink-0">
             <Layers size={18} className="text-signal" aria-hidden="true" />
           </div>
           <div>

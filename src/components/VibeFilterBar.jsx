@@ -26,7 +26,7 @@ export default function VibeFilterBar({ activeFilter, setActiveFilter }) {
   return (
     <div
       ref={barRef}
-      className="vibe-filter-bar"
+      className="relative mb-2"
       role="toolbar"
       aria-label="Filter trend books"
       style={{ opacity: 0 }}
