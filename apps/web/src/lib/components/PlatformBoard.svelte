@@ -2,7 +2,7 @@
   import BookRow from "./BookRow.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import Reveal from "$lib/components/Reveal.svelte";
-  import { PLATFORM_CONFIG, type PlatformKey } from "./board-config";
+  import { PLATFORM_CONFIG, type PlatformKey } from "$lib/platform-config";
   import type { TrendingBook } from "$lib/trending-types";
 
   let {

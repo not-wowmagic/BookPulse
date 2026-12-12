@@ -1,17 +1,24 @@
-// Board-local config types for 082; extraction to a standalone typed module
-// happens at 083 (ledger order).
+// Platform display config: one typed source for labels, stat keys and formatters.
+// Ported from the legacy TrendingBoard PLATFORM_CONFIG object (no behaviour change).
 import type { IconName } from "$lib/components/icon-paths";
 import type { TrendingBook } from "$lib/trending-types";
 
 export type PlatformKey = "booktokph" | "phbookclub" | "goodreads";
 
 export type PlatformConfig = {
+  /** Board heading. */
   label: string;
+  /** Sub-line under the heading. */
   sublabel: string;
+  /** Icon glyph name in the shared inline-SVG set. */
   icon: IconName;
+  /** Tailwind background for the platform chip. */
   accentBg: string;
+  /** Column-header label for the stat column. */
   statLabel: string;
+  /** Book field read for the stat column (falls back to mentions in the row). */
   statKey: keyof TrendingBook;
+  /** Compact stat formatter: 1000+ becomes "1.0K", everything else stringified. */
   formatStat: (value: unknown) => string;
 };
 
@@ -47,3 +54,6 @@ export const PLATFORM_CONFIG: Record<PlatformKey, PlatformConfig> = {
     formatStat,
   },
 };
+
+/** Boards render in this fixed order (legacy: booktokph, phbookclub, goodreads). */
+export const PLATFORM_ORDER: PlatformKey[] = ["booktokph", "phbookclub", "goodreads"];

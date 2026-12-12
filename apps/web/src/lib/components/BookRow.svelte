@@ -3,7 +3,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import type { TrendingBook } from "$lib/trending-types";
   import { sanitize } from "$lib/sanitize";
-  import type { PlatformConfig } from "./board-config";
+  import type { PlatformConfig } from "$lib/platform-config";
 
   let { book, rank, config }: { book: TrendingBook; rank: number; config: PlatformConfig } = $props();
 
