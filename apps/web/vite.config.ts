@@ -20,4 +20,15 @@ export default defineConfig({
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     },
   },
+  // Same headers for `vite preview`, so the local production proof runs behind
+  // the same policy; real deployment headers are configured at the host (Phase 6).
+  preview: {
+    headers: {
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-XSS-Protection": "1; mode=block",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    },
+  },
 });

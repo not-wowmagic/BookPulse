@@ -39,7 +39,8 @@ export function normalizeTrendingResponse(payload: LoosePayload | null | undefin
     mode: payload?.mode || "production",
     generatedAtUtc: payload?.generatedAtUtc || null,
     lastUpdatedPht: payload?.lastUpdatedPht || null,
-    message: typeof payload?.message === "string" && payload.message ? payload.message : null,
+    // Parity: legacy passes any truthy message through (typed string here).
+    message: (payload?.message as string | null | undefined) || null,
     books,
     booktokph: books.filter((book) => hasSource(book, "tiktok")),
     phbookclub: books.filter((book) => hasSource(book, "reddit")),
@@ -51,11 +52,8 @@ export async function fetchTrending({ signal }: { signal?: AbortSignal } = {}): 
   const response = await fetch("/api/trending", { headers: { Accept: "application/json" }, signal });
   const payload = (await response.json().catch(() => ({}))) as LoosePayload;
   if (!response.ok && response.status !== 503) {
-    throw new Error(
-      typeof payload.message === "string" && payload.message
-        ? payload.message
-        : `Trending API returned ${response.status}`,
-    );
+    const message = payload.message as string | undefined;
+    throw new Error(message || `Trending API returned ${response.status}`);
   }
   return normalizeTrendingResponse(payload);
 }

@@ -2,6 +2,7 @@
   import PlatformBoard from "./PlatformBoard.svelte";
   import Reveal from "$lib/components/Reveal.svelte";
   import VibeFilterBar from "./VibeFilterBar.svelte";
+  import { PLATFORM_ORDER, type PlatformKey } from "$lib/platform-config";
   import type { TrendingBook } from "$lib/trending-types";
 
   let {
@@ -23,6 +24,12 @@
     activeVibeFilter: string;
     setActiveVibeFilter: (filter: string) => void;
   } = $props();
+
+  const boards = $derived<Record<PlatformKey, TrendingBook[]>>({
+    booktokph,
+    phbookclub,
+    goodreads,
+  });
 </script>
 
 <section
@@ -85,9 +92,9 @@
     <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} />
 
     <div class="flex flex-col gap-16 mt-10">
-      <PlatformBoard platformKey="booktokph" books={booktokph} />
-      <PlatformBoard platformKey="phbookclub" books={phbookclub} />
-      <PlatformBoard platformKey="goodreads" books={goodreads} />
+        {#each PLATFORM_ORDER as platformKey (platformKey)}
+          <PlatformBoard {platformKey} books={boards[platformKey]} />
+        {/each}
     </div>
   </div>
 </section>

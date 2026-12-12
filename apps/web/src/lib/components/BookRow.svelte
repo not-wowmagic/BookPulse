@@ -62,7 +62,7 @@
 
   <div class="hidden md:flex text-right items-center justify-end" role="cell">
     <span class="font-data text-sm text-white/50 tabular-nums">
-      {config.formatStat(Number(book[config.statKey as keyof TrendingBook]) || book.mentions || 0)}
+      {config.formatStat(book[config.statKey] || book.mentions || 0)}
     </span>
   </div>
 

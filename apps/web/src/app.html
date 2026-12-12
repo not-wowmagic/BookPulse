@@ -16,8 +16,10 @@
     <!-- Fonts: preconnect + swap (legacy parity), heading font preloaded to avoid CLS -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/spacegrotesk/v22/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj4PVnskPMA.woff2" />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <!-- Heading face is self-hosted so the preload lands on the exact file used
+         (a cross-origin preload of the css2 file is reported unused by Chromium). -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/space-grotesk-700-latin.woff2" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <!-- Preconnect to cover image hosts -->
     <link rel="preconnect" href="https://covers.openlibrary.org" />
     <link rel="preconnect" href="https://books.google.com" />

@@ -22,7 +22,10 @@
   let activeBookIdx = $state(0);
 
   const platform = $derived(PLATFORM_TABS[activePlatform]);
-  const book = $derived(platform.books[activeBookIdx]) as TrendingBook;
+  // Clamp to the current board: a filter can shrink it under the stored index.
+  const book = $derived(platform.books[activeBookIdx % Math.max(platform.books.length, 1)]) as
+    | TrendingBook
+    | undefined;
 
   // Legacy rotation: every 3s advance the book, wrapping to the next platform
   // after the third book; the interval lives on the active platform.
