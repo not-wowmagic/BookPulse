@@ -23,8 +23,7 @@ export default class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div
-          className="flex flex-col items-center justify-center text-center bg-surface border border-white/[0.07] rounded-card"
-          style={{ padding: "4rem 2rem", minHeight: "20rem" }}
+          className="flex flex-col items-center justify-center text-center bg-surface border border-white/[0.07] rounded-card px-8 py-16 min-h-[20rem]"
           role="alert"
         >
           <div className="w-16 h-16 bg-signal/10 rounded-card flex items-center justify-center mb-8">
@@ -42,8 +41,7 @@ export default class ErrorBoundary extends Component {
 
           <button
             onClick={this.handleRetry}
-            className="inline-flex items-center gap-2 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-xs tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 cursor-pointer"
-            style={{ padding: "0.75rem 2rem", minWidth: "44px", minHeight: "44px" }}
+            className="inline-flex items-center gap-2 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-xs tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 cursor-pointer px-8 py-3 min-w-11 min-h-11"
             aria-label="Retry loading this section"
           >
             <RefreshCw size={14} aria-hidden="true" />

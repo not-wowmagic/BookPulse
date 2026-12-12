@@ -74,7 +74,7 @@ export default function ConvergenceDetector({ fullFeed }) {
           </div>
         </div>
 
-        <p className="font-data text-xs text-white/50 mb-8 max-w-lg leading-relaxed" style={{ letterSpacing: "0.03em" }}>
+        <p className="font-data text-xs text-white/50 mb-8 max-w-lg leading-relaxed tracking-[0.03em]">
           When a book appears on multiple platforms at once, it signals genuine reader excitement — not algorithmic amplification.
         </p>
 

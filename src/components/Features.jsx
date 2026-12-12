@@ -224,7 +224,7 @@ function VelocityMap({ booktokph }) {
       </div>
 
       <div className="flex-1 flex items-center justify-center bg-paper rounded-card p-4">
-        <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" style={{ maxHeight: "150px" }} role="img" aria-label={`Trend velocity rising to ${data[data.length - 1]} over 24 hours`}>
+        <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-auto max-h-[150px]" role="img" aria-label={`Trend velocity rising to ${data[data.length - 1]} over 24 hours`}>
           {[0, 25, 50, 75, 100].map((val) => {
             const y = padding + graphH - (val / 100) * graphH;
             return (

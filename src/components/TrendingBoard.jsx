@@ -71,8 +71,7 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
     <>
       {/* ── DESKTOP: CSS Grid row ── */}
       <div
-        className={`hidden md:grid book-grid-v2 group border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200`}
-        style={{ padding: "1.5rem 2rem" }}
+        className="hidden md:grid book-grid-v2 group border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200 px-8 py-6"
         role="row"
         aria-label={`Rank ${rank}: ${safeTitle} by ${safeAuthor}, score ${score}`}
       >
@@ -157,14 +156,14 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
         {/* Col 7: Status + Expand */}
         <div className="flex items-center justify-end gap-2" role="cell">
           {book.trending ? (
-            <div className="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20"
-                 style={{ padding: "0.35rem 0.75rem" }}>
+            <div className="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20 px-3 py-1.5"
+                 >
               <Zap size={10} fill="currentColor" aria-hidden="true" />
               <span className="font-data text-micro font-bold uppercase tracking-widest">Trending</span>
             </div>
           ) : (
-            <div className="inline-flex items-center gap-2 bg-white/[0.04] text-white/60 rounded-full border border-white/8"
-                 style={{ padding: "0.35rem 0.75rem" }}>
+            <div className="inline-flex items-center gap-2 bg-white/[0.04] text-white/60 rounded-full border border-white/8 px-3 py-1.5"
+                 >
               <ArrowUp size={10} aria-hidden="true" />
               <span className="font-data text-micro uppercase tracking-widest">Steady</span>
             </div>
@@ -173,8 +172,7 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
       </div>
 
       {/* ── MOBILE: Card layout ── */}
-      <div className="flex md:hidden items-center gap-4 border-b border-white/[0.04] last:border-none"
-           style={{ padding: "1.25rem 1.25rem" }}
+      <div className="flex md:hidden items-center gap-4 border-b border-white/[0.04] last:border-none p-5"
            role="row"
            aria-label={`Rank ${rank}: ${safeTitle}, score ${score}`}>
         <span className="font-data text-base font-bold text-white/50 tabular-nums w-8 text-right flex-shrink-0" role="cell">
@@ -237,7 +235,7 @@ function PlatformBoard({ platformKey, books }) {
 
   if (sortedBooks.length === 0) {
     return (
-      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden" style={{ padding: "3rem 2rem" }}>
+      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden px-8 py-12">
         <div className="flex items-center gap-4 mb-4">
           <div className={`w-10 h-10 ${config.accentBg} rounded-icon flex items-center justify-center`}>
             <Icon size={18} className="text-white" aria-hidden="true" />
@@ -254,8 +252,7 @@ function PlatformBoard({ platformKey, books }) {
          role="table" aria-label={`${config.label} trending books`}>
 
       {/* Platform Header */}
-      <div className="flex items-center gap-6 border-b border-white/[0.07] bg-surface-2"
-           style={{ padding: "1.5rem 2rem" }}>
+      <div className="flex items-center gap-6 border-b border-white/[0.07] bg-surface-2 px-8 py-6">
         <div className={`w-11 h-11 ${config.accentBg} rounded-icon flex items-center justify-center flex-shrink-0`}>
           <Icon size={20} className="text-white" aria-hidden="true" />
         </div>
@@ -274,17 +271,16 @@ function PlatformBoard({ platformKey, books }) {
 
       {/* Column Headers */}
       <div
-        className="hidden md:grid book-grid-v2 border-b border-white/[0.04] bg-surface-2"
-        style={{ padding: "0.75rem 2rem" }}
+        className="hidden md:grid book-grid-v2 border-b border-white/[0.04] bg-surface-2 px-8 py-3"
         role="row"
       >
-        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>#</div>
-        <div role="columnheader" className="font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>Title</div>
-        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>{config.statLabel}</div>
-        <div role="columnheader" className="text-center font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>Previous</div>
-        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>Δ</div>
-        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>Score</div>
-        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>Status</div>
+        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase tracking-eyebrow">#</div>
+        <div role="columnheader" className="font-data text-micro text-white/50 uppercase tracking-eyebrow">Title</div>
+        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase tracking-eyebrow">{config.statLabel}</div>
+        <div role="columnheader" className="text-center font-data text-micro text-white/50 uppercase tracking-eyebrow">Previous</div>
+        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase tracking-eyebrow">Δ</div>
+        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase tracking-eyebrow">Score</div>
+        <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase tracking-eyebrow">Status</div>
       </div>
 
       {/* Book Rows */}
@@ -339,8 +335,8 @@ export default function TrendingBoard({
         )}
 
         {/* Section Header */}
-        <div ref={headerRef} style={{ marginBottom: "2rem" }}>
-          <p className="font-data text-xs text-signal uppercase mb-4" style={{ letterSpacing: "0.2em" }}
+        <div ref={headerRef} className="mb-8">
+          <p className="font-data text-xs text-signal uppercase mb-4 tracking-eyebrow" 
              aria-hidden="true">
             // Live Rankings
           </p>
@@ -350,7 +346,7 @@ export default function TrendingBoard({
               Philippines.
             </span>
           </h2>
-          <p className="font-data text-xs text-white/50 mt-6 max-w-xl leading-relaxed" style={{ letterSpacing: "0.05em" }}>
+          <p className="font-data text-xs text-white/50 mt-6 max-w-xl leading-relaxed tracking-[0.05em]">
             Separated by platform. Ranked by trend velocity. Auto-updated every 60 seconds.
           </p>
         </div>
@@ -359,7 +355,7 @@ export default function TrendingBoard({
         <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} />
 
         {/* Platform Boards */}
-        <div className="flex flex-col" style={{ gap: "4rem", marginTop: "2.5rem" }}>
+        <div className="flex flex-col gap-16 mt-10">
           <PlatformBoard platformKey="booktokph" books={booktokph} />
           <PlatformBoard platformKey="phbookclub" books={phbookclub} />
           <PlatformBoard platformKey="goodreads" books={goodreads} />

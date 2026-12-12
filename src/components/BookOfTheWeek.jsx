@@ -61,7 +61,7 @@ export default function BookOfTheWeek({ fullFeed }) {
           {/* Background gradient */}
           <div className="book-of-week-card__bg" aria-hidden="true" />
 
-          <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-12" style={{ padding: "3rem" }}>
+          <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-12 p-12">
             {/* Cover */}
             <div className="flex-shrink-0">
               <BookCover cover={topBook.coverUrl} title={topBook.title} author={topBook.author} size={140} />

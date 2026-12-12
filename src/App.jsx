@@ -16,8 +16,7 @@ const Footer = lazy(() => import("./components/Footer"));
 function SectionSkeleton() {
   return (
     <div
-      className="flex items-center justify-center"
-      style={{ minHeight: "24rem" }}
+      className="flex items-center justify-center min-h-96"
       role="status"
       aria-label="Loading section"
     >

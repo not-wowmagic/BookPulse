@@ -42,24 +42,21 @@ export default function Hero({ lastUpdated }) {
     >
       {/* Background grid + gradient */}
       <div className="absolute inset-0 bg-black" aria-hidden="true">
-        <div className="absolute inset-0 opacity-15" style={{
-          backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(230,59,46,0.05) 59px, rgba(230,59,46,0.05) 60px),
-                            repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(230,59,46,0.05) 59px, rgba(230,59,46,0.05) 60px)`,
-        }} />
+        <div className="absolute inset-0 opacity-15 hero-grid-bg" />
         <div className="hero-gradient absolute inset-0" />
       </div>
 
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center text-center container-bp">
         <div className="overflow-hidden">
-          <h1 ref={line1Ref} className="font-heading font-bold text-white tracking-tighter leading-none"
-              style={{ fontSize: "clamp(4rem, 12vw, 11rem)", opacity: 0 }}>
+          <h1 ref={line1Ref} className="font-heading font-bold text-white tracking-tighter leading-none text-[clamp(4rem,12vw,11rem)]"
+              style={{ opacity: 0 }}>
             Book
           </h1>
         </div>
         <div className="overflow-hidden mt-2">
-          <span ref={line2Ref} className="block font-heading font-bold text-signal tracking-tighter leading-none"
-              style={{ fontSize: "clamp(4rem, 12vw, 11rem)", opacity: 0 }}
+          <span ref={line2Ref} className="block font-heading font-bold text-signal tracking-tighter leading-none text-[clamp(4rem,12vw,11rem)]"
+              style={{ opacity: 0 }}
               aria-label="Pulse">
             Pulse
           </span>
@@ -83,8 +80,7 @@ export default function Hero({ lastUpdated }) {
         {/* CTA — mt-12, min 44px touch target */}
         <div ref={ctaRef} className="mt-12" style={{ opacity: 0 }}>
           <a href="#trending-board" id="hero-cta"
-             className="inline-flex items-center justify-center gap-3 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-sm tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 no-underline shadow-glow hover:shadow-glow-hover"
-             style={{ padding: "1rem 2.5rem", minHeight: "44px" }}>
+             className="inline-flex items-center justify-center gap-3 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-sm tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 no-underline shadow-glow hover:shadow-glow-hover px-10 py-4 min-h-11">
             Explore Trending Books
             <ArrowDown size={18} className="animate-bounce" aria-hidden="true" />
           </a>

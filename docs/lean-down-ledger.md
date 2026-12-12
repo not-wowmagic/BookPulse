@@ -156,6 +156,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 038 details: tabular-nums added to Features stat values (rank, velocity, score) and velocity end value, mobile delta, and the momentum-tag rule. Stat/previous/score column widths were already locked by the fixed rem grid tracks at 037; rank/stat/score cells already right-aligned with tabular numerals. Gate: preflight PASSED.
 
-| 039 | pending | refactor(lean-down): one section-padding token, delete per-section paddings | PASS — preflight green (see below) |
+| 039 | c7d6bee | refactor(lean-down): one section-padding token, delete per-section paddings | PASS — preflight green (see below) |
 
 039 details: .section-bp (4rem block padding, 6rem at md+) replaces inline 4rem/6rem section styles in BookOfTheWeek, ConvergenceDetector, TrendingBoard and DataProtocol, plus py-16/md:py-24 in Features and py-16/md:py-20 in Footer. Desktop BookOfWeek/Convergence grow 4rem to 6rem; mobile Trending/DataProtocol shrink 6rem to 4rem. That is the alignment intent. Gate: preflight PASSED.
+
+| 040 | pending | refactor(lean-down): kill inline layout style one-offs | PASS — preflight green (see below) |
+
+040 details: 39 static inline styles become utilities or tokens (row/card/header padding, gaps, margins, letterSpacing to tracking-eyebrow x10, hero clamp to arbitrary utility, hero grid bg to .hero-grid-bg, watermark size to utility). Remaining style props are exactly the dynamic set: BookCover prop sizing x3 and GSAP initial opacity x9 (GSAP port is Phase 3). Verified by grep over src. Gate: preflight PASSED.

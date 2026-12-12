@@ -134,6 +134,12 @@ h1, h2, h3, h4, h5, h6 {
   );
 }
 
+.hero-grid-bg {
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 59px, color-mix(in srgb, var(--color-signal) 5%, transparent) 59px, color-mix(in srgb, var(--color-signal) 5%, transparent) 60px),
+    repeating-linear-gradient(90deg, transparent, transparent 59px, color-mix(in srgb, var(--color-signal) 5%, transparent) 59px, color-mix(in srgb, var(--color-signal) 5%, transparent) 60px);
+}
+
 /* ── Pulse animation ──────────────────────────────── */
 
 @keyframes pulse-ring {

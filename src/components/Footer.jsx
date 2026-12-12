@@ -51,7 +51,6 @@ export default function Footer() {
             <button
               onClick={scrollToTop}
               className="w-11 h-11 border-2 border-white/10 hover:border-signal rounded-icon flex items-center justify-center transition-all duration-300 hover:bg-signal hover:scale-105 cursor-pointer bg-transparent"
-              style={{ minWidth: "44px", minHeight: "44px" }}
               aria-label="Scroll back to top of page"
             >
               <ArrowUp size={16} className="text-white" aria-hidden="true" />
