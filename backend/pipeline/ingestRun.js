@@ -1,3 +1,4 @@
+import { mapWithConcurrency } from "../core/concurrency.js";
 import { canonicalBookKey } from "../core/hash.js";
 import { scoreBooks } from "../core/trendScorer.js";
 import { utcNowIso } from "../core/time.js";
@@ -23,23 +24,6 @@ const SOURCE_ADAPTERS = Object.freeze([
 function summarizeError(error) {
   const text = error?.message || String(error || "Unknown error");
   return text.slice(0, 300);
-}
-
-async function mapWithConcurrency(items, limit, worker) {
-  const outputs = new Array(items.length);
-  let current = 0;
-
-  async function runWorker() {
-    while (current < items.length) {
-      const index = current;
-      current += 1;
-      outputs[index] = await worker(items[index], index);
-    }
-  }
-
-  const workerCount = Math.max(1, Math.min(limit, items.length));
-  await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
-  return outputs;
 }
 
 export function mergeSourceRecords(successEntries) {

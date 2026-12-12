@@ -241,7 +241,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 | 060 | 87676de | refactor(lean-down): split openLibrary into cache/lookup/verify modules | PASS — backend 46/46 + lint clean via heavy gate (see below) |
 | 061 | bb343e0 | refactor(lean-down): dedupe fuzzy/canonical text normalization behind one seam | PASS — backend 49/49 via heavy gate (see below) |
 | 062 | 87b3922 | refactor(lean-down): dedupe env validation accessors | PASS — backend 51/51 via heavy gate (see below) |
-| 063 | pending | refactor(lean-down): dedupe repository query shaping | PASS — backend 63/63 via heavy gate (see below) |
+| 063 | c411fa3 | refactor(lean-down): dedupe repository query shaping | PASS — backend 63/63 via heavy gate (see below) |
+| 064 | pending | refactor(lean-down): extract mapWithConcurrency into core | PASS — backend 66/66 via heavy gate (see below) |
+
+064 details: TDD red->green: `backend/tests/concurrency.test.js` (order preservation under reversed completion, limit ceiling + empty input, rejection propagation) failed on the missing module, then the ingestRun-local pool moved verbatim to `backend/core/concurrency.js` and ingestRun imports it (sole call site enrichment, limit 4, unchanged). Backend 66/66.
 
 063 details: `backend/tests/repositories.test.js` first (12 tests green on unmodified repos/gateway: insert/upsert/select/single/maybeSingle chains, snake_case row maps, conflict targets incl. retry-safe `canonical_key,source,captured_at`, empty-array guards, `trending:latest` key + payload-timestamp, count-head filter, cover-override null semantics, REST url/headers/first-row/error slicing). Refactor: new `backend/repository/shared.js` (`requireData` with the trending "Unknown Supabase error" default; metadata callers pass null to preserve their direct `error.message` interpolation; `upsertAndSelect` owns the 4 upsert sites' `{onConflict, ignoreDuplicates:false}` + select + optional single) used by both repositories; metadata repo's 3 inline error throws and its duplicate `ensureData` deleted; gateway REST pair deduped behind `restFirstRow` (raw fetch kept — no retry/timeout added). No table/column/conflict/single-vs-maybeSingle semantics changed. Backend 63/63.
 
