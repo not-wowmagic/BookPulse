@@ -6,6 +6,8 @@
   import TrendingBoard from "$lib/components/TrendingBoard.svelte";
   import Features from "$lib/components/Features.svelte";
   import DataProtocol from "$lib/components/DataProtocol.svelte";
+  import Footer from "$lib/components/Footer.svelte";
+  import SectionBoundary from "$lib/components/SectionBoundary.svelte";
   import { createBookData } from "$lib/book-data.svelte";
 
   const data = createBookData();
@@ -20,22 +22,37 @@
 <main>
   <Hero lastUpdated={data.lastUpdated} />
 
-  <BookOfTheWeek fullFeed={data.fullFeed} />
+  <SectionBoundary>
+    <BookOfTheWeek fullFeed={data.fullFeed} />
+  </SectionBoundary>
 
-  <ConvergenceDetector fullFeed={data.fullFeed} />
+  <SectionBoundary>
+    <ConvergenceDetector fullFeed={data.fullFeed} />
+  </SectionBoundary>
 
-  <TrendingBoard
-    booktokph={data.booktokph}
-    phbookclub={data.phbookclub}
-    goodreads={data.goodreads}
-    status={data.status}
-    mode={data.mode}
-    error={data.error}
-    activeVibeFilter={data.activeVibeFilter}
-    setActiveVibeFilter={data.setActiveVibeFilter}
-  />
+  <SectionBoundary
+    title="Trend data unavailable"
+    message="BookPulse couldn't load the live rankings. The data pipeline may need a moment. Try refreshing."
+  >
+    <TrendingBoard
+      booktokph={data.booktokph}
+      phbookclub={data.phbookclub}
+      goodreads={data.goodreads}
+      status={data.status}
+      mode={data.mode}
+      error={data.error}
+      activeVibeFilter={data.activeVibeFilter}
+      setActiveVibeFilter={data.setActiveVibeFilter}
+    />
+  </SectionBoundary>
 
-  <Features booktokph={data.booktokph} phbookclub={data.phbookclub} goodreads={data.goodreads} />
+  <SectionBoundary>
+    <Features booktokph={data.booktokph} phbookclub={data.phbookclub} goodreads={data.goodreads} />
+  </SectionBoundary>
 
-  <DataProtocol />
+  <SectionBoundary>
+    <DataProtocol />
+  </SectionBoundary>
 </main>
+
+<Footer />
