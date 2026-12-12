@@ -407,6 +407,13 @@ h1, h2, h3, h4, h5, h6 {
   .reveal-armed { opacity: 1; transform: none; }
 }
 
+/* PlatformShuffler content swap (051): remount replays this once per book. */
+@keyframes shuffler-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.shuffler-in { animation: shuffler-in 400ms cubic-bezier(.215, .61, .355, 1); }
+
 /* ── Reduced Motion ───────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {

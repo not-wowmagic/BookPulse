@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Hash, MessageCircle, BookOpen, TrendingUp } from "lucide-react";
 import BookCover from "./BookCover";
-
-gsap.registerPlugin(ScrollTrigger);
+import Reveal from "./Reveal";
 
 /* ════════════════════════════════════════════════════
    Card 1 — Platform Shuffler
@@ -18,7 +15,6 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
 
   const [activePlatform, setActivePlatform] = useState(0);
   const [activeBookIdx, setActiveBookIdx] = useState(0);
-  const contentRef = useRef(null);
 
   const platform = platforms[activePlatform];
   const book = platform.books[activeBookIdx];
@@ -37,14 +33,8 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
     return () => clearInterval(interval);
   }, [activePlatform]);
 
-  useEffect(() => {
-    if (contentRef.current) {
-      gsap.fromTo(contentRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-    }
-  }, [activePlatform, activeBookIdx]);
-
   return (
-    <div className="card-brutal flex flex-col min-h-[380px]">
+    <div className="card-brutal flex flex-col min-h-[380px] h-full">
       <div className="flex items-center gap-2 mb-6">
         <div className="w-8 h-8 bg-black rounded-icon flex items-center justify-center">
           <TrendingUp size={15} className="text-signal" aria-hidden="true" />
@@ -54,7 +44,7 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
         </span>
       </div>
 
-      <div className="flex-1 flex flex-col justify-between" ref={contentRef}>
+      <div key={`${activePlatform}-${activeBookIdx}`} className="flex-1 flex flex-col justify-between shuffler-in">
         {/* Book Info with Cover */}
         <div className="flex gap-4 items-start mb-6">
           <BookCover cover={book.cover} title={book.title} author={book.author} size={56} />
@@ -116,7 +106,7 @@ function DataSources() {
   ];
 
   return (
-    <div className="card-brutal flex flex-col min-h-[380px] bg-black! text-white! border-black!">
+    <div className="card-brutal flex flex-col min-h-[380px] h-full bg-black! text-white! border-black!">
       <div className="flex items-center gap-2 mb-6">
         <div className="w-8 h-8 bg-signal rounded-icon flex items-center justify-center">
           <MessageCircle size={15} className="text-white" aria-hidden="true" />
@@ -175,16 +165,32 @@ function VelocityMap({ booktokph }) {
   const data = generateCurve(primary.trendScore);
 
   useEffect(() => {
-    if (pathRef.current) {
-      const length = pathRef.current.getTotalLength();
-      gsap.fromTo(pathRef.current,
-        { strokeDasharray: length, strokeDashoffset: length },
-        { strokeDashoffset: 0, duration: 2, ease: "power2.inOut",
-          scrollTrigger: { trigger: svgRef.current, start: "top 80%", toggleActions: "play none none none" },
-        }
-      );
+    const path = pathRef.current;
+    const svg = svgRef.current;
+    if (!path || !svg) return;
+    const length = path.getTotalLength();
+    path.style.strokeDasharray = `${length}`;
+    path.style.transition = "none";
+    path.style.strokeDashoffset = `${length}`;
+    if (typeof window.matchMedia === "function"
+      && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      path.style.strokeDashoffset = "0";
+      return;
     }
-  }, [data]);
+    if (!("IntersectionObserver" in window)) {
+      path.style.strokeDashoffset = "0";
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        io.disconnect();
+        path.style.transition = "stroke-dashoffset 2000ms cubic-bezier(.42, 0, .58, 1)";
+        path.style.strokeDashoffset = "0";
+      }
+    }, { rootMargin: "0px 0px -20% 0px", threshold: 0 });
+    io.observe(svg);
+    return () => io.disconnect();
+  }, [primary.trendScore]);
 
   const width = 300, height = 130, padding = 12;
   const graphW = width - padding * 2, graphH = height - padding * 2;
@@ -207,7 +213,7 @@ function VelocityMap({ booktokph }) {
   const areaD = pathD + ` L ${padding + graphW},${padding + graphH} L ${padding},${padding + graphH} Z`;
 
   return (
-    <div className="card-brutal flex flex-col min-h-[380px]">
+    <div className="card-brutal flex flex-col min-h-[380px] h-full">
       <div className="flex items-center gap-2 mb-6">
         <div className="w-8 h-8 bg-black rounded-icon flex items-center justify-center">
           <TrendingUp size={15} className="text-signal" aria-hidden="true" />
@@ -257,33 +263,24 @@ function VelocityMap({ booktokph }) {
    Features Section Wrapper
    ════════════════════════════════════════════════════ */
 export default function Features({ booktokph, phbookclub, goodreads }) {
-  const sectionRef = useRef(null);
-  const cardsRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = cardsRef.current?.children;
-      if (!cards) return;
-      gsap.fromTo(cards, { y: 50, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.15,
-        scrollTrigger: { trigger: sectionRef.current, start: "top 75%", toggleActions: "play none none none" },
-      });
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <section ref={sectionRef} id="features" className="section-bp bg-paper">
+    <section id="features" className="section-bp bg-paper">
       <div className="container-bp">
         <div className="mb-10 md:mb-14">
           <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on<span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</span></h2>
         </div>
 
-        <div ref={cardsRef} className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
-          <PlatformShuffler booktokph={booktokph} phbookclub={phbookclub} goodreads={goodreads} />
-          <DataSources />
-          <VelocityMap booktokph={booktokph} />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+          <Reveal y={50} duration={800} delay={0} rootMargin="0px 0px -25% 0px" className="h-full">
+            <PlatformShuffler booktokph={booktokph} phbookclub={phbookclub} goodreads={goodreads} />
+          </Reveal>
+          <Reveal y={50} duration={800} delay={80} rootMargin="0px 0px -25% 0px" className="h-full">
+            <DataSources />
+          </Reveal>
+          <Reveal y={50} duration={800} delay={160} rootMargin="0px 0px -25% 0px" className="h-full">
+            <VelocityMap booktokph={booktokph} />
+          </Reveal>
         </div>
       </div>
     </section>
