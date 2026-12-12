@@ -29,7 +29,19 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 022 | 04cb295 | chore(lean-down): delete half-built dark mode (ThemeToggle + data-theme state) | PASS — preflight green (see below) |
 | 023 | 7cba967 | chore(lean-down): delete EmailDigest fake success flow + section | PASS — preflight green (see below) |
 | 024 | 5bbabab | chore(lean-down): remove TrendingBoard affiliates/spreadTimeline rendering | PASS — preflight green (see below) |
-| 025 | pending | chore(lean-down): prune unused lucide-react imports | PASS — preflight green (see below) |
+| 025 | a1bc68a | chore(lean-down): prune unused lucide-react imports | PASS — preflight green (see below) |
+| 026 | pending | docs(lean-down): audit every remaining src file has an importer; open PR 1 | PASS — audit proof below; PR steps follow (see below) |
+
+026 importer audit (17 src files, scan + entry-chain grep):
+- src/main.jsx ← index.html:38 (`/src/main.jsx`)
+- src/App.jsx ← src/main.jsx:4; src/index.css ← src/main.jsx:3
+- src/components/BookCover.jsx ← BookOfTheWeek.jsx, ConvergenceDetector.jsx, Features.jsx, TrendingBoard.jsx, BookCover.test.jsx
+- src/components/BookCover.test.jsx ← entered via Vitest glob (vitest.config.js include src/**/*.test.{js,jsx}); test files have no static importer by design
+- src/components/{BookOfTheWeek,ConvergenceDetector,DataProtocol,ErrorBoundary,Features,Footer,Hero,Navbar,TrendingBoard}.jsx ← src/App.jsx (eager or lazy)
+- src/components/VibeFilterBar.jsx ← src/components/TrendingBoard.jsx
+- src/hooks/useBookData.js ← src/App.jsx
+- src/services/trendingApi.js ← src/hooks/useBookData.js (also backend/tests/trendingContract.test.js)
+Every remaining src file has ≥1 importer (test-glob entry noted). Deleted this phase: engine.js, books.js, seo.js, ThemeToggle.jsx, EmailDigest.jsx.
 
 025 details: per-symbol scan of every lucide-react import in src/components (word-boundary occurrence count) found only TrendingBoard ArrowDown + Star unused (import-line only); all other files clean. Removed both; re-scan shows zero unused symbols project-wide.
 
