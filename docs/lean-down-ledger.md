@@ -112,6 +112,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 027 details: three read-only audits (token/spacing, a11y, inline-style/container/grid) + computed contrast ratios, consolidated in docs/phase2-token-audit.md. Headline map: 67 hardcoded color lines, 42 arbitrary micro type sizes, 39 tokenizable inline styles, 8 dead CSS classes, 3 duplicate classes, container already unified on 6 sections (Hero drift), board grid already single-source (comment/pl-1/important drift). 026 hash backfilled from git log (2879e8e). Note: Tailwind v4 scans docs prose, CSS gzip moved 8868 to 8886 on this docs-only commit (within budget slack).
 
 
-| 028 | pending | refactor(lean-down): consolidate @theme tokens, replace hardcoded hex | PASS — preflight green (see below) |
+| 028 | 0e8be3a | refactor(lean-down): consolidate @theme tokens, replace hardcoded hex | PASS — preflight green (see below) |
 
 028 details: @theme gains surface (#131313), surface-2 (#151515), up/down, platform-reddit/goodreads, radius container/card/icon/tag/pill, shadow brutal/brutal-hover/lift/glow/glow-hover, tracking-eyebrow. index.css alphas become color-mix on brand tokens; JSX hex duplicates (Features SVG, Navbar shadows, Trending surfaces/platforms, Hero glow, DataProtocol shadow) become token utilities. Four dark surface variants collapse to two tokens. Pulse/green-500/green-400 converge on --color-up. Vibe pill text raised white 45% to 60% (contrast 4.25 fail to pass, see 034). CSS gzip 8886 to 9272 (color-mix strings), within budget slack; 035 dead-CSS deletion is the shrink step. Gate: preflight PASSED.
+
+| 029 | pending | refactor(lean-down): one container rule for all sections | PASS — preflight green (see below) |
+
+029 details: Hero content div drops bare w-full px-8 for .container-bp, the same 80rem max-width and 2rem/3rem/4rem padding steps as the other six sections. Navbar stays a fixed pill nav and ErrorBoundary fallback stays containerless (both documented exceptions, not section containers). Gate: preflight PASSED.

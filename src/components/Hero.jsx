@@ -50,7 +50,7 @@ export default function Hero({ lastUpdated }) {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-center text-center w-full px-8">
+      <div className="relative z-10 flex flex-col items-center text-center container-bp">
         <div className="overflow-hidden">
           <h1 ref={line1Ref} className="font-heading font-bold text-white tracking-tighter leading-none"
               style={{ fontSize: "clamp(4rem, 12vw, 11rem)", opacity: 0 }}>
