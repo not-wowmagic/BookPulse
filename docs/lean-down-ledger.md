@@ -15,7 +15,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 008 | 34f7dd0 | chore(lean-down): fix lint config errors (none found) | PASS — lint clean, ledger-only commit (see below) |
 | 009 | bc63ac9 | feat(lean-down): add headless screenshot script (1440x900 + 390x844) | PASS — phase1-before PNGs captured (see below) |
 | 010 | 6227438 | ci(lean-down): expand triggers to lean-down/**, split lint/test/build jobs | PASS — YAML parses, triggers verified; lint clean (see below) |
-| 011 | pending | feat(lean-down): add scripts/preflight.mjs + npm run preflight | PASS — preflight green locally, mirrors CI job steps (see below) |
+| 011 | 4b21a7c | feat(lean-down): add scripts/preflight.mjs + npm run preflight | PASS — preflight green locally, mirrors CI job steps (see below) |
+| 012 | pending | feat(lean-down): seed budgets.json from baseline, add bundle-budget CI job | PASS — budget check green at baseline, OVER failure mode proven (see below) |
+
+012 details: budgets.json = 004 baseline built sizes (JS gzip 126503 B, CSS gzip 9479 B; LOC/deps deliberately unbudgeted — test tooling legitimately raised dep count). CI job `bundle-budget` builds then runs `measure.mjs --budgets budgets.json` (>5% over baseline fails). Preflight auto-wires the budget step (011). Failure mode proven locally with a temporary 1-byte budget (OVER, exit 1; temp file removed).
 
 011 details: preflight runs lint → test:frontend → test:backend → build → measure sequentially, exits at first failure; measure step becomes `measure + budgets` automatically once budgets.json exists (012). Same npm scripts CI jobs invoke, so local green ⇒ CI green modulo environment (node 24 local vs 22 CI).
 
