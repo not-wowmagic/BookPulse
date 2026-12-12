@@ -28,7 +28,7 @@
       ? 'bg-black/95 backdrop-blur-xl shadow-brutal-hover'
       : 'bg-offwhite/95 backdrop-blur-xl shadow-brutal'} rounded-container"
   >
-    <a href="#" id="navbar-logo" class="flex items-center gap-1 no-underline min-h-11">
+    <a href="/" id="navbar-logo" class="flex items-center gap-1 no-underline min-h-11">
       <span
         class="text-xl font-bold tracking-tight font-heading {scrolled ? 'text-white' : 'text-black'}"
       >
