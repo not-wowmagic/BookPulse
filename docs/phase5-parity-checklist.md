@@ -66,3 +66,22 @@ and `artifacts/phase5-new-{1440x900,390x844}.png` (apps/web preview), both viewe
 - Layout metrics equal to legacy at 1440x900 (7276px) and 390x844 (8074px), no horizontal scroll.
 
 Signed: Phase 5 implementation session (worker), 2026-12-13.
+
+## Web Interface Guidelines review (before PR)
+
+Reviewed every apps/web Svelte/TS file against vercel-labs/web-interface-guidelines.
+Clean on: icon-only buttons labelled (aria-label on back-to-top and section Retry), no div-onClick,
+`<button>` for actions and `<a href>` for navigation, every img has alt + width/height + lazy,
+decorative icons aria-hidden via the Icon component default, headings hierarchical (single h1),
+skip link present and working (091 probe), visible `:focus-visible` ring, reduced motion honored
+(probe: 0 armed reveals, opacity 1), preconnect + font preload with display=swap, no zoom blocking,
+no paste blocking, tabular-nums on every numeric column, empty/loading/error states present.
+
+Two intentional parity carries, not fixed in this phase:
+- `transition-all` in 7 spots (Hero CTA, Navbar pill, footer button, DataProtocol card, vibe
+  indicators, error/retry CTAs). Legacy used the same utility and the Phase 3 motion doctrine was
+  tuned against it; rewriting to explicit properties would change the ported timing, which belongs
+  to a deliberate design change, not a port. Recorded for Phase 6/7.
+- `aria-label="Loading section"` keeps the legacy string (no trailing ellipsis); visible copy is
+  unchanged by the rule and the label is assistive-text only.
+
