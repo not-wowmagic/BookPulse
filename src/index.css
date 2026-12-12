@@ -104,14 +104,12 @@ h1, h2, h3, h4, h5, h6 {
   .container-bp { padding-left: 4rem; padding-right: 4rem; }
 }
 
-/* ═══════════════════════════════════════════════════
-   CSS GRID TABLE v2 — Extended for sparklines + delta
-   Desktop: rank | cover+title | stat | sparkline | delta | score | status
-   ═══════════════════════════════════════════════════ */
+/* Board grid: single template shared by column header and rows.
+   Columns: rank | cover+title | stat | previous | delta | score | status */
 
 @media (min-width: 768px) {
   .book-grid-v2 {
-    display: grid !important;
+    display: grid;
     grid-template-columns: 3.5rem 1fr 7rem 5rem 4.5rem 6rem 10rem;
     align-items: center;
     column-gap: 1rem;

@@ -144,6 +144,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 035 details: pure deletion exception (138 CSS lines). Deleted 8 dead classes (genre-bar x4, forecast-card/delta, ph-spotlight-card/flag, zero JSX usage grep-confirmed), duplicate .font-data/.tabular-nums/.sr-only (Tailwind provides all three; deleting the unlayered .sr-only fixes the skip-link reveal conflict from 034), .ph-badge/.convergence-icon-wrap/.vibe-filter-bar (usages inlined as utilities). .font-drama kept by design (italic + weight on top of family token). CSS gzip 9214 to 8854. Gate: preflight PASSED.
 
-| 036 | pending | refactor(lean-down): shrink index.css to tokens plus custom rules | PASS — preflight green (see below) |
+| 036 | e29b07f | refactor(lean-down): shrink index.css to tokens plus custom rules | PASS — preflight green (see below) |
 
 036 details: usage audit confirms all 24 remaining classes have JSX consumers (script count). .convergence-badge--card inlines to utilities at its one call site and is deleted; stale v2 banner comments trimmed. index.css now holds @theme tokens, container/section/grid rules, poster fallback, board badges/tags, vibe scroll, card-brutal, noise, focus and reduced-motion only. Gate: preflight PASSED.
+
+| 037 | pending | refactor(lean-down): single shared grid source for board header and rows | PASS — preflight green (see below) |
+
+037 details: .book-grid-v2 was already the one template for header and rows. Removed stale sparkline comment (column 4 is Previous), dropped display !important (media-gated unlayered rule plus md:grid utility agree), removed the Title header pl-1 drift with no row counterpart. Column widths stay locked by the fixed rem tracks. Gate: preflight PASSED.

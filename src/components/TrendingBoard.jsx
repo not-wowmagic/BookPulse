@@ -279,7 +279,7 @@ function PlatformBoard({ platformKey, books }) {
         role="row"
       >
         <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>#</div>
-        <div role="columnheader" className="font-data text-micro text-white/50 uppercase pl-1" style={{ letterSpacing: "0.2em" }}>Title</div>
+        <div role="columnheader" className="font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>Title</div>
         <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>{config.statLabel}</div>
         <div role="columnheader" className="text-center font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>Previous</div>
         <div role="columnheader" className="text-right font-data text-micro text-white/50 uppercase" style={{ letterSpacing: "0.2em" }}>Δ</div>
