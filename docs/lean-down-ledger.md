@@ -11,7 +11,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 004 | 832689e | chore(lean-down): record baseline metrics from measure.mjs | PASS — measure re-run on clean tree identical (see below) |
 | 005 | c30d6d4 | test(lean-down): freeze /api/trending demo fixture, snapshot contract shape | PASS — 3 new tests green, suite + lint via heavy gate (see below) |
 | 006 | 08fc575 | test(lean-down): add frontend test harness (Vitest + Testing Library), one smoke test | PASS — smoke green; lint + backend 19/19 + build via heavy gate (see below) |
-| 007 | pending | chore(lean-down): confirm backend suites green post-install | PASS — 19/19, zero pre-existing failures (see below) |
+| 007 | e1858b2 | chore(lean-down): confirm backend suites green post-install | PASS — 19/19, zero pre-existing failures (see below) |
+| 008 | pending | chore(lean-down): fix lint config errors (none found) | PASS — lint clean, ledger-only commit (see below) |
+
+008 details: `npm run lint` exits 0 with no errors on @e1858b2 tree; explicit `npx eslint vite.config.js eslint.config.js vitest.config.js scripts/measure.mjs` also exit 0. No lint config errors exist to fix; no reformat performed. Ledger-only commit.
 
 007 details: `npm run test:backend` post-install (vitest tooling added, backend/ untouched since 005): 19 pass / 0 fail (16 pre-existing + 3 from 005). No pre-existing test failures to log in BLOCKERS.md; backend behavior unchanged.
 
