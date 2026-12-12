@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { buildTrendingResponse } from "../../api/trending.js";
 import { normalizeTrendingResponse } from "../../src/services/trendingApi.js";
 import { DEMO_SOURCE_BOOKS } from "../data/demoSourceBooks.js";
+import { sanitizeExternalBookRecord } from "../security/sanitize.js";
 import { scoreBooks } from "../core/trendScorer.js";
 import { addSnapshotMovement, mergeSourceRecords, normalizeBookForReadModel } from "../pipeline/ingestRun.js";
 
@@ -18,6 +19,10 @@ const ENV = {
   SWR_FRESH_SECONDS: 3600,
 };
 const NOW = new Date("2026-08-27T02:00:00.000Z");
+// Independent literals for envelope inputs (not copied from the fixture, so
+// editing fixture envelope values breaks the snapshot assertion).
+const GENERATED_AT_UTC = "2026-08-27T00:00:00.000Z";
+const ALL_SOURCES = ["tiktok", "reddit", "goodreads"];
 
 // Independent literal of the published per-book field set.
 const PUBLISHED_BOOK_KEYS = [
@@ -26,28 +31,32 @@ const PUBLISHED_BOOK_KEYS = [
   "rankChange", "scoreChange", "sourceCount", "sources", "title", "trendScore",
 ].sort();
 
-// Builds the demo read model through the real pipeline seams (merge → score →
-// movement → published-shape normalization) with a fixed clock. OpenLibrary
-// enrichment is stubbed (coverUrl/publishedYear null) — it is outside the
-// contract shape under freeze. Adapters are bypassed at DEMO_SOURCE_BOOKS,
-// the exact records demo adapters return.
+// Builds the demo read model through the real pipeline seams (sanitize →
+// merge → score → movement → published-shape normalization) with a fixed
+// clock. OpenLibrary enrichment is stubbed (coverUrl/publishedYear null) —
+// it is outside the contract shape under freeze. Records go through the
+// same sanitizeExternalBookRecord mapping the demo adapters apply; only
+// capturedAtUtc is overridden afterwards for determinism.
 function buildDemoReadModel() {
   const entries = Object.entries(DEMO_SOURCE_BOOKS).map(([sourceName, books]) => ({
     sourceName,
-    records: books.map((b) => ({ ...b, capturedAtUtc: fixture.generatedAtUtc })),
+    records: books.map((b) => ({
+      ...sanitizeExternalBookRecord(b, sourceName),
+      capturedAtUtc: GENERATED_AT_UTC,
+    })),
   }));
   const merged = mergeSourceRecords(entries);
   const enriched = merged.map((b) => ({ ...b, coverUrl: null, publishedYear: null }));
   const scored = addSnapshotMovement(
-    scoreBooks(enriched, { nowUtc: new Date(fixture.generatedAtUtc) }),
+    scoreBooks(enriched, { nowUtc: new Date(GENERATED_AT_UTC) }),
     null,
   );
   return {
     payload: {
-      generatedAtUtc: fixture.generatedAtUtc,
-      requiredSources: fixture.requiredSources,
-      successfulSources: fixture.successfulSources,
-      sourceFailures: fixture.sourceFailures,
+      generatedAtUtc: GENERATED_AT_UTC,
+      requiredSources: ALL_SOURCES,
+      successfulSources: ALL_SOURCES,
+      sourceFailures: {},
       books: scored.map(normalizeBookForReadModel),
     },
   };

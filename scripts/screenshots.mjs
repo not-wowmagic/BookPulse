@@ -18,6 +18,10 @@ const labelIndex = args.indexOf("--label");
 const label = labelIndex >= 0 ? args[labelIndex + 1] : "phase1-before";
 const portIndex = args.indexOf("--port");
 const port = portIndex >= 0 ? Number(args[portIndex + 1]) : 4173;
+if (!label || label.startsWith("--") || !Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error("usage: node scripts/screenshots.mjs [--label <name>] [--port <1-65535>]");
+  process.exit(2);
+}
 const baseURL = `http://127.0.0.1:${port}`;
 
 const fixture = JSON.parse(
@@ -64,6 +68,7 @@ async function waitForServer(server, timeoutMs = 30000) {
     // Gate on our own child's banner, not just the port probe: with
     // --strictPort a foreign server on the port would answer the probe
     // while our vite is still about to die with EADDRINUSE.
+    // eslint-disable-next-line no-control-regex -- stripping ANSI color codes is the point
     const banner = server.stdoutTail.replace(/\x1b\[[0-9;]*m/g, "");
     if (!/Local:\s+http/.test(banner)) {
       await new Promise((r) => setTimeout(r, 500));

@@ -42,6 +42,7 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 - src/hooks/useBookData.js ← src/App.jsx
 - src/services/trendingApi.js ← src/hooks/useBookData.js (also backend/tests/trendingContract.test.js)
 Every remaining src file has ≥1 importer (test-glob entry noted). Deleted this phase: engine.js, books.js, seo.js, ThemeToggle.jsx, EmailDigest.jsx.
+026 addendum (post-audit sol-loop fix commit): round-1 PR review CHANGES fixed — fixture test now sanitizes via sanitizeExternalBookRecord and feeds independent envelope literals; eslint now covers scripts/*.mjs + root configs (surfaced + fixed screenshots.mjs ANSI-regex/browser-globals lint errors); measure requires both asset types; screenshots validates --label/--port (exit 2 proven). Preflight PASSED post-fix.
 
 025 details: per-symbol scan of every lucide-react import in src/components (word-boundary occurrence count) found only TrendingBoard ArrowDown + Star unused (import-line only); all other files clean. Removed both; re-scan shows zero unused symbols project-wide.
 
