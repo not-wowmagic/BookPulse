@@ -278,7 +278,10 @@ Base: `lean-down/phase-04-backend` <- `lean-down/phase-05-sveltekit`. Legacy src
 | # | Hash | Commit | Gate |
 |---|------|--------|------|
 | 073 | 017fb4e | feat(lean-down): scaffold SvelteKit+TS strict+Tailwind4 in apps/web (adapter-vercel) | PASS — apps/web check (svelte-check strict, 0 errors) + build green via heavy gate (see below) |
-| 074 | pending | refactor(lean-down): port Phase-2 design tokens into new global CSS | PASS — apps/web check + build green via heavy gate (see below) |
+| 074 | 54eed9a | refactor(lean-down): port Phase-2 design tokens into new global CSS | PASS — apps/web check + build green via heavy gate (see below) |
+| 075 | pending | feat(lean-down): port fonts display=swap, preload Space Grotesk 700 | PASS — apps/web check + build green via heavy gate (see below) |
+
+075 details: app.html gains legacy-parity font preconnects + the DM Serif Display italic / Space Grotesk 400-700 / Space Mono 400+700 stylesheet with display=swap, plus a preload of the latin Space Grotesk 700 woff2 (v22, fetched from the css2 response for this exact family/weight; same-size font-display swap means the preload only removes the heading FOUT window, no layout shift either way) and the cover-host preconnects. IBM Plex Mono @import restored at the top of app.css (poster font, legacy line 1). No font family/weight changed.
 
 074 details: apps/web/src/app.css is the legacy src/index.css token system verbatim (@theme Brutalist Signal palette/radii/shadows/tracking/micro type, container-bp/section-bp rules, book-grid-v2 + book-row-single areas, hero grid/gradient, pulse, unified :focus-visible, neo-brutalist poster, vibe/convergence/momentum/book-of-week/convergence/card-brutal rules, Reveal CSS, shuffler-in keyframe, reduced-motion block, noise 0.05 fixed pointer-events-none) minus the IBM Plex Mono @import (moves to 075 with the other font loading). Root layout gains the legacy noise overlay div and skip-to-content link (App.jsx parity); Navbar joins the layout at 079. Prerender handleMissingId set to warn interim because the skip-link target #trending-board lands at 082 (strict restored at 091). File-copy port, no token value changed.
 
