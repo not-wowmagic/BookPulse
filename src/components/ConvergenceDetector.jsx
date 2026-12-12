@@ -1,10 +1,7 @@
-import { useEffect, useRef, useMemo } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useMemo } from "react";
 import { Layers, Hash, MessageCircle, BookOpen, Newspaper } from "lucide-react";
 import BookCover from "./BookCover";
-
-gsap.registerPlugin(ScrollTrigger);
+import Reveal from "./Reveal";
 
 const SOURCE_ICONS = {
   TikTok: Hash,
@@ -23,9 +20,6 @@ const SOURCE_LABELS = {
  * ConvergenceDetector — Highlights books trending on 2+ platforms.
  */
 export default function ConvergenceDetector({ fullFeed }) {
-  const sectionRef = useRef(null);
-  const cardsRef = useRef(null);
-
   const convergentBooks = useMemo(() => {
     if (!fullFeed) return [];
     return fullFeed
@@ -34,26 +28,10 @@ export default function ConvergenceDetector({ fullFeed }) {
       .slice(0, 6);
   }, [fullFeed]);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = cardsRef.current?.children;
-      if (cards) {
-        gsap.fromTo(Array.from(cards),
-          { y: 30, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.08,
-            scrollTrigger: { trigger: cardsRef.current, start: "top 85%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, [convergentBooks]);
-
   if (convergentBooks.length === 0) return null;
 
   return (
     <section
-      ref={sectionRef}
       id="convergence-detector"
       className="bg-black section-bp"
       aria-label="Cross-platform convergence"
@@ -79,9 +57,10 @@ export default function ConvergenceDetector({ fullFeed }) {
         </p>
 
         {/* Cards grid */}
-        <div ref={cardsRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {convergentBooks.map((book) => (
-            <article key={book.id} className="convergence-card group">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {convergentBooks.map((book, i) => (
+            <Reveal key={book.id} y={30} duration={600} delay={i * 80} rootMargin="0px 0px -15% 0px" className="h-full">
+            <article className="convergence-card group h-full">
               <div className="flex items-start gap-4 mb-4">
                 <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
                 <div className="min-w-0 flex-1">
@@ -120,6 +99,7 @@ export default function ConvergenceDetector({ fullFeed }) {
                 </span>
               </div>
             </article>
+            </Reveal>
           ))}
         </div>
       </div>
