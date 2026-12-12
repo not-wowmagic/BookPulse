@@ -19,7 +19,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 012 | 76bf71b | feat(lean-down): seed budgets.json from baseline, add bundle-budget CI job | PASS — budget check green at baseline, OVER failure mode proven (see below) |
 | 013 | 4009c41 | docs(lean-down): record PR-train topology and draft required checks | PASS — ledger-only (see below) |
 | 014 | 295d2e4 | fix(lean-down): sol-loop round-1..3 fixes; push epic branch, prove CI fires | PASS — sol-loop APPROVED round 3; preflight green; CI proof below (see below) |
-| 015 | pending | chore(lean-down): delete src/services/engine.js (zero importers) | PASS — preflight green (see below) |
+| 015 | f2b6a8d | chore(lean-down): delete src/services/engine.js (zero importers) | PASS — preflight green (see below) |
+| 016 | pending | chore(lean-down): delete dead exports in src/data/books.js | PASS — preflight green (see below) |
+
+016 grep-proof (re-run): BOOKTOKPH_BOOKS/PHBOOKCLUB_BOOKS/GOODREADS_BOOKS/PLATFORMS/getBookCover/COVER_MAP referenced only inside books.js itself (PLATFORMS internal at :349,355,361; ConvergenceDetector.jsx:120 "PLATFORMS" is visible text, not an import). Sole live export TELEMETRY_MESSAGES (Features.jsx:5,120) retained — its consumer is removed at 017. Deleted 366 lines; pure-deletion exception.
 
 014 CI proof: push of lean-down/svelte-rewrite triggered CI run 49016430449 — all 5 jobs green (lint, test-backend, test-frontend, build, bundle-budget), watch exit 0.
 015 grep-proof: `runEnrichmentPipeline|services/engine|from.*engine` repo-wide → only engine.js:152 (definition) + docs/revival-audit.md:12 (prose). Zero importers. Deleted (fake scrapers + Math.random jitter). Pure deletion exception to 250-line target (271 lines).
