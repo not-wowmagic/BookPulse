@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 
 /**
- * Reveal: IntersectionObserver entrance that replaces GSAP ScrollTrigger.
+ * Reveal: dependency-free IntersectionObserver scroll entrance.
  *
  * Markup renders fully visible. After mount (before paint) JS arms the
  * element with .reveal-armed only when motion is allowed and
