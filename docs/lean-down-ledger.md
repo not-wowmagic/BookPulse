@@ -177,3 +177,13 @@ Sol-loop round 1 (session default model) CHANGES: S1 Features footer micro text 
 | fix | 802dd8c | fix(lean-down): sol-loop round-1 fixes for badge layer and faint text | PASS — preflight green; PR 2 CI repo jobs green (see below) |
 
 PR 2 CI proof: runs 49023651359 and 49023686915 both completed success on repo jobs (lint, test-frontend, test-backend, build, bundle-budget). Vercel check fails with the pre-existing Hobby cron limit (BLOCKERS.md, unchanged vercel.json); documented on the PR, not chased. Sol-loop: round 1 CHANGES (S1-S3), round 2 APPROVE (session default model).
+
+## PR 3 (Phase 3, commits 043-054)
+
+Base: `lean-down/phase-02-tokens-alignment` <- `lean-down/phase-03-no-gsap`. Same hash convention: filled in following commit.
+
+| # | Hash | Commit | Gate |
+|---|------|--------|------|
+| 043 | — | docs(lean-down): document duplicate-DOM cost in BookRow | PASS — preflight green; audit in docs/phase3-duplicate-dom.md (see below) |
+
+043 details: BookRow renders desktop grid (TrendingBoard.jsx:73-172) and mobile card (:175-209) unconditionally for every book, CSS-hidden only. Per book: 33-42 JSX elements, 35-48 DOM nodes, 2 BookCover instances (sizes 52 and 44), 2 role=row, 10 role=cell. Demo fixture multiplies to 12 BookRow renders (Fourth Wing on 2 boards), 24 row roles, 24 BookCover instances, roughly 474 DOM nodes with 13-28 hidden-branch nodes per book. Desktop-only fields: stat, previous, genre, vibe, status pill text, /100 suffix. Mobile has no unique data field. Full evidence with file:line in docs/phase3-duplicate-dom.md. Baseline preflight on this branch @5c74cf1 PASSED (JS gzip 126012, CSS gzip 9186, frontend 2118 LOC) before 043.
