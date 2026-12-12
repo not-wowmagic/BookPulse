@@ -566,65 +566,6 @@ a:focus-visible {
   border-radius: 2px 0 0 2px;
 }
 
-/* ── Email Digest Card ─────────────────────────────── */
-
-.email-digest-card {
-  background: var(--color-offwhite);
-  border: 2px solid var(--color-black);
-  border-radius: 2rem;
-  padding: 3rem;
-  box-shadow: 4px 4px 0 var(--color-black);
-}
-
-.email-digest-input {
-  min-width: 18rem;
-  padding: 0.85rem 1.25rem;
-  border: 2px solid var(--color-black);
-  border-radius: 1rem;
-  background: white;
-  font-size: 0.8rem;
-  color: var(--color-black);
-  transition: all 0.2s ease;
-}
-.email-digest-input:focus {
-  outline: none;
-  border-color: var(--color-signal);
-  box-shadow: 0 0 0 3px rgba(230, 59, 46, 0.1);
-}
-.email-digest-input::placeholder {
-  color: var(--color-midgray);
-  opacity: 0.5;
-}
-
-.email-digest-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1.75rem;
-  background: var(--color-signal);
-  color: white;
-  border: 2px solid var(--color-signal);
-  border-radius: 1rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  white-space: nowrap;
-}
-.email-digest-btn:hover {
-  background: var(--color-signal-dark);
-  border-color: var(--color-signal-dark);
-  box-shadow: 0 0 24px rgba(230, 59, 46, 0.2);
-}
-
-@media (max-width: 640px) {
-  .email-digest-card { padding: 2rem 1.5rem; }
-  .email-digest-input { min-width: 100%; }
-}
-
 /* ── Features Card Style ───────────────────────────── */
 
 .card-brutal {

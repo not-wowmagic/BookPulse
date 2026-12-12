@@ -10,7 +10,6 @@ const ConvergenceDetector = lazy(() => import("./components/ConvergenceDetector"
 const TrendingBoard = lazy(() => import("./components/TrendingBoard"));
 const Features = lazy(() => import("./components/Features"));
 const DataProtocol = lazy(() => import("./components/DataProtocol"));
-const EmailDigest = lazy(() => import("./components/EmailDigest"));
 const Footer = lazy(() => import("./components/Footer"));
 
 /* Minimal loading skeleton reused by Suspense boundaries */
@@ -101,12 +100,6 @@ export default function App() {
           </Suspense>
         </ErrorBoundary>
 
-        {/* Email Digest */}
-        <ErrorBoundary>
-          <Suspense fallback={<SectionSkeleton />}>
-            <EmailDigest />
-          </Suspense>
-        </ErrorBoundary>
       </main>
 
       <Suspense fallback={null}>

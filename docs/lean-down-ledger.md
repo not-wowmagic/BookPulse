@@ -26,7 +26,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 019 | 5165c99 | chore(lean-down): delete unreferenced cover SVG | PASS — preflight green (see below) |
 | 020 | 8d08ef9 | chore(lean-down): remove terser dependency + Vite config (esbuild minify) | PASS — preflight green (see below) |
 | 021 | cbb4154 | chore(lean-down): remove gsap manualChunk from Vite config | PASS — preflight green (see below) |
-| 022 | pending | chore(lean-down): delete half-built dark mode (ThemeToggle + data-theme state) | PASS — preflight green (see below) |
+| 022 | 04cb295 | chore(lean-down): delete half-built dark mode (ThemeToggle + data-theme state) | PASS — preflight green (see below) |
+| 023 | pending | chore(lean-down): delete EmailDigest fake success flow + section | PASS — preflight green (see below) |
+
+023 details: no email backend exists (grep email|subscribe|digest over api/ and backend/: zero matches); the form only set local submitted state and falsely confirmed signup. Deleted EmailDigest.jsx, App lazy import/render, .email-digest-* CSS. Post-edit grep EmailDigest|email-digest: zero matches.
 
 022 details: verified no CSS consumes data-theme (grep `[data-theme` in index.css: zero; sole writer was useBookData). Deleted ThemeToggle.jsx, Navbar toggle+props, App destructure/props, useBookData state/effect/readBool helper, .theme-toggle-btn CSS. Post-edit grep for isDarkMode|data-theme|ThemeToggle|bp-dark-mode|theme-toggle: zero matches. Toggle previously flipped only its own icon (sections hard-code colors).
 
