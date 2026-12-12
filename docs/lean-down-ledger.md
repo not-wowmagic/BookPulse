@@ -168,6 +168,8 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 041 details: BookOfWeek and DataProtocol card padding p-6 on mobile (was p-12), platform header and empty board px-5 on mobile, hero meta wraps, vibe pills min-height 44px, navbar logo and PH button min-h-11, skip link focus py-3 min-h-11. Probe proof (Playwright, temp script deleted after run): scrollWidth equals innerWidth at 320, 390 and 768 (no h-scroll); pill/logo/PH heights measure 44px; focused skip link computes position fixed, clip none, 44px tall, confirming the 035 sr-only fix. Gate: preflight PASSED.
 
-| 042 | pending | docs(lean-down): phase screenshots, bundle deltas, open PR 2 | PASS — preflight green (see below) |
+| 042 | 0e16cdc | docs(lean-down): phase screenshots, bundle deltas, open PR 2 | PASS — preflight green (see below) |
 
 042 details: phase2-after 1440x900 and 390x844 screenshots captured and viewed against phase2-before. Visible deltas are the intended ones: brighter small metadata text (034 contrast), rounder board/card corners (031 lock), uniform section rhythm (039), roomier mobile DataProtocol cards (041). No new overlap or overflow at either viewport, and the 041 probe showed none at 320/768 either. Phase-end measure (final preflight, this tree): frontend 17 files/2116 LOC (baseline 2266, -150), backend unchanged 31/2985, JS gzip 126001 (baseline 126330, -329), CSS gzip 9173 (baseline 8868, +305: token utilities and color-mix strings outweigh deleted CSS; still under the 9479 budget). index.css measured lines 438 to 331 (Measure-Object -Line, same method both ends). Gate: preflight PASSED (5 steps, 17.5s).
+
+Sol-loop round 1 (session default model) CHANGES: S1 Features footer micro text white/20 missed at 034, S2 convergence-badge utilities lost to unlayered CSS, S3 footer nav landmark with no links. All fixed in the next commit (unlayered-vs-layered score: badge now in @layer components). Gate: preflight PASSED.

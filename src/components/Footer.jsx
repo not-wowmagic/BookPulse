@@ -30,7 +30,7 @@ export default function Footer() {
 
           {/* Links + Back to top */}
           <div className="flex flex-col md:flex-row items-start md:items-center gap-8 md:gap-12">
-            <nav aria-label="Data source links">
+            <div>
               <span className="font-data text-micro text-white/50 tracking-widest uppercase block mb-3">
                 Data Sources
               </span>
@@ -45,7 +45,7 @@ export default function Footer() {
                   Goodreads
                 </span>
               </div>
-            </nav>
+            </div>
 
             {/* Back to top — 44px min touch target */}
             <button

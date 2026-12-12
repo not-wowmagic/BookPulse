@@ -146,8 +146,8 @@ function DataSources() {
       </div>
 
       <div className="mt-5 pt-3 border-t border-white/8 flex items-center justify-between">
-        <span className="font-data text-micro text-white/20">BOOKPULSE://SOURCES</span>
-        <span className="font-data text-micro text-white/20">60s refresh</span>
+        <span className="font-data text-micro text-white/50">BOOKPULSE://SOURCES</span>
+        <span className="font-data text-micro text-white/50">60s refresh</span>
       </div>
     </div>
   );
