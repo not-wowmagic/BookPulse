@@ -25,7 +25,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 018 | 44285aa | chore(lean-down): delete unused src/utils/seo.js | PASS — preflight green (see below) |
 | 019 | 5165c99 | chore(lean-down): delete unreferenced cover SVG | PASS — preflight green (see below) |
 | 020 | 8d08ef9 | chore(lean-down): remove terser dependency + Vite config (esbuild minify) | PASS — preflight green (see below) |
-| 021 | pending | chore(lean-down): remove gsap manualChunk from Vite config | PASS — preflight green (see below) |
+| 021 | cbb4154 | chore(lean-down): remove gsap manualChunk from Vite config | PASS — preflight green (see below) |
+| 022 | pending | chore(lean-down): delete half-built dark mode (ThemeToggle + data-theme state) | PASS — preflight green (see below) |
+
+022 details: verified no CSS consumes data-theme (grep `[data-theme` in index.css: zero; sole writer was useBookData). Deleted ThemeToggle.jsx, Navbar toggle+props, App destructure/props, useBookData state/effect/readBool helper, .theme-toggle-btn CSS. Post-edit grep for isDarkMode|data-theme|ThemeToggle|bp-dark-mode|theme-toggle: zero matches. Toggle previously flipped only its own icon (sections hard-code colors).
 
 021 details: dropped the gsap manualChunk branch (vendor/react chunk kept). GSAP itself remains a dependency until Phase 3; it now bundles into the regular chunk graph instead of a dedicated gsap chunk.
 

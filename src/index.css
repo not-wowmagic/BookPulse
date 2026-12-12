@@ -238,25 +238,6 @@ a:focus-visible {
    NEW COMPONENT STYLES — v2 Features
    ═══════════════════════════════════════════════════ */
 
-/* ── Theme Toggle Button ───────────────────────────── */
-
-.theme-toggle-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 0.75rem;
-  border: 1.5px solid rgba(107, 107, 107, 0.25);
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-.theme-toggle-btn:hover {
-  border-color: var(--color-signal);
-  background: rgba(230, 59, 46, 0.08);
-}
-
 /* ── Vibe Filter Bar ───────────────────────────────── */
 
 .vibe-filter-bar {

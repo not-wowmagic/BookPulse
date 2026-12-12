@@ -32,7 +32,6 @@ export default function App() {
     booktokph, phbookclub, goodreads, fullFeed,
     lastUpdated, status, mode, error,
     activeVibeFilter, setActiveVibeFilter,
-    isDarkMode, setIsDarkMode,
   } = useBookData();
 
   return (
@@ -49,7 +48,7 @@ export default function App() {
       </a>
 
       {/* Navbar (always visible) */}
-      <Navbar isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
+      <Navbar />
 
       <main>
         {/* Hero loads eagerly — it's above the fold */}
