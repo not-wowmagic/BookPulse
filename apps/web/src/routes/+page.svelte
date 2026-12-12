@@ -4,6 +4,7 @@
   import BookOfTheWeek from "$lib/components/BookOfTheWeek.svelte";
   import ConvergenceDetector from "$lib/components/ConvergenceDetector.svelte";
   import TrendingBoard from "$lib/components/TrendingBoard.svelte";
+  import Features from "$lib/components/Features.svelte";
   import { createBookData } from "$lib/book-data.svelte";
 
   const data = createBookData();
@@ -32,4 +33,6 @@
     activeVibeFilter={data.activeVibeFilter}
     setActiveVibeFilter={data.setActiveVibeFilter}
   />
+
+  <Features booktokph={data.booktokph} phbookclub={data.phbookclub} goodreads={data.goodreads} />
 </main>

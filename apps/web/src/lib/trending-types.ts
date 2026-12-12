@@ -49,6 +49,10 @@ export interface TrendingBook extends TrendingBookPayload {
   isPHAuthor?: boolean;
   velocityScore?: number;
   reviews?: number;
+  // Legacy Features reads these two display fields; the fixture carries neither,
+  // so the shuffler renders the poster fallback and an empty velocity cell.
+  cover?: string | null;
+  velocity?: number;
 }
 
 export interface NormalizedTrending {
