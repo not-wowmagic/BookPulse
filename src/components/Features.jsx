@@ -79,17 +79,18 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
           </div>
         </div>
 
-        {/* Platform Indicators */}
-        <div className="flex gap-2">
-          {platforms.map((_, i) => (
-            <div
-              key={i}
-              className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${
-                i === activePlatform ? "bg-signal" : "bg-black/10"
-              }`}
-            />
-          ))}
-        </div>
+      </div>
+
+      {/* Platform Indicators (outside keyed subtree: cross-fade survives remounts) */}
+      <div className="flex gap-2 mt-5">
+        {platforms.map((_, i) => (
+          <div
+            key={i}
+            className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${
+              i === activePlatform ? "bg-signal" : "bg-black/10"
+            }`}
+          />
+        ))}
       </div>
     </div>
   );

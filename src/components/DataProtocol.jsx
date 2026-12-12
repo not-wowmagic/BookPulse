@@ -65,10 +65,9 @@ export default function DataProtocol() {
           {PROTOCOL_CARDS.map((card, i) => {
             const { Icon } = card;
             return (
-              <Reveal key={card.step} y={20} duration={600} delay={i * 80} rootMargin="0px 0px -15% 0px">
+              <Reveal key={card.step} y={20} duration={600} delay={i * 80} rootMargin="0px 0px -15% 0px" role="listitem">
               <article
-                   className="isolate relative bg-white border-2 border-black rounded-card overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300"
-                   role="listitem">
+                   className="isolate relative bg-white border-2 border-black rounded-card overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300">
 
                 {/* Background Watermark */}
                 <div className="absolute -right-4 -bottom-8 font-heading font-bold text-black leading-none pointer-events-none select-none text-[14rem] opacity-[0.02] [z-index:-1]"

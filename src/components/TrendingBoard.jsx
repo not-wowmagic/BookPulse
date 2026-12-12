@@ -126,18 +126,24 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
         </span>
       </div>
 
-      {/* Col 5: Momentum Delta */}
+      {/* Col 5: Momentum Delta (desktop pill, mobile arrow glyph) */}
       <div className="br-delta flex items-center justify-end gap-1" role="cell">
         {delta > 0 ? (
-          <span className="momentum-tag momentum-tag--up font-data">
-            <TrendingUp size={10} aria-hidden="true" />
-            +{delta}
-          </span>
+          <>
+            <span className="momentum-tag momentum-tag--up font-data max-md:hidden">
+              <TrendingUp size={10} aria-hidden="true" />
+              +{delta}
+            </span>
+            <span className="font-data text-micro tabular-nums text-up md:hidden">↑{delta}</span>
+          </>
         ) : delta < 0 ? (
-          <span className="momentum-tag momentum-tag--down font-data">
-            <TrendingDown size={10} aria-hidden="true" />
-            {delta}
-          </span>
+          <>
+            <span className="momentum-tag momentum-tag--down font-data max-md:hidden">
+              <TrendingDown size={10} aria-hidden="true" />
+              {delta}
+            </span>
+            <span className="font-data text-micro tabular-nums text-down md:hidden">↓{Math.abs(delta)}</span>
+          </>
         ) : (
           <span className="momentum-tag momentum-tag--flat font-data max-md:hidden">—</span>
         )}

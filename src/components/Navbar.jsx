@@ -19,9 +19,8 @@ export default function Navbar() {
       delay={300}
       rootMargin="0px"
       id="navbar-main"
-      className={`fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 w-auto max-w-[calc(100vw-2rem)] ${
-        scrolled ? "top-3" : "top-5"
-      }`}
+      style={{ top: scrolled ? "0.75rem" : "1.25rem" }}
+      className="fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 w-auto max-w-[calc(100vw-2rem)]"
     >
       <div
         className={`flex items-center gap-4 md:gap-6 px-5 md:px-8 py-3 md:py-3.5 border-2 border-black transition-all duration-500 ${
