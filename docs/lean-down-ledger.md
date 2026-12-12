@@ -247,7 +247,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 | 066 | 69aa9bf | refactor(lean-down): delete proven-unused backend exports | PASS — backend 66/66 via heavy gate (see below) |
 | 067 | 8c4df01 | test(lean-down): table tests for scoreBooks freshness/source/ties | PASS — backend 70/70 via heavy gate (see below) |
 | 068 | b224930 | test(lean-down): partial-failure ingest preserves previous snapshot | PASS — backend 73/73 via heavy gate (see below) |
-| 069 | pending | docs(lean-down): backend LOC measured vs baseline, -25% target MISSED honestly | MEASURED — see table below; no fudge applied |
+| 069 | 6882e22 | docs(lean-down): backend LOC measured vs baseline, -25% target MISSED honestly | MEASURED — see table below; no fudge applied |
+| 070 | pending | docs(lean-down): grep-proof no backend->src imports, no circular imports | PASS — proofs below |
+
+070 details: (1) backend->src imports: regex `from\s+["'][^"']*src/` over api/ = zero matches; over backend/ = exactly 2 matches, both pre-existing contract TESTS (`backend/tests/trendingDemoFixture.test.js:5`, `backend/tests/trendingContract.test.js:4` importing `src/services/trendingApi.js` — the Phase 0/1 frozen-fixture harness, not production backend code). Production backend+api files importing src/: ZERO. (2) Circular imports: static+dynamic relative-import graph over the 30 production files (api/+backend/ excluding tests), 50 edges, DFS three-color cycle detection — 0 cycles. New seams checked: openLibrary.js -> {cache.js, verify.js} -> lookup.js -> core/*; repository/shared.js has no repo imports; core/textNorm.js is a leaf.
 
 069 MEASUREMENT (same method both ends: measure.mjs split-line count over api/+backend/, verified against `node scripts/measure.mjs`): TOTAL 2985 (PR3 head, 31 files) -> 3748 (45 files), +763 (+25.6%). Split: PRODUCTION 2635 -> 2533 (-102, -3.9%); TESTS 350 -> 1215 (+865, +247%). Against the Phase 0 baseline (2884 total, 004): total is +864 (+30.0%), production-only 2533 is still 370 above the <=2163 target. TARGET >=25% BELOW BASELINE: MISSED on both the total measure and production-only.
 
