@@ -203,7 +203,7 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
             {book.trending && <Zap size={12} className="text-signal" fill="currentColor" aria-hidden="true" />}
           </div>
           {delta != null && delta !== 0 && (
-            <span className={`font-data text-micro ${delta > 0 ? "text-up" : "text-down"}`}>
+            <span className={`font-data text-micro tabular-nums ${delta > 0 ? "text-up" : "text-down"}`}>
               {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
             </span>
           )}

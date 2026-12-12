@@ -148,6 +148,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 036 details: usage audit confirms all 24 remaining classes have JSX consumers (script count). .convergence-badge--card inlines to utilities at its one call site and is deleted; stale v2 banner comments trimmed. index.css now holds @theme tokens, container/section/grid rules, poster fallback, board badges/tags, vibe scroll, card-brutal, noise, focus and reduced-motion only. Gate: preflight PASSED.
 
-| 037 | pending | refactor(lean-down): single shared grid source for board header and rows | PASS — preflight green (see below) |
+| 037 | 2df2f02 | refactor(lean-down): single shared grid source for board header and rows | PASS — preflight green (see below) |
 
 037 details: .book-grid-v2 was already the one template for header and rows. Removed stale sparkline comment (column 4 is Previous), dropped display !important (media-gated unlayered rule plus md:grid utility agree), removed the Title header pl-1 drift with no row counterpart. Column widths stay locked by the fixed rem tracks. Gate: preflight PASSED.
+
+| 038 | pending | refactor(lean-down): tabular numerals everywhere, locked stat columns | PASS — preflight green (see below) |
+
+038 details: tabular-nums added to Features stat values (rank, velocity, score) and velocity end value, mobile delta, and the momentum-tag rule. Stat/previous/score column widths were already locked by the fixed rem grid tracks at 037; rank/stat/score cells already right-aligned with tabular numerals. Gate: preflight PASSED.

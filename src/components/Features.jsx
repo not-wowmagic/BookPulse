@@ -76,15 +76,15 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-5">
           <div className="bg-paper px-3 py-2.5 rounded-icon">
-            <p className="font-data text-xl font-bold text-signal">#{activeBookIdx + 1}</p>
+            <p className="font-data text-xl font-bold text-signal tabular-nums">#{activeBookIdx + 1}</p>
             <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Rank</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-icon">
-            <p className="font-data text-xl font-bold">{book.velocity}</p>
+            <p className="font-data text-xl font-bold tabular-nums">{book.velocity}</p>
             <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Velocity</p>
           </div>
           <div className="bg-paper px-3 py-2.5 rounded-icon">
-            <p className="font-data text-xl font-bold">{book.trendScore}</p>
+            <p className="font-data text-xl font-bold tabular-nums">{book.trendScore}</p>
             <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Score</p>
           </div>
         </div>
@@ -244,7 +244,7 @@ function VelocityMap({ booktokph }) {
       <div className="flex items-center justify-between mt-5">
         <span className="font-data text-micro text-midgray">24h ago</span>
         <div className="flex items-baseline gap-1">
-          <span className="font-data text-2xl font-bold text-signal">{data[data.length - 1]}</span>
+          <span className="font-data text-2xl font-bold text-signal tabular-nums">{data[data.length - 1]}</span>
           <span className="font-data text-xs text-midgray">/100</span>
         </div>
         <span className="font-data text-micro text-midgray">Now</span>
