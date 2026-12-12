@@ -20,7 +20,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 013 | 4009c41 | docs(lean-down): record PR-train topology and draft required checks | PASS — ledger-only (see below) |
 | 014 | 295d2e4 | fix(lean-down): sol-loop round-1..3 fixes; push epic branch, prove CI fires | PASS — sol-loop APPROVED round 3; preflight green; CI proof below (see below) |
 | 015 | f2b6a8d | chore(lean-down): delete src/services/engine.js (zero importers) | PASS — preflight green (see below) |
-| 016 | pending | chore(lean-down): delete dead exports in src/data/books.js | PASS — preflight green (see below) |
+| 016 | b9715ab | chore(lean-down): delete dead exports in src/data/books.js | PASS — preflight green (see below) |
+| 017 | pending | feat(lean-down): remove fake rotating telemetry from Features, static factual copy | PASS — preflight green (see below) |
+
+017 details: Features TelemetryFeed (setInterval typewriter over hard-coded TELEMETRY_MESSAGES, fake ACTIVE pulse) replaced by static DataSources card listing the three real sources and the verified 60s snapshot refresh (useBookData.js:47). No fake events, no live-state claims. src/data/books.js deleted with its last consumer (grep: zero code importers remain). Antislop applied during editing (R-17/C-5 honesty; existing Brutalist Signal direction from AGENTS.md).
 
 016 grep-proof (re-run): BOOKTOKPH_BOOKS/PHBOOKCLUB_BOOKS/GOODREADS_BOOKS/PLATFORMS/getBookCover/COVER_MAP referenced only inside books.js itself (PLATFORMS internal at :349,355,361; ConvergenceDetector.jsx:120 "PLATFORMS" is visible text, not an import). Sole live export TELEMETRY_MESSAGES (Features.jsx:5,120) retained — its consumer is removed at 017. Deleted 366 lines; pure-deletion exception.
 
