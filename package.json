@@ -12,6 +12,8 @@
     "test:backend": "node --test backend/tests/*.test.js",
     "test:frontend": "vitest run",
     "screenshots": "node scripts/screenshots.mjs",
+    "screenshots:web": "node scripts/screenshots-web.mjs",
+    "measure:web": "node scripts/measure-web.mjs",
     "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
