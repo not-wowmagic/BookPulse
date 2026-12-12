@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "ingest:once": "node backend/scripts/runIngestOnce.js",
-    "test:backend": "node --test backend/tests/*.test.js"
+    "test:backend": "node --test backend/tests/*.test.js",
+    "test:frontend": "vitest run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
@@ -25,6 +26,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
@@ -32,6 +35,8 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
-    "vite": "^8.0.1"
+    "jsdom": "^31.2.0",
+    "vite": "^8.0.1",
+    "vitest": "^5.1.2"
   }
 }
