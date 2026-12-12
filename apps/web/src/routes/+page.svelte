@@ -5,6 +5,7 @@
   import ConvergenceDetector from "$lib/components/ConvergenceDetector.svelte";
   import TrendingBoard from "$lib/components/TrendingBoard.svelte";
   import Features from "$lib/components/Features.svelte";
+  import DataProtocol from "$lib/components/DataProtocol.svelte";
   import { createBookData } from "$lib/book-data.svelte";
 
   const data = createBookData();
@@ -35,4 +36,6 @@
   />
 
   <Features booktokph={data.booktokph} phbookclub={data.phbookclub} goodreads={data.goodreads} />
+
+  <DataProtocol />
 </main>
