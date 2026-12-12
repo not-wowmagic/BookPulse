@@ -242,7 +242,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 | 061 | bb343e0 | refactor(lean-down): dedupe fuzzy/canonical text normalization behind one seam | PASS — backend 49/49 via heavy gate (see below) |
 | 062 | 87b3922 | refactor(lean-down): dedupe env validation accessors | PASS — backend 51/51 via heavy gate (see below) |
 | 063 | c411fa3 | refactor(lean-down): dedupe repository query shaping | PASS — backend 63/63 via heavy gate (see below) |
-| 064 | pending | refactor(lean-down): extract mapWithConcurrency into core | PASS — backend 66/66 via heavy gate (see below) |
+| 064 | 7258a5b | refactor(lean-down): extract mapWithConcurrency into core | PASS — backend 66/66 via heavy gate (see below) |
+| 065 | pending | docs(lean-down): frontend sanitize kept per blocker protocol, backend sole ingest sanitizer | PASS — docs-only; no src/ change (see below) |
+
+065 details: grep-proof — `security/sanitize|sanitizeExternalBookRecord|sanitizeFreeText` in src/: zero matches; `sanitize(` in src/: only TrendingBoard.jsx:45 definition + :61-63 BookRow call sites. Backend `sanitizeExternalBookRecord` importers are all backend (sourceAdapters/shared.js:2,44,52 live+demo paths; tests). The frontend copy is live UI code with divergent semantics (see BLOCKERS.md Phase 4 entry), so per the behavior-identical law it is KEPT and logged as a blocker; no src/ file changed. Docs-only commit.
 
 064 details: TDD red->green: `backend/tests/concurrency.test.js` (order preservation under reversed completion, limit ceiling + empty input, rejection propagation) failed on the missing module, then the ingestRun-local pool moved verbatim to `backend/core/concurrency.js` and ingestRun imports it (sole call site enrichment, limit 4, unchanged). Backend 66/66.
 
