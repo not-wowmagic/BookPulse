@@ -7,7 +7,16 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 |---|------|--------|------|
 | 001 | 5f28320 | chore(lean-down): create epic branch, ledger and blockers skeletons | docs-only; no deps installed yet (002 installs); lint/test/build n/a |
 | 002 | 89465e3 | chore(lean-down): npm ci, record versions and clean-tree gate | PASS — see below |
-| 003 | pending | feat(lean-down): add scripts/measure.mjs (LOC/files/deps/built gzip, frontend vs backend) | PASS — measure smoke + lint clean (see below) |
+| 003 | a5b1011 | feat(lean-down): add scripts/measure.mjs (LOC/files/deps/built gzip, frontend vs backend) | PASS — measure smoke + lint clean (see below) |
+| 004 | pending | chore(lean-down): record baseline metrics from measure.mjs | PASS — measure re-run on clean tree identical (see below) |
+
+004 BASELINE (clean tree @a5b1011, dist from 002 build, `node scripts/measure.mjs`):
+- Frontend (src/): 21 files, 3398 LOC (3043 non-empty)
+- Backend (api/ + backend/): 30 files, 2884 LOC (2455 non-empty)
+- Total: 51 files, 6282 LOC (5498 non-empty)
+- Direct deps: 10 production + 9 dev = 19
+- Built: JS 366688 B raw / 126503 B gzip; CSS 49433 B raw / 9479 B gzip
+These numbers seed budgets.json at commit 012.
 
 003 details: `node scripts/measure.mjs` on clean tree + dist from 002 build → frontend 21 files / 3398 LOC, backend 30 files / 2884 LOC, total 6282 LOC; deps 10 prod + 9 dev = 19 direct; built JS 366688 B raw / 126503 B gzip, CSS 49433 B / 9479 B gzip. measure.mjs also supports `--budgets budgets.json` (+5% slack gate) for commit 012. `npm run lint` clean after commit (scripts/ is outside eslint blocks, src/backend/api unchanged).
 
