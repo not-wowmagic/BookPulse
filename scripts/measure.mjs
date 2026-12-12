@@ -52,6 +52,9 @@ function builtAssets() {
     if (isJs) { jsBytes += buf.length; jsGzip += gz; } else { cssBytes += buf.length; cssGzip += gz; }
     perFile.push({ file: `dist/assets/${name}`, bytes: buf.length, gzipBytes: gz });
   }
+  // No js/css at all is a broken build, not a 0-byte bundle: report null so
+  // budget mode fails loudly instead of passing vacuously.
+  if (perFile.length === 0) return null;
   return { jsBytes, jsGzipBytes: jsGzip, cssBytes, cssGzipBytes: cssGzip, files: perFile };
 }
 
@@ -108,7 +111,7 @@ if (bi >= 0) {
       failed = true;
       continue;
     }
-    const over = limit > 0 && value > limit * 1.05;
+    const over = value > limit * 1.05;
     console.error(`${over ? "OVER" : "ok"}  ${key}: ${value} vs budget ${limit} (+5% slack)`);
     if (over) failed = true;
   }

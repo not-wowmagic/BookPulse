@@ -42,7 +42,7 @@ async function mapWithConcurrency(items, limit, worker) {
   return outputs;
 }
 
-function mergeSourceRecords(successEntries) {
+export function mergeSourceRecords(successEntries) {
   const merged = new Map();
 
   for (const entry of successEntries) {
@@ -122,7 +122,7 @@ export function addSnapshotMovement(scoredBooks, previousPayload) {
   });
 }
 
-function normalizeBookForReadModel(book) {
+export function normalizeBookForReadModel(book) {
   return {
     canonicalKey: book.canonicalKey,
     title: book.title,

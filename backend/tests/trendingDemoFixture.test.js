@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildTrendingResponse } from "../../api/trending.js";
 import { normalizeTrendingResponse } from "../../src/services/trendingApi.js";
+import { DEMO_SOURCE_BOOKS } from "../data/demoSourceBooks.js";
+import { scoreBooks } from "../core/trendScorer.js";
+import { addSnapshotMovement, mergeSourceRecords, normalizeBookForReadModel } from "../pipeline/ingestRun.js";
 
 // Frozen demo-mode /api/trending response (see docs/lean-down-ledger.md 005).
 // Books are the 11 unique titles from backend/data/demoSourceBooks.js merged
@@ -23,17 +26,35 @@ const PUBLISHED_BOOK_KEYS = [
   "rankChange", "scoreChange", "sourceCount", "sources", "title", "trendScore",
 ].sort();
 
-test("demo fixture: /api/trending response matches the frozen snapshot", () => {
-  const readModel = {
+// Builds the demo read model through the real pipeline seams (merge → score →
+// movement → published-shape normalization) with a fixed clock. OpenLibrary
+// enrichment is stubbed (coverUrl/publishedYear null) — it is outside the
+// contract shape under freeze. Adapters are bypassed at DEMO_SOURCE_BOOKS,
+// the exact records demo adapters return.
+function buildDemoReadModel() {
+  const entries = Object.entries(DEMO_SOURCE_BOOKS).map(([sourceName, books]) => ({
+    sourceName,
+    records: books.map((b) => ({ ...b, capturedAtUtc: fixture.generatedAtUtc })),
+  }));
+  const merged = mergeSourceRecords(entries);
+  const enriched = merged.map((b) => ({ ...b, coverUrl: null, publishedYear: null }));
+  const scored = addSnapshotMovement(
+    scoreBooks(enriched, { nowUtc: new Date(fixture.generatedAtUtc) }),
+    null,
+  );
+  return {
     payload: {
       generatedAtUtc: fixture.generatedAtUtc,
       requiredSources: fixture.requiredSources,
       successfulSources: fixture.successfulSources,
       sourceFailures: fixture.sourceFailures,
-      books: fixture.books,
+      books: scored.map(normalizeBookForReadModel),
     },
   };
-  const response = buildTrendingResponse(readModel, ENV, NOW);
+}
+
+test("demo fixture: pipeline-built demo response matches the frozen snapshot", () => {
+  const response = buildTrendingResponse(buildDemoReadModel(), ENV, NOW);
   assert.equal(response.statusCode, 200);
   assert.deepEqual(response.body, fixture);
 });

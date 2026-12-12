@@ -17,7 +17,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 010 | 6227438 | ci(lean-down): expand triggers to lean-down/**, split lint/test/build jobs | PASS — YAML parses, triggers verified; lint clean (see below) |
 | 011 | 4b21a7c | feat(lean-down): add scripts/preflight.mjs + npm run preflight | PASS — preflight green locally, mirrors CI job steps (see below) |
 | 012 | 76bf71b | feat(lean-down): seed budgets.json from baseline, add bundle-budget CI job | PASS — budget check green at baseline, OVER failure mode proven (see below) |
-| 013 | pending | docs(lean-down): record PR-train topology and draft required checks | PASS — ledger-only (see below) |
+| 013 | 4009c41 | docs(lean-down): record PR-train topology and draft required checks | PASS — ledger-only (see below) |
+| 014 | pending | fix(lean-down): sol-loop round-1..3 fixes; push epic branch, prove CI fires | PASS — sol-loop APPROVED round 3; preflight green; CI proof below (see below) |
+
+014 details: sol-loop (3 rounds, session-default model) round 1 CHANGES (S1 blocker fixture tautology, S2–S4 shoulds, S5/S6 nits) → fixes: export-only pipeline seams + pipeline-built fixture test, screenshots fail-fast/banner-gated readiness/group-kill, measure null-on-empty-assets + guard drop → round 2 (S2 only open) → banner-gate fix proven both ways (occupied 4173 fails fast exit 1; happy path captures, port freed) → round 3 APPROVE. Epic branch pushed at this gate; CI-fires proof recorded in 015's ledger update.
 
 013 PR-train topology:
 - Epic base branch `lean-down/svelte-rewrite` cut from `main` @9e58329 (001); all phase work lands on the epic branch, never directly on main.
