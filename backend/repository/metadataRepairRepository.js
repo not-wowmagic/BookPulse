@@ -1,4 +1,4 @@
-import { toPhtDisplay, toUtcIso } from "../core/time.js";
+import { toPhtDisplay, utcNowIso } from "../core/time.js";
 
 function ensureData(operation, response) {
   if (response.error) {
@@ -32,7 +32,7 @@ export async function upsertCoverOverride(supabase, payload) {
         cover_url: payload.coverUrl,
         notes: payload.notes || null,
         created_by: payload.createdBy || "admin",
-        updated_at: payload.updatedAtUtc || toUtcIso(new Date()),
+        updated_at: payload.updatedAtUtc || utcNowIso(),
       },
       {
         onConflict: "canonical_key",
@@ -60,7 +60,7 @@ export async function countMissingMetadataFailures(supabase, canonicalKey) {
 }
 
 export async function insertMissingMetadataLog(supabase, payload) {
-  const verifiedAtUtc = payload.verifiedAtUtc || toUtcIso(new Date());
+  const verifiedAtUtc = payload.verifiedAtUtc || utcNowIso();
   const verifiedAtPht = payload.verifiedAtPht || toPhtDisplay(verifiedAtUtc, payload.phtTimeZone || "Asia/Manila");
 
   const response = await supabase
@@ -95,7 +95,7 @@ export async function applyCoverOverrideToBook(supabase, payload) {
         ...payload.metadata,
         coverOverrideApplied: true,
       },
-      updated_at: payload.updatedAtUtc || toUtcIso(new Date()),
+      updated_at: payload.updatedAtUtc || utcNowIso(),
     })
     .eq("canonical_key", payload.canonicalKey)
     .select("canonical_key,cover_url,updated_at")

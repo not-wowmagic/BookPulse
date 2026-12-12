@@ -234,7 +234,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 | # | Hash | Commit | Gate |
 |---|------|--------|------|
 | 055 | f47c5a0 | test(lean-down): characterization tests for openLibrary resolution | PASS — 11 new tests green on UNMODIFIED code; backend 30/30 via heavy gate |
-| 056 | pending | refactor(lean-down): dedupe fetch/retry/jitter helpers in core/http | PASS — backend 36/36 via heavy gate (see below) |
+| 056 | 00a51f0 | refactor(lean-down): dedupe fetch/retry/jitter helpers in core/http | PASS — backend 36/36 via heavy gate (see below) |
+| 057 | pending | refactor(lean-down): dedupe time helpers, single UTC-ISO source | PASS — backend 42/42 via heavy gate (see below) |
+
+057 details: `backend/tests/time.test.js` first (6 tests green on unmodified time.js: utcNowIso shape/freshness, toUtcIso Date/string identity, both Invalid-date messages, hoursBetween 6.5h + negative clamp 0 + distinct message, toPhtDisplay zone rendering). Refactor: one private `parseDate(value, message)` seam replaces the 4 copies of instanceof/new Date + isValidDate guard in time.js, preserving each function's exact error message; `metadataRepairRepository` now calls `utcNowIso()` instead of `toUtcIso(new Date())` at its 3 default-timestamp sites (identical fresh instant). Backend 42/42 post-refactor.
 
 056 details: `backend/tests/http.test.js` first (6 tests, green on unmodified http.js: JSON success no-retry, 503 retry-then-success, 404 no-retry with HTTP error shape, network-error retries exhausted = retries+1 calls, non-JSON text parse / empty body {}, 429 exhausted status error). Refactor: `sleep` now exported once from core/http.js (byte-identical copy deleted from openLibrary.js), `bearerHeaders(token, extra)` exported from http.js and used by both Firecrawl calls in openLibrary.js and the source-adapter shared fetch, status-error construction extracted as `httpStatusError` (same message, .status, 400-char slice). Retryable statuses/backoff/jitter formula unchanged. Backend 36/36 post-refactor.
 
