@@ -62,6 +62,7 @@ async function waitForServer(server, timeoutMs = 60000) {
         `preview server died before ready (exit ${serverExit}); stderr: ${server.stderrTail || "(empty)"}`,
       );
     }
+    // eslint-disable-next-line no-control-regex -- stripping ANSI color codes is the point
     const banner = server.stdoutTail.replace(/\x1b\[[0-9;]*m/g, "");
     if (!/Local:\s+http/.test(banner)) {
       await new Promise((r) => setTimeout(r, 500));

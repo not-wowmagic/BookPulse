@@ -5,7 +5,15 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'node_modules']),
+  globalIgnores([
+    'dist',
+    'node_modules',
+    // apps/web has its own toolchain (svelte-check); never lint its build output.
+    'apps/web/.svelte-kit',
+    'apps/web/.vercel',
+    'apps/web/node_modules',
+    'apps/web/build',
+  ]),
   {
     files: ['src/**/*.{js,jsx}'],
     extends: [
@@ -28,7 +36,7 @@ export default defineConfig([
   },
   {
     // page.evaluate callbacks run in the browser; window/document are globals there.
-    files: ['scripts/screenshots.mjs'],
+    files: ['scripts/screenshots.mjs', 'scripts/screenshots-web.mjs'],
     languageOptions: {
       globals: { window: 'readonly', document: 'readonly' },
     },
