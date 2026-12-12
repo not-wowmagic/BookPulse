@@ -235,7 +235,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 |---|------|--------|------|
 | 055 | f47c5a0 | test(lean-down): characterization tests for openLibrary resolution | PASS — 11 new tests green on UNMODIFIED code; backend 30/30 via heavy gate |
 | 056 | 00a51f0 | refactor(lean-down): dedupe fetch/retry/jitter helpers in core/http | PASS — backend 36/36 via heavy gate (see below) |
-| 057 | pending | refactor(lean-down): dedupe time helpers, single UTC-ISO source | PASS — backend 42/42 via heavy gate (see below) |
+| 057 | 9dd5b4e | refactor(lean-down): dedupe time helpers, single UTC-ISO source | PASS — backend 42/42 via heavy gate (see below) |
+| 058 | pending | refactor(lean-down): extract shared adapter plumbing in sourceAdapters/shared | PASS — backend 42/42 via heavy gate (see below) |
+
+058 details: shared.js gains `fetchDemoRecords(sourceName)` (demo sanitize-map, deliberately no mentions>0 filter — the live path in `fetchSourceRecords` keeps its filter) and `makeSourceAdapter({sourceName,label,endpointKey,tokenKey})` owning the demo branch, per-source config guard (message `${label} source config missing in production mode`), and live delegation with SOURCE_TIMEOUT_MS/SOURCE_RETRY_ATTEMPTS. The three adapter files are trimmed to factory calls at 059; this commit leaves them untouched. Backend 42/42.
 
 057 details: `backend/tests/time.test.js` first (6 tests green on unmodified time.js: utcNowIso shape/freshness, toUtcIso Date/string identity, both Invalid-date messages, hoursBetween 6.5h + negative clamp 0 + distinct message, toPhtDisplay zone rendering). Refactor: one private `parseDate(value, message)` seam replaces the 4 copies of instanceof/new Date + isValidDate guard in time.js, preserving each function's exact error message; `metadataRepairRepository` now calls `utcNowIso()` instead of `toUtcIso(new Date())` at its 3 default-timestamp sites (identical fresh instant). Backend 42/42 post-refactor.
 
