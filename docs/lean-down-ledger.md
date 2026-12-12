@@ -24,7 +24,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 017 | f250e6c | feat(lean-down): remove fake rotating telemetry from Features, static factual copy | PASS — preflight green (see below) |
 | 018 | 44285aa | chore(lean-down): delete unused src/utils/seo.js | PASS — preflight green (see below) |
 | 019 | 5165c99 | chore(lean-down): delete unreferenced cover SVG | PASS — preflight green (see below) |
-| 020 | pending | chore(lean-down): remove terser dependency + Vite config (esbuild minify) | PASS — preflight green (see below) |
+| 020 | 8d08ef9 | chore(lean-down): remove terser dependency + Vite config (esbuild minify) | PASS — preflight green (see below) |
+| 021 | pending | chore(lean-down): remove gsap manualChunk from Vite config | PASS — preflight green (see below) |
+
+021 details: dropped the gsap manualChunk branch (vendor/react chunk kept). GSAP itself remains a dependency until Phase 3; it now bundles into the regular chunk graph instead of a dedicated gsap chunk.
 
 020 details: vite.config minify terser→esbuild, terserOptions dropped; `npm uninstall terser` removed 6 packages (audit 6→5 vulns). Zero console.* calls exist in src/, so losing drop_console changes nothing. Attempt 1 (no esbuild pkg) failed: Vite 8 requires esbuild installed separately (ERR_MODULE_NOT_FOUND). Attempt 2: `npm i -D esbuild` (0.28.2) → preflight PASSED, build 1.5s (vs ~4-6s terser), JS gzip 128408 vs budget 126503 (+1.5%, within 5% slack). Local allow-scripts warning noted; binary resolves via optional platform package. GSAP manualChunk untouched (021).
 
