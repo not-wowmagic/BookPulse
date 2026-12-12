@@ -47,7 +47,7 @@ test("production mode requires ADMIN_EDIT_TOKEN with its own issue path", () => 
       GOODREADS_TRENDS_ENDPOINT: "https://api.test/goodreads",
       GOODREADS_API_TOKEN: "goodreads-token",
     }),
-    /ADMIN_EDIT_TOKEN is required when BOOKPULSE_MODE=production/,
+    /ADMIN_EDIT_TOKEN: ADMIN_EDIT_TOKEN is required when BOOKPULSE_MODE=production/,
   );
 });
 

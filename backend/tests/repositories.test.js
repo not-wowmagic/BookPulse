@@ -126,6 +126,17 @@ test("finalizeIngestRun updates by id and returns the single row", async () => {
   assert.deepEqual(q.calls[1], ["eq", "id", "run-1"]);
 });
 
+test("error fallback differs by repo: trending defaults, metadata interpolates undefined", async () => {
+  await assert.rejects(
+    startIngestRun(fakeSupabase(bad(undefined)), { requiredSources: [] }),
+    /startIngestRun failed: Unknown Supabase error/,
+  );
+  await assert.rejects(
+    getCoverOverrideByCanonicalKey(fakeSupabase(bad(undefined)), "k"),
+    /getCoverOverrideByCanonicalKey failed: undefined/,
+  );
+});
+
 test("cover override read returns null when absent, throws formatted error otherwise", async () => {
   assert.equal(await getCoverOverrideByCanonicalKey(fakeSupabase(ok(null)), "k"), null);
   await assert.rejects(
