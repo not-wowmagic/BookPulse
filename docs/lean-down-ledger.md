@@ -128,6 +128,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 031 details: rounded-2xl x7 to rounded-card, rounded-xl x10 and rounded-lg x3 to rounded-icon, CSS 2rem/1.5rem/1.25rem/0.75rem/0.35rem/9999px to radius vars, Navbar inline radius to rounded-container. Boards grow 1rem to 1.5rem radius (the AGENTS.md lock). Exceptions kept: scrollbar 3px, focus 4px (034), pulse 50 percent. Gate: preflight PASSED.
 
-| 032 | pending | refactor(lean-down): remove hand-written reset duplicating preflight | PASS — preflight green (see below) |
+| 032 | af10622 | refactor(lean-down): remove hand-written reset duplicating preflight | PASS — preflight green (see below) |
 
 032 details: deleted the universal margin/padding/box-sizing rule (7 lines). Tailwind preflight already applies the same reset in its base layer (confirmed in built CSS). Visual verification via phase2-mid screenshots at 033. Gate: preflight PASSED.
+
+| 033 | pending | refactor(lean-down): noise overlay to spec opacity 0.05 | PASS — preflight green (see below) |
+
+033 details: .noise-overlay opacity 0.03 to 0.05 per AGENTS.md (fixed, pointer-events none already). Visual proof: phase2-mid 1440x900 and 390x844 screenshots captured and viewed against phase2-before; layout, spacing and type unchanged after 032 reset deletion, boards/cards show the 031 radius lock. Gate: preflight PASSED.
