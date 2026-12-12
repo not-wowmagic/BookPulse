@@ -115,7 +115,7 @@ export default function ConvergenceDetector({ fullFeed }) {
                   </span>
                   <span className="font-data text-micro text-white/50">/100</span>
                 </div>
-                <span className="convergence-badge convergence-badge--card font-data">
+                <span className="convergence-badge font-data px-2.5 py-1">
                   <Layers size={9} aria-hidden="true" />
                   {book.platformCount} PLATFORMS
                 </span>
