@@ -106,6 +106,7 @@ const NODE_SCHEMA = BASE_SCHEMA.superRefine((value, ctx) => {
       ["REDDIT_API_TOKEN", value.REDDIT_API_TOKEN],
       ["GOODREADS_TRENDS_ENDPOINT", value.GOODREADS_TRENDS_ENDPOINT],
       ["GOODREADS_API_TOKEN", value.GOODREADS_API_TOKEN],
+      ["ADMIN_EDIT_TOKEN", value.ADMIN_EDIT_TOKEN],
     ];
 
     required.forEach(([key, entry]) => {
@@ -117,14 +118,6 @@ const NODE_SCHEMA = BASE_SCHEMA.superRefine((value, ctx) => {
         });
       }
     });
-
-    if (!value.ADMIN_EDIT_TOKEN) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "ADMIN_EDIT_TOKEN is required when BOOKPULSE_MODE=production",
-        path: ["ADMIN_EDIT_TOKEN"],
-      });
-    }
   }
 
   if (value.SWR_STALE_SECONDS <= value.SWR_FRESH_SECONDS) {
@@ -136,8 +129,7 @@ const NODE_SCHEMA = BASE_SCHEMA.superRefine((value, ctx) => {
   }
 });
 
-let cachedNodeEnv;
-let cachedEdgeEnv;
+const cacheResets = [];
 
 function parseRequiredSources(rawList) {
   return rawList
@@ -161,21 +153,22 @@ function parseSchema(schema, source) {
   };
 }
 
-export function getNodeEnv(source = process.env) {
-  if (!cachedNodeEnv) {
-    cachedNodeEnv = parseSchema(NODE_SCHEMA, source);
-  }
-  return cachedNodeEnv;
+function makeCachedGetter(schema) {
+  let cached;
+  cacheResets.push(() => {
+    cached = undefined;
+  });
+  return (source = process.env) => {
+    if (!cached) {
+      cached = parseSchema(schema, source);
+    }
+    return cached;
+  };
 }
 
-export function getEdgeEnv(source = process.env) {
-  if (!cachedEdgeEnv) {
-    cachedEdgeEnv = parseSchema(EDGE_SCHEMA, source);
-  }
-  return cachedEdgeEnv;
-}
+export const getNodeEnv = makeCachedGetter(NODE_SCHEMA);
+export const getEdgeEnv = makeCachedGetter(EDGE_SCHEMA);
 
 export function resetCachedEnvForTests() {
-  cachedNodeEnv = undefined;
-  cachedEdgeEnv = undefined;
+  cacheResets.forEach((reset) => reset());
 }

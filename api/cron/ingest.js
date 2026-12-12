@@ -32,6 +32,7 @@ export default async function ingestCronHandler(req, res) {
   }
 
   let lockAcquired = false;
+  let cache;
   const lockOwner = randomUUID();
 
   try {
@@ -42,7 +43,7 @@ export default async function ingestCronHandler(req, res) {
     }
 
     const supabase = getSupabaseAdminClient(env);
-    const cache = await createCacheGateway({ env, logger: () => {} });
+    cache = await createCacheGateway({ env, logger: () => {} });
 
     lockAcquired = await cache.acquireLock("bookpulse:ingest:lock", lockOwner, env.LOCK_TTL_SECONDS);
     if (!lockAcquired) {
@@ -76,8 +77,6 @@ export default async function ingestCronHandler(req, res) {
   } finally {
     try {
       if (lockAcquired) {
-        const env = getNodeEnv();
-        const cache = await createCacheGateway({ env, logger: () => {} });
         await cache.releaseLock("bookpulse:ingest:lock", lockOwner);
       }
     } catch {
