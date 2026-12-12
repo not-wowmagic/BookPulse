@@ -27,7 +27,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 020 | 8d08ef9 | chore(lean-down): remove terser dependency + Vite config (esbuild minify) | PASS — preflight green (see below) |
 | 021 | cbb4154 | chore(lean-down): remove gsap manualChunk from Vite config | PASS — preflight green (see below) |
 | 022 | 04cb295 | chore(lean-down): delete half-built dark mode (ThemeToggle + data-theme state) | PASS — preflight green (see below) |
-| 023 | pending | chore(lean-down): delete EmailDigest fake success flow + section | PASS — preflight green (see below) |
+| 023 | 7cba967 | chore(lean-down): delete EmailDigest fake success flow + section | PASS — preflight green (see below) |
+| 024 | pending | chore(lean-down): remove TrendingBoard affiliates/spreadTimeline rendering | PASS — preflight green (see below) |
+
+024 details: neither field has a producer in the live pipeline (no producer in api/backend; normalizer never synthesizes them), so both always rendered null inside an empty expanded row. Removed SpreadTimeline/BuyLinks components, PLATFORM_LABELS, the expanded-row block + its now-dead expand state/chevron/cursor affordance, ExternalLink/Chevron imports, and .spread-timeline*/.buy-links CSS (83 lines). Post-edit grep over src/: zero matches.
 
 023 details: no email backend exists (grep email|subscribe|digest over api/ and backend/: zero matches); the form only set local submitted state and falsely confirmed signup. Deleted EmailDigest.jsx, App lazy import/render, .email-digest-* CSS. Post-edit grep EmailDigest|email-digest: zero matches.
 
