@@ -22,7 +22,10 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 015 | f2b6a8d | chore(lean-down): delete src/services/engine.js (zero importers) | PASS — preflight green (see below) |
 | 016 | b9715ab | chore(lean-down): delete dead exports in src/data/books.js | PASS — preflight green (see below) |
 | 017 | f250e6c | feat(lean-down): remove fake rotating telemetry from Features, static factual copy | PASS — preflight green (see below) |
-| 018 | pending | chore(lean-down): delete unused src/utils/seo.js | PASS — preflight green (see below) |
+| 018 | 44285aa | chore(lean-down): delete unused src/utils/seo.js | PASS — preflight green (see below) |
+| 019 | pending | chore(lean-down): delete unreferenced cover SVG | PASS — preflight green (see below) |
+
+019 grep-proof: `son-of-a-dead|covers/` repo-wide → zero matches after 015/016 removed the only referrers (dead COVER_MAP/PHBOOKCLUB_BOOKS/engine override). Deleted public/covers/son-of-a-dead-1980s-bold-star.svg (sole file under covers/; public/favicon.svg and icons.svg untouched, out of scope).
 
 018 grep-proof: `generateCinematicPoster|utils/seo|from.*seo` repo-wide → only seo.js:7 (definition). Zero importers. Deleted (48 lines, pure deletion).
 
