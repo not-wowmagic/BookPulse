@@ -18,7 +18,11 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 011 | 4b21a7c | feat(lean-down): add scripts/preflight.mjs + npm run preflight | PASS — preflight green locally, mirrors CI job steps (see below) |
 | 012 | 76bf71b | feat(lean-down): seed budgets.json from baseline, add bundle-budget CI job | PASS — budget check green at baseline, OVER failure mode proven (see below) |
 | 013 | 4009c41 | docs(lean-down): record PR-train topology and draft required checks | PASS — ledger-only (see below) |
-| 014 | pending | fix(lean-down): sol-loop round-1..3 fixes; push epic branch, prove CI fires | PASS — sol-loop APPROVED round 3; preflight green; CI proof below (see below) |
+| 014 | 295d2e4 | fix(lean-down): sol-loop round-1..3 fixes; push epic branch, prove CI fires | PASS — sol-loop APPROVED round 3; preflight green; CI proof below (see below) |
+| 015 | pending | chore(lean-down): delete src/services/engine.js (zero importers) | PASS — preflight green (see below) |
+
+014 CI proof: push of lean-down/svelte-rewrite triggered CI run 49016430449 — all 5 jobs green (lint, test-backend, test-frontend, build, bundle-budget), watch exit 0.
+015 grep-proof: `runEnrichmentPipeline|services/engine|from.*engine` repo-wide → only engine.js:152 (definition) + docs/revival-audit.md:12 (prose). Zero importers. Deleted (fake scrapers + Math.random jitter). Pure deletion exception to 250-line target (271 lines).
 
 014 details: sol-loop (3 rounds, session-default model) round 1 CHANGES (S1 blocker fixture tautology, S2–S4 shoulds, S5/S6 nits) → fixes: export-only pipeline seams + pipeline-built fixture test, screenshots fail-fast/banner-gated readiness/group-kill, measure null-on-empty-assets + guard drop → round 2 (S2 only open) → banner-gate fix proven both ways (occupied 4173 fails fast exit 1; happy path captures, port freed) → round 3 APPROVE. Epic branch pushed at this gate; CI-fires proof recorded in 015's ledger update.
 
