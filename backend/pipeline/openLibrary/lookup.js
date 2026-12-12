@@ -30,7 +30,7 @@ function enqueueRateLimitedTask(env, task) {
   return scheduled;
 }
 
-export async function fetchJsonRateLimited(url, options, env, fetchImpl) {
+async function fetchJsonRateLimited(url, options, env, fetchImpl) {
   return enqueueRateLimitedTask(env, async () =>
     fetchJsonWithRetry(url, {
       ...options,

@@ -14,7 +14,3 @@ export function canonicalBookKey(title, author) {
 
   return `${normalizedTitle}::${normalizedAuthor || "unknown"}`;
 }
-
-export function normalizedText(rawValue) {
-  return normalizeToken(rawValue);
-}

@@ -243,7 +243,10 @@ Base: `lean-down/phase-03-no-gsap` <- `lean-down/phase-04-backend`. Behavior-ide
 | 062 | 87b3922 | refactor(lean-down): dedupe env validation accessors | PASS — backend 51/51 via heavy gate (see below) |
 | 063 | c411fa3 | refactor(lean-down): dedupe repository query shaping | PASS — backend 63/63 via heavy gate (see below) |
 | 064 | 7258a5b | refactor(lean-down): extract mapWithConcurrency into core | PASS — backend 66/66 via heavy gate (see below) |
-| 065 | pending | docs(lean-down): frontend sanitize kept per blocker protocol, backend sole ingest sanitizer | PASS — docs-only; no src/ change (see below) |
+| 065 | 4e0cf77 | docs(lean-down): frontend sanitize kept per blocker protocol, backend sole ingest sanitizer | PASS — docs-only; no src/ change (see below) |
+| 066 | pending | refactor(lean-down): delete proven-unused backend exports | PASS — backend 66/66 via heavy gate (see below) |
+
+066 details: whole-repo export scan (every backend/api export vs word occurrences in backend+api+src+scripts, defining file excluded). Only fully-unused export: `normalizedText` (hash.js, definition only) — deleted. Internal-only exports unexported (function kept, used in-file): `fetchJsonRateLimited` (lookup.js), `fetchSourceRecords` + `fetchDemoRecords` (sourceAdapters/shared.js, used by makeSourceAdapter). All other exports have >=1 production importer or are test-seam exports with test importers (levenshteinDistance, similarityPercent, computeTrendScore, resetCachedEnvForTests kept); Vercel `config`/default handler exports are framework-consumed and untouched. Backend 66/66.
 
 065 details: grep-proof — `security/sanitize|sanitizeExternalBookRecord|sanitizeFreeText` in src/: zero matches; `sanitize(` in src/: only TrendingBoard.jsx:45 definition + :61-63 BookRow call sites. Backend `sanitizeExternalBookRecord` importers are all backend (sourceAdapters/shared.js:2,44,52 live+demo paths; tests). The frontend copy is live UI code with divergent semantics (see BLOCKERS.md Phase 4 entry), so per the behavior-identical law it is KEPT and logged as a blocker; no src/ file changed. Docs-only commit.
 

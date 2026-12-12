@@ -22,7 +22,7 @@ function parseRecordsFromPayload(payload) {
   return [];
 }
 
-export async function fetchSourceRecords({
+async function fetchSourceRecords({
   sourceName,
   endpoint,
   apiToken,
@@ -48,7 +48,7 @@ export async function fetchSourceRecords({
   return sanitized;
 }
 
-export function fetchDemoRecords(sourceName) {
+function fetchDemoRecords(sourceName) {
   return DEMO_SOURCE_BOOKS[sourceName].map((item) => sanitizeExternalBookRecord(item, sourceName));
 }
 
