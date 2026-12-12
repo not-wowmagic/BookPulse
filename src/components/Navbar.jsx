@@ -34,8 +34,7 @@ export default function Navbar() {
           scrolled
             ? "bg-black/95 backdrop-blur-xl shadow-brutal-hover"
             : "bg-offwhite/95 backdrop-blur-xl shadow-brutal"
-        }`}
-        style={{ borderRadius: "2rem" }}
+        } rounded-container`}
       >
         {/* Logo */}
         <a

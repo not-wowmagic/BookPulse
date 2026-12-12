@@ -90,7 +90,7 @@ export default function DataProtocol() {
             const { Icon } = card;
             return (
               <article key={card.step}
-                   className="relative bg-white border-2 border-black rounded-2xl overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300"
+                   className="relative bg-white border-2 border-black rounded-card overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300"
                    role="listitem">
 
                 {/* Background Watermark */}
@@ -106,7 +106,7 @@ export default function DataProtocol() {
 
                   {/* Icon Column */}
                   <div className="flex md:flex-col items-center md:items-start gap-4 md:gap-4 flex-shrink-0" style={{ minWidth: "6rem" }}>
-                    <div className={`w-14 h-14 md:w-16 md:h-16 ${card.accent} rounded-xl flex items-center justify-center`}>
+                    <div className={`w-14 h-14 md:w-16 md:h-16 ${card.accent} rounded-icon flex items-center justify-center`}>
                       <Icon size={24} className="text-white" aria-hidden="true" />
                     </div>
                     <span className="font-data text-micro text-black/35 uppercase font-bold" style={{ letterSpacing: "0.2em" }}>

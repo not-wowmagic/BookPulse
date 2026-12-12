@@ -237,9 +237,9 @@ function PlatformBoard({ platformKey, books }) {
 
   if (sortedBooks.length === 0) {
     return (
-      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-2xl overflow-hidden" style={{ padding: "3rem 2rem" }}>
+      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden" style={{ padding: "3rem 2rem" }}>
         <div className="flex items-center gap-4 mb-4">
-          <div className={`w-10 h-10 ${config.accentBg} rounded-xl flex items-center justify-center`}>
+          <div className={`w-10 h-10 ${config.accentBg} rounded-icon flex items-center justify-center`}>
             <Icon size={18} className="text-white" />
           </div>
           <h3 className="font-heading text-lg font-bold text-white">{config.label}</h3>
@@ -250,13 +250,13 @@ function PlatformBoard({ platformKey, books }) {
   }
 
   return (
-    <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-2xl overflow-hidden"
+    <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden"
          role="table" aria-label={`${config.label} trending books`}>
 
       {/* Platform Header */}
       <div className="flex items-center gap-6 border-b border-white/[0.07] bg-surface-2"
            style={{ padding: "1.5rem 2rem" }}>
-        <div className={`w-11 h-11 ${config.accentBg} rounded-xl flex items-center justify-center flex-shrink-0`}>
+        <div className={`w-11 h-11 ${config.accentBg} rounded-icon flex items-center justify-center flex-shrink-0`}>
           <Icon size={20} className="text-white" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
@@ -330,7 +330,7 @@ export default function TrendingBoard({
       <div className="container-bp">
 
         {(mode === "demo" || status !== "ok") && (
-          <div className="mb-8 rounded-2xl border border-signal/30 bg-signal/10 px-5 py-4 font-data text-xs text-white/70" role="status">
+          <div className="mb-8 rounded-card border border-signal/30 bg-signal/10 px-5 py-4 font-data text-xs text-white/70" role="status">
             {mode === "demo" && <strong className="mr-2 text-signal">DEMO DATA</strong>}
             {status === "loading" && "Loading the latest published snapshot…"}
             {status === "warming" && "The pipeline has not published its first snapshot yet."}

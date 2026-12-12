@@ -46,7 +46,7 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
   return (
     <div className="card-brutal flex flex-col min-h-[380px]">
       <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 bg-black rounded-xl flex items-center justify-center">
+        <div className="w-8 h-8 bg-black rounded-icon flex items-center justify-center">
           <TrendingUp size={15} className="text-signal" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase">
@@ -75,15 +75,15 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-5">
-          <div className="bg-paper px-3 py-2.5 rounded-xl">
+          <div className="bg-paper px-3 py-2.5 rounded-icon">
             <p className="font-data text-xl font-bold text-signal">#{activeBookIdx + 1}</p>
             <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Rank</p>
           </div>
-          <div className="bg-paper px-3 py-2.5 rounded-xl">
+          <div className="bg-paper px-3 py-2.5 rounded-icon">
             <p className="font-data text-xl font-bold">{book.velocity}</p>
             <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Velocity</p>
           </div>
-          <div className="bg-paper px-3 py-2.5 rounded-xl">
+          <div className="bg-paper px-3 py-2.5 rounded-icon">
             <p className="font-data text-xl font-bold">{book.trendScore}</p>
             <p className="font-data text-micro text-midgray uppercase tracking-wider mt-0.5">Score</p>
           </div>
@@ -118,7 +118,7 @@ function DataSources() {
   return (
     <div className="card-brutal flex flex-col min-h-[380px] bg-black! text-white! border-black!">
       <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 bg-signal rounded-xl flex items-center justify-center">
+        <div className="w-8 h-8 bg-signal rounded-icon flex items-center justify-center">
           <MessageCircle size={15} className="text-white" aria-hidden="true" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase text-white">
@@ -209,7 +209,7 @@ function VelocityMap({ booktokph }) {
   return (
     <div className="card-brutal flex flex-col min-h-[380px]">
       <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 bg-black rounded-xl flex items-center justify-center">
+        <div className="w-8 h-8 bg-black rounded-icon flex items-center justify-center">
           <TrendingUp size={15} className="text-signal" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase">Velocity Map</span>
@@ -223,7 +223,7 @@ function VelocityMap({ booktokph }) {
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center bg-paper rounded-2xl p-4">
+      <div className="flex-1 flex items-center justify-center bg-paper rounded-card p-4">
         <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" style={{ maxHeight: "150px" }}>
           {[0, 25, 50, 75, 100].map((val) => {
             const y = padding + graphH - (val / 100) * graphH;

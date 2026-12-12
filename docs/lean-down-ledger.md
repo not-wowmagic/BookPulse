@@ -120,6 +120,10 @@ Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same 
 
 029 details: Hero content div drops bare w-full px-8 for .container-bp, the same 80rem max-width and 2rem/3rem/4rem padding steps as the other six sections. Navbar stays a fixed pill nav and ErrorBoundary fallback stays containerless (both documented exceptions, not section containers). Gate: preflight PASSED.
 
-| 030 | pending | refactor(lean-down): one type ramp, kill one-off text sizes | PASS — preflight green (see below) |
+| 030 | 94aa7fd | refactor(lean-down): one type ramp, kill one-off text sizes | PASS — preflight green (see below) |
 
 030 details: --text-micro (0.625rem) added; all 42 arbitrary text-[9px]/[10px]/[11px] become text-micro (9px labels grow 1px, derived from script count). CSS micro sizes (badge, pill, momentum, ph-badge) converge on 0.625rem. Features headings move 3xl to 4xl base so all section displays share text-4xl/md:5xl/lg:6xl. Ramp: micro 10px / label 12px (text-xs) / body 16px (base) / display clamp + 4xl-6xl. Poster stamp 0.45rem stays a documented art exception. Gate: preflight PASSED.
+
+| 031 | pending | refactor(lean-down): radii tokens, containers 2rem cards 1.5rem pills full | PASS — preflight green (see below) |
+
+031 details: rounded-2xl x7 to rounded-card, rounded-xl x10 and rounded-lg x3 to rounded-icon, CSS 2rem/1.5rem/1.25rem/0.75rem/0.35rem/9999px to radius vars, Navbar inline radius to rounded-container. Boards grow 1rem to 1.5rem radius (the AGENTS.md lock). Exceptions kept: scrollbar 3px, focus 4px (034), pulse 50 percent. Gate: preflight PASSED.

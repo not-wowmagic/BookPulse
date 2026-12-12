@@ -53,7 +53,7 @@ export default function BookCover({ cover, title, author, size = 48 }) {
 
   return (
     <div
-      className="flex-shrink-0 overflow-hidden rounded-lg relative"
+      className="flex-shrink-0 overflow-hidden rounded-icon relative"
       style={{ width: w, height: h, minWidth: w }}
     >
       <img

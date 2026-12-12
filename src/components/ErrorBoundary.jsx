@@ -23,11 +23,11 @@ export default class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div
-          className="flex flex-col items-center justify-center text-center bg-surface border border-white/[0.07] rounded-2xl"
+          className="flex flex-col items-center justify-center text-center bg-surface border border-white/[0.07] rounded-card"
           style={{ padding: "4rem 2rem", minHeight: "20rem" }}
           role="alert"
         >
-          <div className="w-16 h-16 bg-signal/10 rounded-2xl flex items-center justify-center mb-8">
+          <div className="w-16 h-16 bg-signal/10 rounded-card flex items-center justify-center mb-8">
             <AlertTriangle size={28} className="text-signal" aria-hidden="true" />
           </div>
 

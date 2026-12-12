@@ -71,7 +71,7 @@ export default function BookOfTheWeek({ fullFeed }) {
             {/* Info */}
             <div className="flex-1 min-w-0 text-center md:text-left">
               <div className="flex items-center justify-center md:justify-start gap-3 mb-4">
-                <div className="w-8 h-8 bg-signal rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-signal rounded-icon flex items-center justify-center">
                   <Crown size={16} className="text-white" aria-hidden="true" />
                 </div>
                 <span className="font-data text-micro text-signal uppercase tracking-[0.25em] font-bold">

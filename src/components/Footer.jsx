@@ -50,7 +50,7 @@ export default function Footer() {
             {/* Back to top — 44px min touch target */}
             <button
               onClick={scrollToTop}
-              className="w-11 h-11 border-2 border-white/10 hover:border-signal rounded-xl flex items-center justify-center transition-all duration-300 hover:bg-signal hover:scale-105 cursor-pointer bg-transparent"
+              className="w-11 h-11 border-2 border-white/10 hover:border-signal rounded-icon flex items-center justify-center transition-all duration-300 hover:bg-signal hover:scale-105 cursor-pointer bg-transparent"
               style={{ minWidth: "44px", minHeight: "44px" }}
               aria-label="Scroll back to top of page"
             >
