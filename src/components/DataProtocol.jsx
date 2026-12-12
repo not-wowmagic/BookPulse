@@ -67,7 +67,7 @@ export default function DataProtocol() {
             return (
               <Reveal key={card.step} y={20} duration={600} delay={i * 80} rootMargin="0px 0px -15% 0px">
               <article
-                   className="relative bg-white border-2 border-black rounded-card overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300"
+                   className="isolate relative bg-white border-2 border-black rounded-card overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300"
                    role="listitem">
 
                 {/* Background Watermark */}
