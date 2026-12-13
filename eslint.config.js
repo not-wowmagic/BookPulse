@@ -49,6 +49,8 @@ export default defineConfig([
       'scripts/screenshots-detail.mjs',
       'scripts/screenshots-search.mjs',
       'scripts/screenshots-watchlist.mjs',
+      'scripts/screenshots-phase12.mjs',
+      'scripts/cls-probe.mjs',
     ],
     languageOptions: {
       globals: { window: 'readonly', document: 'readonly' },
