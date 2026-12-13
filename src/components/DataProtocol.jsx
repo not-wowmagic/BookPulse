@@ -61,55 +61,52 @@ export default function DataProtocol() {
     <section
       ref={sectionRef}
       id="data-protocol"
-      style={{ paddingTop: "6rem", paddingBottom: "6rem" }}
-      className="bg-paper"
+      className="bg-paper section-bp"
       aria-label="How BookPulse processes trend data"
     >
       <div className="container-bp">
 
         {/* Header */}
-        <div style={{ marginBottom: "4rem" }}>
-          <p className="font-data text-xs text-signal uppercase mb-4" style={{ letterSpacing: "0.2em" }}
+        <div className="mb-16">
+          <p className="font-data text-xs text-signal uppercase mb-4 tracking-eyebrow"
              aria-hidden="true">
             // Data Protocol
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">
             How the machine
+            <span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-3">
+              reads for you.
+            </span>
           </h2>
-          <span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-3">
-            reads for you.
-          </span>
-          <p className="font-data text-xs text-black/45 mt-8 max-w-xl leading-relaxed" style={{ letterSpacing: "0.05em" }}>
+          <p className="font-data text-xs text-black/70 mt-8 max-w-xl leading-relaxed tracking-[0.05em]">
             Three automated steps. Zero manual intervention. BookPulse runs in the background so you never miss a trend.
           </p>
         </div>
 
         {/* Protocol Cards */}
-        <div ref={cardsRef} className="flex flex-col" style={{ gap: "3rem" }} role="list">
+        <div ref={cardsRef} className="flex flex-col gap-12" role="list">
           {PROTOCOL_CARDS.map((card) => {
             const { Icon } = card;
             return (
               <article key={card.step}
-                   className="relative bg-white border-2 border-black rounded-2xl overflow-hidden shadow-[4px_4px_0_#111] hover:shadow-[6px_6px_0_#111] hover:-translate-y-0.5 transition-all duration-300"
+                   className="relative bg-white border-2 border-black rounded-card overflow-hidden shadow-brutal hover:shadow-brutal-hover hover:-translate-y-0.5 transition-all duration-300"
                    role="listitem">
 
                 {/* Background Watermark */}
-                <div className="absolute -right-4 -bottom-8 font-heading font-bold text-black leading-none pointer-events-none select-none"
-                     style={{ fontSize: "14rem", opacity: 0.02, zIndex: -1 }}
+                <div className="absolute -right-4 -bottom-8 font-heading font-bold text-black leading-none pointer-events-none select-none text-[14rem] opacity-[0.02] [z-index:-1]"
                      aria-hidden="true">
                   {card.step}
                 </div>
 
                 {/* Card Content */}
-                <div className="relative z-10 flex flex-col md:flex-row md:items-start"
-                     style={{ padding: "3rem 3rem", gap: "2.5rem" }}>
+                <div className="relative z-10 flex flex-col md:flex-row md:items-start p-6 md:p-12 gap-6 md:gap-10">
 
                   {/* Icon Column */}
-                  <div className="flex md:flex-col items-center md:items-start gap-4 md:gap-4 flex-shrink-0" style={{ minWidth: "6rem" }}>
-                    <div className={`w-14 h-14 md:w-16 md:h-16 ${card.accent} rounded-xl flex items-center justify-center`}>
+                  <div className="flex md:flex-col items-center md:items-start gap-4 md:gap-4 shrink-0 min-w-24">
+                    <div className={`w-14 h-14 md:w-16 md:h-16 ${card.accent} rounded-icon flex items-center justify-center`}>
                       <Icon size={24} className="text-white" aria-hidden="true" />
                     </div>
-                    <span className="font-data text-[9px] text-black/35 uppercase font-bold" style={{ letterSpacing: "0.2em" }}>
+                    <span className="font-data text-micro text-black/60 uppercase font-bold tracking-eyebrow">
                       {card.detail}
                     </span>
                   </div>

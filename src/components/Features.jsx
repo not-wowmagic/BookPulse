@@ -46,8 +46,8 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
   return (
     <div className="card-brutal flex flex-col min-h-[380px]">
       <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 bg-black rounded-xl flex items-center justify-center">
-          <TrendingUp size={15} className="text-signal" />
+        <div className="w-8 h-8 bg-black rounded-icon flex items-center justify-center">
+          <TrendingUp size={15} className="text-signal" aria-hidden="true" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase">
           Platform Shuffler
@@ -62,30 +62,30 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
             <p className="font-drama text-lg leading-tight mb-1">
               {book.title}
             </p>
-            <p className="font-data text-[11px] text-midgray">{book.author}</p>
-            <p className="font-data text-[10px] text-midgray/50 mt-0.5">{book.genre}</p>
+            <p className="font-data text-micro text-midgray">{book.author}</p>
+            <p className="font-data text-micro text-midgray mt-0.5">{book.genre}</p>
           </div>
         </div>
 
         {/* Platform label */}
         <div className="flex items-center gap-2 mb-3">
-          <PlatIcon size={13} className="text-signal" />
+          <PlatIcon size={13} className="text-signal" aria-hidden="true" />
           <span className="font-data text-xs font-bold">{platform.label}</span>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-5">
-          <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold text-signal">#{activeBookIdx + 1}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Rank</p>
+          <div className="bg-paper px-3 py-2.5 rounded-icon">
+            <p className="font-data text-xl font-bold text-signal tabular-nums">#{activeBookIdx + 1}</p>
+            <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Rank</p>
           </div>
-          <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold">{book.velocity}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Velocity</p>
+          <div className="bg-paper px-3 py-2.5 rounded-icon">
+            <p className="font-data text-xl font-bold tabular-nums">{book.velocity}</p>
+            <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Velocity</p>
           </div>
-          <div className="bg-paper px-3 py-2.5 rounded-xl">
-            <p className="font-data text-xl font-bold">{book.trendScore}</p>
-            <p className="font-data text-[9px] text-midgray uppercase tracking-wider mt-0.5">Score</p>
+          <div className="bg-paper px-3 py-2.5 rounded-icon">
+            <p className="font-data text-xl font-bold tabular-nums">{book.trendScore}</p>
+            <p className="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Score</p>
           </div>
         </div>
 
@@ -118,7 +118,7 @@ function DataSources() {
   return (
     <div className="card-brutal flex flex-col min-h-[380px] bg-black! text-white! border-black!">
       <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 bg-signal rounded-xl flex items-center justify-center">
+        <div className="w-8 h-8 bg-signal rounded-icon flex items-center justify-center">
           <MessageCircle size={15} className="text-white" aria-hidden="true" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase text-white">
@@ -134,7 +134,7 @@ function DataSources() {
               <Icon size={15} className="text-signal flex-shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="font-heading font-bold text-sm text-white leading-tight">{label}</p>
-                <p className="font-data text-[11px] text-white/50 leading-snug">{detail}</p>
+                <p className="font-data text-micro text-white/50 leading-snug">{detail}</p>
               </div>
             </div>
           );
@@ -146,8 +146,8 @@ function DataSources() {
       </div>
 
       <div className="mt-5 pt-3 border-t border-white/8 flex items-center justify-between">
-        <span className="font-data text-[10px] text-white/20">BOOKPULSE://SOURCES</span>
-        <span className="font-data text-[10px] text-white/20">60s refresh</span>
+        <span className="font-data text-micro text-white/50">BOOKPULSE://SOURCES</span>
+        <span className="font-data text-micro text-white/50">60s refresh</span>
       </div>
     </div>
   );
@@ -209,8 +209,8 @@ function VelocityMap({ booktokph }) {
   return (
     <div className="card-brutal flex flex-col min-h-[380px]">
       <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 bg-black rounded-xl flex items-center justify-center">
-          <TrendingUp size={15} className="text-signal" />
+        <div className="w-8 h-8 bg-black rounded-icon flex items-center justify-center">
+          <TrendingUp size={15} className="text-signal" aria-hidden="true" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase">Velocity Map</span>
       </div>
@@ -219,35 +219,35 @@ function VelocityMap({ booktokph }) {
         <BookCover cover={primary.cover} title={primary.title} author={primary.author} size={40} />
         <div>
           <p className="font-drama text-base leading-tight">{primary.title}</p>
-          <p className="font-data text-[10px] text-midgray mt-0.5">Trend velocity — last 24 hours</p>
+          <p className="font-data text-micro text-midgray mt-0.5">Trend velocity — last 24 hours</p>
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center bg-paper rounded-2xl p-4">
-        <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" style={{ maxHeight: "150px" }}>
+      <div className="flex-1 flex items-center justify-center bg-paper rounded-card p-4">
+        <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full h-auto max-h-[150px]" role="img" aria-label={`Trend velocity rising to ${data[data.length - 1]} over 24 hours`}>
           {[0, 25, 50, 75, 100].map((val) => {
             const y = padding + graphH - (val / 100) * graphH;
             return (
               <g key={val}>
-                <line x1={padding} y1={y} x2={padding + graphW} y2={y} stroke="#111" strokeOpacity={0.05} strokeDasharray="2,5" />
-                <text x={padding - 3} y={y + 3} fill="#6B6B6B" fontSize="7" fontFamily="Space Mono" textAnchor="end">{val}</text>
+                <line x1={padding} y1={y} x2={padding + graphW} y2={y} stroke="var(--color-black)" strokeOpacity={0.05} strokeDasharray="2,5" />
+                <text x={padding - 3} y={y + 3} fill="var(--color-black)" fillOpacity={0.65} fontSize="7" fontFamily="Space Mono" textAnchor="end">{val}</text>
               </g>
             );
           })}
-          <path d={areaD} fill="#E63B2E" fillOpacity={0.06} />
-          <path ref={pathRef} d={pathD} fill="none" stroke="#E63B2E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="4" fill="#E63B2E" />
-          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="8" fill="#E63B2E" fillOpacity={0.15} />
+          <path d={areaD} fill="var(--color-signal)" fillOpacity={0.06} />
+          <path ref={pathRef} d={pathD} fill="none" stroke="var(--color-signal)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="4" fill="var(--color-signal)" />
+          <circle cx={lastPoint[0]} cy={lastPoint[1]} r="8" fill="var(--color-signal)" fillOpacity={0.15} />
         </svg>
       </div>
 
       <div className="flex items-center justify-between mt-5">
-        <span className="font-data text-[11px] text-midgray">24h ago</span>
+        <span className="font-data text-micro text-midgray">24h ago</span>
         <div className="flex items-baseline gap-1">
-          <span className="font-data text-2xl font-bold text-signal">{data[data.length - 1]}</span>
+          <span className="font-data text-2xl font-bold text-signal tabular-nums">{data[data.length - 1]}</span>
           <span className="font-data text-xs text-midgray">/100</span>
         </div>
-        <span className="font-data text-[11px] text-midgray">Now</span>
+        <span className="font-data text-micro text-midgray">Now</span>
       </div>
     </div>
   );
@@ -273,12 +273,11 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
   }, []);
 
   return (
-    <section ref={sectionRef} id="features" className="py-16 md:py-24 bg-paper">
+    <section ref={sectionRef} id="features" className="section-bp bg-paper">
       <div className="container-bp">
         <div className="mb-10 md:mb-14">
           <p className="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on</h2>
-          <h2 className="font-drama text-3xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</h2>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">Three lenses on<span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-1">what Filipinos read.</span></h2>
         </div>
 
         <div ref={cardsRef} className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">

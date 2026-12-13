@@ -16,8 +16,7 @@ const Footer = lazy(() => import("./components/Footer"));
 function SectionSkeleton() {
   return (
     <div
-      className="flex items-center justify-center"
-      style={{ minHeight: "24rem" }}
+      className="flex items-center justify-center min-h-96"
       role="status"
       aria-label="Loading section"
     >
@@ -41,7 +40,7 @@ export default function App() {
       {/* Skip-to-content link for keyboard users */}
       <a
         href="#trending-board"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10000] focus:bg-signal focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:font-heading focus:text-sm focus:font-bold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10000] focus:bg-signal focus:text-white focus:px-4 focus:py-3 focus:min-h-11 focus:rounded-icon focus:font-heading focus:text-sm focus:font-bold"
       >
         Skip to trending books
       </a>

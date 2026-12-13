@@ -55,27 +55,26 @@ export default function ConvergenceDetector({ fullFeed }) {
     <section
       ref={sectionRef}
       id="convergence-detector"
-      className="bg-black"
-      style={{ paddingTop: "4rem", paddingBottom: "4rem" }}
+      className="bg-black section-bp"
       aria-label="Cross-platform convergence"
     >
       <div className="container-bp">
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
-          <div className="convergence-icon-wrap">
+          <div className="w-10 h-10 rounded-icon bg-signal/10 border border-signal/20 flex items-center justify-center shrink-0">
             <Layers size={18} className="text-signal" aria-hidden="true" />
           </div>
           <div>
             <h2 className="font-heading text-2xl md:text-3xl font-bold text-white tracking-tight">
               Cross-Platform Convergence
             </h2>
-            <p className="font-data text-[10px] text-white/30 tracking-wider uppercase mt-1">
+            <p className="font-data text-micro text-white/50 tracking-wider uppercase mt-1">
               Books trending on 2+ platforms simultaneously
             </p>
           </div>
         </div>
 
-        <p className="font-data text-xs text-white/40 mb-8 max-w-lg leading-relaxed" style={{ letterSpacing: "0.03em" }}>
+        <p className="font-data text-xs text-white/50 mb-8 max-w-lg leading-relaxed tracking-[0.03em]">
           When a book appears on multiple platforms at once, it signals genuine reader excitement — not algorithmic amplification.
         </p>
 
@@ -89,8 +88,8 @@ export default function ConvergenceDetector({ fullFeed }) {
                   <p className="font-heading font-bold text-white text-base group-hover:text-signal transition-colors truncate leading-tight">
                     {book.title}
                   </p>
-                  <p className="font-data text-[10px] text-white/35 truncate mt-1">{book.author}</p>
-                  <p className="font-data text-[10px] text-white/20 mt-0.5">{book.genre}</p>
+                  <p className="font-data text-micro text-white/50 truncate mt-1">{book.author}</p>
+                  <p className="font-data text-micro text-white/50 mt-0.5">{book.genre}</p>
                 </div>
               </div>
 
@@ -99,7 +98,7 @@ export default function ConvergenceDetector({ fullFeed }) {
                 {book.sources?.map((src) => {
                   const SrcIcon = SOURCE_ICONS[src] || Layers;
                   return (
-                    <span key={src} className="inline-flex items-center gap-1 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-[9px] px-2.5 py-0.5">
+                    <span key={src} className="inline-flex items-center gap-1 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-micro px-2.5 py-0.5">
                       <SrcIcon size={9} aria-hidden="true" />
                       {SOURCE_LABELS[src] || src}
                     </span>
@@ -113,10 +112,10 @@ export default function ConvergenceDetector({ fullFeed }) {
                   <span className="font-data text-2xl font-bold text-signal tabular-nums">
                     {book.trendScore || book.velocityScore}
                   </span>
-                  <span className="font-data text-[9px] text-white/20">/100</span>
+                  <span className="font-data text-micro text-white/50">/100</span>
                 </div>
-                <span className="convergence-badge convergence-badge--card font-data">
-                  <Layers size={9} />
+                <span className="convergence-badge font-data px-2.5 py-1">
+                  <Layers size={9} aria-hidden="true" />
                   {book.platformCount} PLATFORMS
                 </span>
               </div>

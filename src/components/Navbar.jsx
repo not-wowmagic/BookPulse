@@ -32,26 +32,25 @@ export default function Navbar() {
       <div
         className={`flex items-center gap-4 md:gap-6 px-5 md:px-8 py-3 md:py-3.5 border-2 border-black transition-all duration-500 ${
           scrolled
-            ? "bg-black/95 backdrop-blur-xl shadow-[4px_4px_0px_#E63B2E]"
-            : "bg-offwhite/95 backdrop-blur-xl shadow-[4px_4px_0px_#111111]"
-        }`}
-        style={{ borderRadius: "2rem" }}
+            ? "bg-black/95 backdrop-blur-xl shadow-brutal-hover"
+            : "bg-offwhite/95 backdrop-blur-xl shadow-brutal"
+        } rounded-container`}
       >
         {/* Logo */}
         <a
           href="#"
           id="navbar-logo"
-          className="flex items-center gap-1 no-underline"
+          className="flex items-center gap-1 no-underline min-h-11"
         >
           <span
-            className={`text-lg md:text-xl font-bold tracking-tight font-heading ${
+            className={`text-xl font-bold tracking-tight font-heading ${
               scrolled ? "text-white" : "text-black"
             }`}
           >
             Book
           </span>
           <span
-            className="text-lg md:text-xl font-bold tracking-tight font-heading text-signal"
+            className="text-xl font-bold tracking-tight font-heading text-signal"
           >
             Pulse
           </span>
@@ -65,7 +64,7 @@ export default function Navbar() {
         {/* Live Sync */}
         <div className="flex items-center gap-2" id="navbar-sync">
           <div className="pulse-dot">
-            <div className="w-2 h-2 rounded-full bg-green-500" />
+            <div className="w-2 h-2 rounded-full bg-up" />
           </div>
           <span
             className={`text-xs font-data tracking-wide hidden sm:inline ${
@@ -84,13 +83,13 @@ export default function Navbar() {
         {/* Country Toggle */}
         <button
           id="navbar-country"
-          className={`flex items-center gap-1.5 text-xs font-data tracking-wide cursor-pointer bg-transparent border-none hidden md:flex ${
+          className={`flex items-center gap-1.5 text-xs font-data tracking-wide cursor-pointer bg-transparent border-none hidden md:flex min-h-11 px-2 ${
             scrolled ? "text-white/70" : "text-midgray"
           }`}
         >
-          <Radio size={13} />
+          <Radio size={13} aria-hidden="true" />
           <span>PH</span>
-          <ChevronDown size={12} />
+          <ChevronDown size={12} aria-hidden="true" />
         </button>
       </div>
     </nav>

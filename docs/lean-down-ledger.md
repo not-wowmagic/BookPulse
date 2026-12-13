@@ -30,7 +30,7 @@ Hash column is filled in the following commit's ledger update (see commit rules)
 | 023 | 7cba967 | chore(lean-down): delete EmailDigest fake success flow + section | PASS — preflight green (see below) |
 | 024 | 5bbabab | chore(lean-down): remove TrendingBoard affiliates/spreadTimeline rendering | PASS — preflight green (see below) |
 | 025 | a1bc68a | chore(lean-down): prune unused lucide-react imports | PASS — preflight green (see below) |
-| 026 | pending | docs(lean-down): audit every remaining src file has an importer; open PR 1 | PASS — audit proof below; PR steps follow (see below) |
+| 026 | 2879e8e | docs(lean-down): audit every remaining src file has an importer; open PR 1 | PASS — audit proof below; PR steps follow (see below) |
 
 026 importer audit (17 src files, scan + entry-chain grep):
 - src/main.jsx ← index.html:38 (`/src/main.jsx`)
@@ -101,3 +101,79 @@ These numbers seed budgets.json at commit 012.
 003 details: `node scripts/measure.mjs` on clean tree + dist from 002 build → frontend 21 files / 3398 LOC, backend 30 files / 2884 LOC, total 6282 LOC; deps 10 prod + 9 dev = 19 direct; built JS 366688 B raw / 126503 B gzip, CSS 49433 B / 9479 B gzip. measure.mjs also supports `--budgets budgets.json` (+5% slack gate) for commit 012. `npm run lint` clean after commit (scripts/ is outside eslint blocks, src/backend/api unchanged).
 
 002 details: `npm ci` added 187 packages (31s). Local toolchain node v24.19.0 / npm 11.17.0 (CI pins node 22, ci.yml:24); installed vite 8.2.2, react ^19.2.4 per package-lock. Clean-tree gate on `lean-down/svelte-rewrite` @5f28320: `npm run lint` clean (no errors); `npm run test:backend` 16 pass / 0 fail; `npm run build` OK (1834 modules, CSS 49.43 kB / gzip 9.55 kB; JS incl. vendor 189.02 kB / gzip 59.90 kB, gsap chunk 112.55 kB / gzip 44.07 kB). npm audit at install: 6 vulnerabilities (1 moderate, 4 high, 1 critical) — pre-existing lockfile state, not introduced here; no audit fix in this phase (behavior frozen).
+
+## PR 2 (Phase 2, commits 027-042)
+Base: `lean-down/svelte-rewrite` <- `lean-down/phase-02-tokens-alignment`. Same hash convention: filled in following commit.
+
+| # | Hash | Commit | Gate |
+|---|------|--------|------|
+| 027 | 54a8640 | docs(lean-down): token audit maps hardcoded values to tokens | PASS — preflight green; audit artifact docs/phase2-token-audit.md (see below) |
+
+027 details: three read-only audits (token/spacing, a11y, inline-style/container/grid) + computed contrast ratios, consolidated in docs/phase2-token-audit.md. Headline map: 67 hardcoded color lines, 42 arbitrary micro type sizes, 39 tokenizable inline styles, 8 dead CSS classes, 3 duplicate classes, container already unified on 6 sections (Hero drift), board grid already single-source (comment/pl-1/important drift). 026 hash backfilled from git log (2879e8e). Note: Tailwind v4 scans docs prose, CSS gzip moved 8868 to 8886 on this docs-only commit (within budget slack).
+
+
+| 028 | 0e8be3a | refactor(lean-down): consolidate @theme tokens, replace hardcoded hex | PASS — preflight green (see below) |
+
+028 details: @theme gains surface (#131313), surface-2 (#151515), up/down, platform-reddit/goodreads, radius container/card/icon/tag/pill, shadow brutal/brutal-hover/lift/glow/glow-hover, tracking-eyebrow. index.css alphas become color-mix on brand tokens; JSX hex duplicates (Features SVG, Navbar shadows, Trending surfaces/platforms, Hero glow, DataProtocol shadow) become token utilities. Four dark surface variants collapse to two tokens. Pulse/green-500/green-400 converge on --color-up. Vibe pill text raised white 45% to 60% (contrast 4.25 fail to pass, see 034). CSS gzip 8886 to 9272 (color-mix strings), within budget slack; 035 dead-CSS deletion is the shrink step. Gate: preflight PASSED.
+
+| 029 | 4c4f2bb | refactor(lean-down): one container rule for all sections | PASS — preflight green (see below) |
+
+029 details: Hero content div drops bare w-full px-8 for .container-bp, the same 80rem max-width and 2rem/3rem/4rem padding steps as the other six sections. Navbar stays a fixed pill nav and ErrorBoundary fallback stays containerless (both documented exceptions, not section containers). Gate: preflight PASSED.
+
+| 030 | 94aa7fd | refactor(lean-down): one type ramp, kill one-off text sizes | PASS — preflight green (see below) |
+
+030 details: --text-micro (0.625rem) added; all 42 arbitrary text-[9px]/[10px]/[11px] become text-micro (9px labels grow 1px, derived from script count). CSS micro sizes (badge, pill, momentum, ph-badge) converge on 0.625rem. Features headings move 3xl to 4xl base so all section displays share text-4xl/md:5xl/lg:6xl. Ramp: micro 10px / label 12px (text-xs) / body 16px (base) / display clamp + 4xl-6xl. Poster stamp 0.45rem stays a documented art exception. Gate: preflight PASSED.
+
+| 031 | 54a5b87 | refactor(lean-down): radii tokens, containers 2rem cards 1.5rem pills full | PASS — preflight green (see below) |
+
+031 details: rounded-2xl x7 to rounded-card, rounded-xl x10 and rounded-lg x3 to rounded-icon, CSS 2rem/1.5rem/1.25rem/0.75rem/0.35rem/9999px to radius vars, Navbar inline radius to rounded-container. Boards grow 1rem to 1.5rem radius (the AGENTS.md lock). Exceptions kept: scrollbar 3px, focus 4px (034), pulse 50 percent. Gate: preflight PASSED.
+
+| 032 | af10622 | refactor(lean-down): remove hand-written reset duplicating preflight | PASS — preflight green (see below) |
+
+032 details: deleted the universal margin/padding/box-sizing rule (7 lines). Tailwind preflight already applies the same reset in its base layer (confirmed in built CSS). Visual verification via phase2-mid screenshots at 033. Gate: preflight PASSED.
+
+| 033 | e2b3226 | refactor(lean-down): noise overlay to spec opacity 0.05 | PASS — preflight green (see below) |
+
+033 details: .noise-overlay opacity 0.03 to 0.05 per AGENTS.md (fixed, pointer-events none already). Visual proof: phase2-mid 1440x900 and 390x844 screenshots captured and viewed against phase2-before; layout, spacing and type unchanged after 032 reset deletion, boards/cards show the 031 radius lock. Gate: preflight PASSED.
+
+| 034 | 4d19cd2 | refactor(lean-down): unify focus-visible, fix skip link and faint text contrast | PASS — preflight green (see below) |
+
+034 details: one :focus-visible rule (signal 2px, offset 2px). Skip-link target section gains tabIndex -1; the .sr-only layer conflict is removed at 035. Contrast bumps to AA-normal pass: white/12,15,20,25,30,35 text to /50 (steady pill /60, momentum flat to 60 percent), midgray/50 to midgray, black/45 to /70 and black/35 to /60 on light cards, Features paper labels to black/70, SVG axis to black 65 percent. Kept documented brand exceptions: white on signal 4.18 (hover signal-dark 5.54 passes) and signal small text on tinted dark 4.02-4.19; remaining /40s are large bold text. Also: columnheader roles (header row no longer aria-hidden), velocity SVG role img with value label, aria-hidden on 11 decorative icons, Hero CTA aria-label removed (visible label names it), split headings merged in 3 sections, footer dead spans lose fake pointer affordance, footer smooth scroll respects reduced motion. Gate: preflight PASSED.
+
+| 035 | 238204d | refactor(lean-down): delete dead and Tailwind-duplicate CSS classes | PASS — preflight green (see below) |
+
+035 details: pure deletion exception (138 CSS lines). Deleted 8 dead classes (genre-bar x4, forecast-card/delta, ph-spotlight-card/flag, zero JSX usage grep-confirmed), duplicate .font-data/.tabular-nums/.sr-only (Tailwind provides all three; deleting the unlayered .sr-only fixes the skip-link reveal conflict from 034), .ph-badge/.convergence-icon-wrap/.vibe-filter-bar (usages inlined as utilities). .font-drama kept by design (italic + weight on top of family token). CSS gzip 9214 to 8854. Gate: preflight PASSED.
+
+| 036 | e29b07f | refactor(lean-down): shrink index.css to tokens plus custom rules | PASS — preflight green (see below) |
+
+036 details: usage audit confirms all 24 remaining classes have JSX consumers (script count). .convergence-badge--card inlines to utilities at its one call site and is deleted; stale v2 banner comments trimmed. index.css now holds @theme tokens, container/section/grid rules, poster fallback, board badges/tags, vibe scroll, card-brutal, noise, focus and reduced-motion only. Gate: preflight PASSED.
+
+| 037 | 2df2f02 | refactor(lean-down): single shared grid source for board header and rows | PASS — preflight green (see below) |
+
+037 details: .book-grid-v2 was already the one template for header and rows. Removed stale sparkline comment (column 4 is Previous), dropped display !important (media-gated unlayered rule plus md:grid utility agree), removed the Title header pl-1 drift with no row counterpart. Column widths stay locked by the fixed rem tracks. Gate: preflight PASSED.
+
+| 038 | 782ce20 | refactor(lean-down): tabular numerals everywhere, locked stat columns | PASS — preflight green (see below) |
+
+038 details: tabular-nums added to Features stat values (rank, velocity, score) and velocity end value, mobile delta, and the momentum-tag rule. Stat/previous/score column widths were already locked by the fixed rem grid tracks at 037; rank/stat/score cells already right-aligned with tabular numerals. Gate: preflight PASSED.
+
+| 039 | c7d6bee | refactor(lean-down): one section-padding token, delete per-section paddings | PASS — preflight green (see below) |
+
+039 details: .section-bp (4rem block padding, 6rem at md+) replaces inline 4rem/6rem section styles in BookOfTheWeek, ConvergenceDetector, TrendingBoard and DataProtocol, plus py-16/md:py-24 in Features and py-16/md:py-20 in Footer. Desktop BookOfWeek/Convergence grow 4rem to 6rem; mobile Trending/DataProtocol shrink 6rem to 4rem. That is the alignment intent. Gate: preflight PASSED.
+
+| 040 | 6205ead | refactor(lean-down): kill inline layout style one-offs | PASS — preflight green (see below) |
+
+040 details: 39 static inline styles become utilities or tokens (row/card/header padding, gaps, margins, letterSpacing to tracking-eyebrow x10, hero clamp to arbitrary utility, hero grid bg to .hero-grid-bg, watermark size to utility). Remaining style props are exactly the dynamic set: BookCover prop sizing x3 and GSAP initial opacity x9 (GSAP port is Phase 3). Verified by grep over src. Gate: preflight PASSED.
+
+| 041 | ddf02c2 | refactor(lean-down): mobile 320/390 pass, tap targets 44px | PASS — preflight green plus probe (see below) |
+
+041 details: BookOfWeek and DataProtocol card padding p-6 on mobile (was p-12), platform header and empty board px-5 on mobile, hero meta wraps, vibe pills min-height 44px, navbar logo and PH button min-h-11, skip link focus py-3 min-h-11. Probe proof (Playwright, temp script deleted after run): scrollWidth equals innerWidth at 320, 390 and 768 (no h-scroll); pill/logo/PH heights measure 44px; focused skip link computes position fixed, clip none, 44px tall, confirming the 035 sr-only fix. Gate: preflight PASSED.
+
+| 042 | 0e16cdc | docs(lean-down): phase screenshots, bundle deltas, open PR 2 | PASS — preflight green (see below) |
+
+042 details: phase2-after 1440x900 and 390x844 screenshots captured and viewed against phase2-before. Visible deltas are the intended ones: brighter small metadata text (034 contrast), rounder board/card corners (031 lock), uniform section rhythm (039), roomier mobile DataProtocol cards (041). No new overlap or overflow at either viewport, and the 041 probe showed none at 320/768 either. Phase-end measure (final preflight, this tree): frontend 17 files/2116 LOC (baseline 2266, -150), backend unchanged 31/2985, JS gzip 126001 (baseline 126330, -329), CSS gzip 9173 (baseline 8868, +305: token utilities and color-mix strings outweigh deleted CSS; still under the 9479 budget). index.css measured lines 438 to 331 (Measure-Object -Line, same method both ends). Gate: preflight PASSED (5 steps, 17.5s).
+
+Sol-loop round 1 (session default model) CHANGES: S1 Features footer micro text white/20 missed at 034, S2 convergence-badge utilities lost to unlayered CSS, S3 footer nav landmark with no links. All fixed in the next commit (unlayered-vs-layered score: badge now in @layer components). Gate: preflight PASSED.
+
+| fix | 802dd8c | fix(lean-down): sol-loop round-1 fixes for badge layer and faint text | PASS — preflight green; PR 2 CI repo jobs green (see below) |
+
+PR 2 CI proof: runs 49023651359 and 49023686915 both completed success on repo jobs (lint, test-frontend, test-backend, build, bundle-budget). Vercel check fails with the pre-existing Hobby cron limit (BLOCKERS.md, unchanged vercel.json); documented on the PR, not chased. Sol-loop: round 1 CHANGES (S1-S3), round 2 APPROVE (session default model).

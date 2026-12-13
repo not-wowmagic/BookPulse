@@ -49,8 +49,7 @@ export default function BookOfTheWeek({ fullFeed }) {
     <section
       ref={sectionRef}
       id="book-of-the-week"
-      className="bg-black"
-      style={{ paddingTop: "4rem", paddingBottom: "4rem" }}
+      className="bg-black section-bp"
       aria-label="Book of the Week"
     >
       <div className="container-bp">
@@ -62,7 +61,7 @@ export default function BookOfTheWeek({ fullFeed }) {
           {/* Background gradient */}
           <div className="book-of-week-card__bg" aria-hidden="true" />
 
-          <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-12" style={{ padding: "3rem" }}>
+          <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-12 p-6 md:p-12">
             {/* Cover */}
             <div className="flex-shrink-0">
               <BookCover cover={topBook.coverUrl} title={topBook.title} author={topBook.author} size={140} />
@@ -71,10 +70,10 @@ export default function BookOfTheWeek({ fullFeed }) {
             {/* Info */}
             <div className="flex-1 min-w-0 text-center md:text-left">
               <div className="flex items-center justify-center md:justify-start gap-3 mb-4">
-                <div className="w-8 h-8 bg-signal rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-signal rounded-icon flex items-center justify-center">
                   <Crown size={16} className="text-white" aria-hidden="true" />
                 </div>
-                <span className="font-data text-[10px] text-signal uppercase tracking-[0.25em] font-bold">
+                <span className="font-data text-micro text-signal uppercase tracking-[0.25em] font-bold">
                   Book of the Week
                 </span>
               </div>
@@ -90,20 +89,20 @@ export default function BookOfTheWeek({ fullFeed }) {
               <div className="flex items-center justify-center md:justify-start gap-6 mb-6">
                 <div>
                   <span className="font-data text-3xl font-bold text-signal tabular-nums">{topBook.trendScore || topBook.velocityScore}</span>
-                  <span className="font-data text-xs text-white/25 ml-1">/100</span>
-                  <p className="font-data text-[9px] text-white/30 mt-1 uppercase tracking-wider">Trend Score</p>
+                  <span className="font-data text-xs text-white/50 ml-1">/100</span>
+                  <p className="font-data text-micro text-white/50 mt-1 uppercase tracking-wider">Trend Score</p>
                 </div>
                 <div className="w-px h-10 bg-white/10" />
                 <div>
                   <span className="font-data text-3xl font-bold text-white tabular-nums">{topBook.platformCount}</span>
-                  <p className="font-data text-[9px] text-white/30 mt-1 uppercase tracking-wider">Platforms</p>
+                  <p className="font-data text-micro text-white/50 mt-1 uppercase tracking-wider">Platforms</p>
                 </div>
                 <div className="w-px h-10 bg-white/10" />
                 <div>
                   <span className="font-data text-3xl font-bold text-white tabular-nums">
                     {topBook.mentions >= 1000 ? `${(topBook.mentions / 1000).toFixed(1)}K` : topBook.mentions}
                   </span>
-                  <p className="font-data text-[9px] text-white/30 mt-1 uppercase tracking-wider">Mentions</p>
+                  <p className="font-data text-micro text-white/50 mt-1 uppercase tracking-wider">Mentions</p>
                 </div>
               </div>
 
@@ -112,7 +111,7 @@ export default function BookOfTheWeek({ fullFeed }) {
                 {topBook.sources?.map((src) => {
                   const SrcIcon = SOURCE_ICONS[src] || Layers;
                   return (
-                    <span key={src} className="inline-flex items-center gap-1.5 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-[10px] px-3 py-1">
+                    <span key={src} className="inline-flex items-center gap-1.5 bg-white/[0.06] text-white/50 rounded-full border border-white/[0.08] font-data text-micro px-3 py-1">
                       <SrcIcon size={10} aria-hidden="true" />
                       {SOURCE_LABELS[src] || src}
                     </span>
