@@ -695,5 +695,6 @@ Frozen decisions (127): (1) Load strategy = SvelteKit server load (`+page.server
 | 130 | 8f0dd4c | feat(lean-down): source breakdown bars from snapshot field (130) | PASS — breakdown tests 4/4 (see below) |
 | 131 | 1e5f5a5 | feat(lean-down): 7-day grouped SVG bars from shaped series, 30d toggle (131) | PASS — shaping TDD red→green + chart tests 10/10 (see below) |
 | 132 | e07ab1e | feat(lean-down): chart aria summary + visually-hidden data table (132) | PASS — a11y tests 5/5 (see below) |
-| 133 | (this commit) | feat(lean-down): insufficient-history state, no chart frame (133) | PASS — insufficient tests (see below) |
+| 133 | a373d7a | feat(lean-down): insufficient-history state, no chart frame (133) | PASS — chart tests 14/14 (see below) |
+| 134 | (this commit) | feat(lean-down): press semantics, rows/cards are real detail links (134) | PASS — press tests (see below) |
 

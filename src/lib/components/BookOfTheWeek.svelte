@@ -4,6 +4,7 @@
   import Reveal from "$lib/components/Reveal.svelte";
   import type { IconName } from "$lib/components/icon-paths";
   import type { TrendingBook } from "$lib/trending-types";
+  import { bookHref } from "$lib/book-detail-types";
 
   const SOURCE_ICONS: Record<string, IconName> = {
     TikTok: "hash",
@@ -28,6 +29,13 @@
   <section id="book-of-the-week" class="bg-black section-bp" aria-label="Book of the Week">
     <div class="container-bp">
       <Reveal y={40} scale={0.98} duration={800} rootMargin="0px 0px -12% 0px" class="book-of-week-card">
+        <!-- Whole card is the detail link (134); hover only recolors the
+             existing border, so nothing shifts. -->
+        <a
+          href={bookHref(topBook.canonicalKey)}
+          aria-label={`View details for ${topBook.title} by ${topBook.author}`}
+          class="book-of-week-card__link block transition-colors duration-300 hover:border-signal/40"
+        >
         <div class="book-of-week-card__bg" aria-hidden="true"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-12 p-6 md:p-12">
@@ -86,6 +94,7 @@
             </div>
           </div>
         </div>
+        </a>
       </Reveal>
     </div>
   </section>

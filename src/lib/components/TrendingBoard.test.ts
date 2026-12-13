@@ -160,7 +160,9 @@ describe("TrendingBoard", () => {
     const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
     expect(rows).toHaveLength(12);
     for (const row of rows) {
-      const links = [...row.querySelectorAll("a")];
+      // 134 adds one press link per row; the buy assertion covers the three
+      // external retailer links (target=_blank).
+      const links = [...row.querySelectorAll("a")].filter((a) => a.getAttribute("target") === "_blank");
       expect(links).toHaveLength(3);
       for (const link of links) {
         const href = link.getAttribute("href") ?? "";
@@ -177,6 +179,29 @@ describe("TrendingBoard", () => {
     expect(hrefs).toContain("https://shopee.ph/search?keyword=Trese%20Budjette%20Tan");
     expect(hrefs).toContain("https://www.lazada.com.ph/catalog/?q=Trese%20Budjette%20Tan");
     expect(hrefs).toContain("https://www.fullybookedonline.com/search?q=Trese%20Budjette%20Tan");
+  });
+
+  it("134: every row carries one stretched press link to /book/<canonicalKey>, buy links stay outside it", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(12);
+    for (const row of rows) {
+      const label = row.getAttribute("aria-label") ?? "";
+      const press = [...row.querySelectorAll("a")].filter((a) =>
+        (a.getAttribute("href") ?? "").startsWith("/book/"),
+      );
+      expect(press).toHaveLength(1);
+      const href = press[0].getAttribute("href") ?? "";
+      expect(decodeURIComponent(href.slice("/book/".length))).toMatch(/::/);
+      expect(press[0].getAttribute("aria-label")).toMatch(/^View details for .+ by .+$/);
+      expect(label).toContain(" by ");
+      // No nested-interactive trap: retailer links are not inside the press link.
+      expect(press[0].querySelectorAll("a")).toHaveLength(0);
+      expect(press[0].className).toContain("book-row-press");
+    }
+    const fw = screen.getAllByRole("link", { name: "View details for Fourth Wing by Rebecca Yarros" });
+    expect(fw).toHaveLength(2);
+    expect(fw[0].getAttribute("href")).toBe("/book/fourth%20wing%3A%3Arebecca%20yarros");
   });
 
   it("filters every board to convergent books when the filter is active", () => {

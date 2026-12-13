@@ -334,6 +334,13 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── PH Author Badge ──────────────────────────────── */
 
+/* BookRow press (134): the stretched title link covers the row via ::after;
+   its focus ring must outline the row, not just the title text. */
+.book-row-press:focus-visible::after {
+  outline: 2px solid var(--color-signal);
+  outline-offset: -2px;
+}
+
 /* ── Momentum Tags ─────────────────────────────────── */
 
 .momentum-tag {
