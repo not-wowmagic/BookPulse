@@ -7,7 +7,7 @@
   // resets the boundary so the section renders again.
   let {
     title = "Something went wrong",
-    message = "BookPulse encountered an unexpected error. The data feed may have interrupted. Try refreshing.",
+    message = "BookPulse encountered an unexpected error in this section. Try refreshing the page.",
     children,
   }: { title?: string; message?: string; children: Snippet } = $props();
 </script>

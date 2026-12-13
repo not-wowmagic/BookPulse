@@ -76,7 +76,7 @@
             {#key `${activePlatform}-${activeBookIdx}`}
               <div class="flex-1 flex flex-col justify-between shuffler-in">
                 <div class="flex gap-4 items-start mb-6">
-                  <BookCover cover={book.cover} title={book.title} author={book.author} size={56} />
+                  <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
                   <div class="min-w-0 flex-1 pt-1">
                     <p class="font-drama text-lg leading-tight mb-1">{book.title}</p>
                     <p class="font-data text-micro text-midgray">{book.author}</p>
@@ -91,12 +91,14 @@
 
                 <div class="grid grid-cols-3 gap-3 mb-5">
                   <div class="bg-paper px-1.5 sm:px-3 py-2.5 rounded-icon">
-                    <p class="font-data text-xl font-bold text-signal tabular-nums">#{activeBookIdx + 1}</p>
+                    <p class="font-data text-xl font-bold text-signal tabular-nums">#{book.rank}</p>
                     <p class="font-data text-micro text-black/70 uppercase tracking-normal mt-0.5">Rank</p>
                   </div>
                   <div class="bg-paper px-1.5 sm:px-3 py-2.5 rounded-icon">
-                    <p class="font-data text-xl font-bold tabular-nums">{book.velocity ?? ""}</p>
-                    <p class="font-data text-micro text-black/70 uppercase tracking-normal mt-0.5">Velocity</p>
+                    <p class="font-data text-xl font-bold tabular-nums">
+                      {book.mentions >= 1000 ? `${(book.mentions / 1000).toFixed(1)}K` : book.mentions}
+                    </p>
+                    <p class="font-data text-micro text-black/70 uppercase tracking-normal mt-0.5">Mentions 24h</p>
                   </div>
                   <div class="bg-paper px-1.5 sm:px-3 py-2.5 rounded-icon">
                     <p class="font-data text-xl font-bold tabular-nums">{book.trendScore}</p>
@@ -105,6 +107,10 @@
                 </div>
               </div>
             {/key}
+          {:else}
+            <p class="flex-1 font-data text-xs text-black/60 leading-relaxed">
+              No titles in the current snapshot, so there is nothing to shuffle yet.
+            </p>
           {/if}
 
           <div class="flex gap-2 mt-5">
@@ -140,19 +146,19 @@
               </div>
             {/each}
             <p class="font-data text-xs text-white/60 leading-relaxed pt-2">
-              The board refreshes every 60 seconds with the latest published snapshot. Rankings stay
+              The page checks for a new snapshot every 60 seconds. Rankings stay
               separated by platform and sort by trend score.
             </p>
           </div>
 
           <div class="mt-5 pt-3 border-t border-white/8 flex items-center justify-between">
             <span class="font-data text-micro text-white/50">BOOKPULSE://SOURCES</span>
-            <span class="font-data text-micro text-white/50">60s refresh</span>
+            <span class="font-data text-micro text-white/50">60s check</span>
           </div>
         </div>
       </Reveal>
 
-      <!-- Card 3: Velocity Map -->
+      <!-- Card 3: Top BookTokPH title, real snapshot numbers (154) -->
       <Reveal y={50} duration={800} delay={160} rootMargin="0px 0px -25% 0px" class="h-full">
         <VelocityMap primary={booktokph[0]} />
       </Reveal>

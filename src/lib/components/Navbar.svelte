@@ -59,7 +59,7 @@
           ? 'text-white/70'
           : 'text-black/70'}"
       >
-        LIVE SYNC
+        60S SYNC
       </span>
     </div>
 

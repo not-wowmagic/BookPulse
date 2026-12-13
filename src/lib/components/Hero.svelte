@@ -1,14 +1,20 @@
 <script lang="ts">
   import Icon from "$lib/components/Icon.svelte";
   import Reveal from "$lib/components/Reveal.svelte";
+  import { POLL_INTERVAL_MS } from "$lib/book-data.svelte";
+  import { PLATFORM_ORDER } from "$lib/platform-config";
 
-  let { lastUpdated }: { lastUpdated: Date | null } = $props();
+  let { lastUpdated, mode = "production" }: { lastUpdated: Date | null; mode?: string } = $props();
 
-  // Force PHT (Asia/Manila) regardless of the viewer's system timezone.
+  // Force PHT (Asia/Manila) regardless of the viewer's system timezone. The
+  // stamp is the snapshot generation time (generatedAtUtc), date included so
+  // an older snapshot never reads as today's (154).
   const formattedTime = $derived(
     lastUpdated
-      ? lastUpdated.toLocaleTimeString("en-PH", {
+      ? lastUpdated.toLocaleString("en-PH", {
           timeZone: "Asia/Manila",
+          day: "2-digit",
+          month: "short",
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
@@ -16,12 +22,17 @@
         })
       : "Waiting for first snapshot",
   );
+  const syncAriaLabel = $derived(
+    lastUpdated
+      ? `Latest snapshot at ${formattedTime} Philippine time`
+      : "Waiting for the first snapshot",
+  );
 </script>
 
 <section
   id="hero-section"
   class="relative min-h-screen flex items-center justify-center overflow-hidden"
-  aria-label="BookPulse hero — real-time Filipino book trends"
+  aria-label="BookPulse hero, Filipino book trends"
 >
   <div class="absolute inset-0 bg-black" aria-hidden="true">
     <div class="absolute inset-0 opacity-15 hero-grid-bg"></div>
@@ -62,7 +73,7 @@
       rootMargin="0px"
       class="font-drama text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white/50 mt-12 md:mt-16 max-w-2xl leading-relaxed"
     >
-      Real-time book trends from the Filipino reading pulse.
+      Book trends from the Filipino reading pulse.
     </Reveal>
 
     <Reveal
@@ -82,8 +93,8 @@
         id="hero-cta"
         class="inline-flex items-center justify-center gap-3 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-sm tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 no-underline shadow-glow hover:shadow-glow-hover px-10 py-4 min-h-11"
       >
-        Explore Trending Books
-        <Icon name="arrow-down" size={18} class="animate-bounce" />
+        View the trending board
+        <Icon name="arrow-down" size={18} />
       </a>
     </Reveal>
 
@@ -94,14 +105,18 @@
       delay={2500}
       rootMargin="0px"
       class="mt-10 flex flex-wrap items-center justify-center gap-4 text-white/50 font-data text-micro tracking-wide"
-      aria-label={`Last synced at ${formattedTime} Philippine Standard Time`}
+      aria-label={syncAriaLabel}
     >
       <Icon name="clock" size={12} />
-      <span>Last synced: {formattedTime}</span>
+      <span>Latest snapshot: {formattedTime}</span>
       <span class="text-white/10" aria-hidden="true">·</span>
-      <span>Auto-refresh: 60s</span>
+      <span>Auto-refresh: {POLL_INTERVAL_MS / 1000}s</span>
       <span class="text-white/10" aria-hidden="true">·</span>
-      <span>3 platforms</span>
+      <span>{PLATFORM_ORDER.length} platforms</span>
+      {#if mode === "demo"}
+        <span class="text-white/10" aria-hidden="true">·</span>
+        <span>Demo data</span>
+      {/if}
     </Reveal>
   </div>
 

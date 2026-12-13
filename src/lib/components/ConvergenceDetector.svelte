@@ -54,14 +54,13 @@
             Cross-Platform Convergence
           </h2>
           <p class="font-data text-micro text-white/50 tracking-wider uppercase mt-1">
-            Books trending on 2+ platforms simultaneously
+            Books on 2+ platforms in the current snapshot
           </p>
         </div>
       </div>
 
       <p class="font-data text-xs text-white/50 mb-8 max-w-lg leading-relaxed tracking-[0.03em]">
-        When a book appears on multiple platforms at once, it signals genuine reader excitement — not
-        algorithmic amplification.
+        These titles appear on at least two platforms in the current snapshot.
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -106,7 +105,7 @@
               <div class="flex items-center justify-between">
                 <div class="flex items-baseline gap-1">
                   <span class="font-data text-2xl font-bold text-signal tabular-nums">
-                    {book.trendScore || book.velocityScore}
+                    {book.trendScore}
                   </span>
                   <span class="font-data text-micro text-white/50">/100</span>
                 </div>

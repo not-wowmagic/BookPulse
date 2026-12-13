@@ -27,7 +27,7 @@
 </script>
 
 {#if topBook}
-  <section id="book-of-the-week" class="bg-black section-bp" aria-label="Book of the Week">
+  <section id="book-of-the-week" class="bg-black section-bp" aria-label="Top trending book in the latest snapshot">
     <div class="container-bp">
       <Reveal y={40} scale={0.98} duration={800} rootMargin="0px 0px -12% 0px" class="book-of-week-card">
         <!-- Whole card is the detail link (134); hover only recolors the
@@ -50,7 +50,7 @@
                 <Icon name="crown" size={16} class="text-white" />
               </div>
               <span class="font-data text-micro text-offwhite uppercase tracking-[0.25em] font-bold">
-                Book of the Week
+                Top of the latest snapshot
               </span>
             </div>
 
@@ -63,7 +63,7 @@
               <div>
                 <span class="flex items-baseline whitespace-nowrap">
                   <span class="font-data text-3xl font-bold text-signal tabular-nums">
-                    {topBook.trendScore || topBook.velocityScore}
+                    {topBook.trendScore}
                   </span>
                   <span class="font-data text-xs text-white/50 ml-1">/100</span>
                 </span>
@@ -79,7 +79,7 @@
                 <span class="font-data text-3xl font-bold text-white tabular-nums">
                   {topBook.mentions >= 1000 ? `${(topBook.mentions / 1000).toFixed(1)}K` : topBook.mentions}
                 </span>
-                <p class="font-data text-micro text-white/50 mt-1 uppercase tracking-wider">Mentions</p>
+                <p class="font-data text-micro text-white/50 mt-1 uppercase tracking-wider">Mentions (24h)</p>
               </div>
             </div>
 

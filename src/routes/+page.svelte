@@ -57,7 +57,7 @@
 </script>
 
 <main>
-  <Hero lastUpdated={data.lastUpdated} />
+  <Hero lastUpdated={data.lastUpdated} mode={data.mode} />
 
   {#if firstSnapshotPending}
     <!-- Skeleton covers the first snapshot only, as the legacy Suspense fallback did. -->
@@ -74,7 +74,7 @@
 
   <SectionBoundary
     title="Trend data unavailable"
-    message="BookPulse couldn't load the live rankings. The data pipeline may need a moment. Try refreshing."
+    message="The rankings could not be displayed. Try refreshing the page."
   >
     <TrendingBoard
       booktokph={data.booktokph}
