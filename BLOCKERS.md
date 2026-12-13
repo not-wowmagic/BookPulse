@@ -18,3 +18,28 @@ workaround chosen, remainder for user. Entries are appended, never rewritten.
 - Attempts: (1) grep-proof: zero `security/sanitize` imports in src/, frontend `sanitize(` matches only TrendingBoard definition + 3 BookRow call sites; (2) semantic diff of the two implementations (above) — outputs differ for control chars, tags, whitespace runs, long/composed strings; (3) considered importing backend `sanitizeFreeText` into src/ — pulls zod + backend time helpers into the browser bundle and changes display output, i.e. a behavior change, not a duplicate removal.
 - Workaround chosen: keep the frontend copy untouched. Confirmed backend `sanitizeExternalBookRecord` remains the sole ingest sanitizer (importers: sourceAdapters/shared.js + demo path via adapters, all under backend/). Phase 4 makes no src/ change at 065.
 - Remainder for user/lead: a future frontend phase may deliberately unify display sanitization (with before/after screenshots and its own behavior decision); until then both copies stay, documented as divergent.
+
+### SvelteKit app has no Vercel preview either (Phase 5, PR 5)
+
+- Blocker: same Hobby cron limit as the open entry above. On push, the apps/web branch gets its own
+  deployment record (dpl_2v5pR2G8BJzUQxjDKehWYQxGVhP7, alias
+  book-pulse-git-lean-down-phase-b45a27-gmawong10-5302s-projects.vercel.app, source git, commit
+  c6f23ce) whose `state` is ERROR with `errorMessage`: "Hobby accounts are limited to daily cron jobs.
+  This cron expression (*/15 * * * *) would run more than once per day. Upgrade to the Pro plan to
+  unlock all Cron Jobs features on Vercel." It fails before any build step, so no preview URL can be
+  opened. This phase did not change `vercel.json` (cron cadence is backend behaviour) or any Vercel
+  project setting; the project's framework is still detected as `vite` at the repo root, which is a
+  Phase 6 decision.
+- Attempts: (1) local production proof instead of a hosted preview: apps/web `npm run build`
+  (adapter-vercel, strict prerender) + `vite preview` captures at 1440x900 and 390x844
+  (`artifacts/phase5-new-*.png` via `scripts/screenshots-web.mjs`, fixture-mocked `/api/trending`),
+  layout metrics measured equal to the legacy captures; (2) the deployment record read through the
+  Vercel MCP (`get_deployment`) for this branch head, quoted above: ERROR + cron validation message,
+  hence no URL to load; (3) confirmed the deployment's commit is this phase's head and that
+  `vercel.json` diff vs the phase base is empty, so the rejection is inherited, not introduced.
+- Workaround chosen: none in code. The local production build is the preview proof for this phase;
+  the PR body states plainly that no live preview exists and why.
+- Remainder for user/lead: unchanged from the Phase 0 entry (upgrade the plan, move the cron off
+  Vercel, or accept a daily schedule), plus the Phase 6 question of where `apps/web` deploys from
+  once the root is flattened: a root-level `vercel.json` cron still blocks every deployment, and the
+  detected framework is still the legacy `vite` app at the repo root.

@@ -1,5 +1,7 @@
 // preflight.mjs — local mirror of CI (011). Runs sequentially:
-// lint → frontend tests → backend tests → build → measure (+ budgets when wired).
+// lint → apps/web typecheck → frontend tests → backend tests → build → measure (+ budgets when wired).
+// apps/web has its own toolchain (SvelteKit), so it is gated with its own check
+// script; legacy gates are never dropped.
 // Exits non-zero at the first failing step. Usage: npm run preflight
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -26,9 +28,12 @@ function run(command, args) {
 const hasBudgets = existsSync(join(root, "budgets.json"));
 const steps = [
   ["lint", "npm", ["run", "lint"]],
+  ["apps/web typecheck", "npm", ["run", "check:web"]],
   ["frontend tests", "npm", ["run", "test:frontend"]],
+  ["apps/web tests", "npm", ["run", "test:web"]],
   ["backend tests", "npm", ["run", "test:backend"]],
   ["build", "npm", ["run", "build"]],
+  ["apps/web build", "npm", ["run", "build:web"]],
   hasBudgets
     ? ["measure + budgets", "node", ["scripts/measure.mjs", "--budgets", "budgets.json"]]
     : ["measure", "node", ["scripts/measure.mjs"]],
