@@ -112,6 +112,35 @@ describe("TrendingBoard", () => {
     expect(steadyRow.textContent).not.toContain("Trending");
   });
 
+  it("119: no dangling genre/vibe separators on fixture rows; present values render with separators", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    // Fixture genre/vibe are all null: author lines must not end in a bare separator.
+    for (const row of rows) {
+      expect(row.textContent).not.toMatch(/[A-Za-z] ·\s*(CROSSOVER|TRENDING|STEADY|—|\d)/);
+      const label = row.getAttribute("aria-label") ?? "";
+      const author = / by (.+), score/.exec(label)?.[1] ?? "";
+      expect(row.textContent).not.toContain(`${author} ·`);
+    }
+    const synthetic = normalizeTrendingResponse({
+      status: "ok",
+      mode: "production",
+      books: [{
+        canonicalKey: "trese::budjette tan", title: "Trese", author: "Budjette Tan", coverUrl: null,
+        coverStatus: "missing", publishedYear: null, genre: "Fantasy fiction", vibe: "Fantasy", isPHAuthor: false,
+        isTrending: false, firstSeenBySource: null, buySearchUrls: { shopee: "https://shopee.ph/search?keyword=Trese%20Budjette%20Tan", lazada: "https://www.lazada.com.ph/catalog/?q=Trese%20Budjette%20Tan", fullyBooked: "https://www.fullybookedonline.com/search?q=Trese%20Budjette%20Tan" },
+        mentions24h: 10, trendScore: 25, sourceCount: 1, sources: ["reddit"], lastSeenAtUtc: "2026-08-27T00:00:00.000Z",
+        metadata: { sourceBreakdown: { reddit: 10 } }, rank: 1, previousTrendScore: null, scoreChange: null, previousRank: null, rankChange: null,
+      }],
+    } as never);
+    renderBoard({ booktokph: [], phbookclub: synthetic.phbookclub, goodreads: [] });
+    const row = screen
+      .getAllByRole("row")
+      .filter((r) => (r.getAttribute("aria-label") ?? "").includes("Trese"))
+      .at(-1);
+    expect(row?.textContent).toContain("Budjette Tan · Fantasy fiction · Fantasy");
+  });
+
   it("filters every board to convergent books when the filter is active", () => {
     renderBoard({
       activeVibeFilter: "convergent",

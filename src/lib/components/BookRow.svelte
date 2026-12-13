@@ -10,6 +10,9 @@
   const safeTitle = $derived(sanitize(book.title));
   const safeAuthor = $derived(sanitize(book.author));
   const safeGenre = $derived(sanitize(book.genre));
+  const safeVibe = $derived(sanitize(book.vibe));
+  // 119: genre/vibe suffixes render only when a real value exists.
+  const metaParts = $derived([safeGenre, safeVibe].filter((part) => part.length > 0));
   const score = $derived(Number(book.trendScore) || 0);
   const delta = $derived(book.scoreChange);
   const scoreColor = $derived(
@@ -54,9 +57,8 @@
       </div>
       <p class="font-data text-micro text-white/50 truncate mt-1 md:mt-1.5 tracking-wide">
         {safeAuthor}
-        <span class="hidden md:inline text-white/50"> · {safeGenre}</span>
-        {#if book.vibe}
-          <span class="hidden md:inline text-white/50"> · {book.vibe}</span>
+        {#if metaParts.length > 0}
+          <span class="hidden md:inline text-white/50"> · {metaParts.join(" · ")}</span>
         {/if}
       </p>
     </div>
