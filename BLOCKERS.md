@@ -68,3 +68,29 @@ pm audit fix (semver-safe, no --force) left the advisory in place; (2) upgraded
 - Remainder for user/lead: decide whether Phase 7 or later owns the SvelteKit 3 + Vite 8 + TypeScript 6
   toolchain move; until then the acceptance lives in the script and in this entry, not in a silenced
   audit.
+
+### Cron route and health endpoint can only be proven locally (Phase 6, commits 098/107)
+
+- Blocker: after the cutover the app is one SvelteKit deployment whose /api/* routes are served by
+  the adapter output, and the */15 cron entry in ercel.json is unchanged, so every deployment for
+  lean-down/phase-06-cutover is rejected before the build with the same Hobby message recorded in
+  entries 1 and 3. No hosted preview, no hosted cron trigger and no hosted /api/health response can
+  exist this phase.
+- Attempts: (1) inspected the built Build Output API tree: .vercel/output/config.json routes
+  ^/api/cron/ingest/?(?:/__data.json)?\$ to /api/cron/ingest, .vercel/output/functions/api/cron/
+  ingest.func/.vc-config.json declares 
+odejs22.x + Nodejs launcher + sveltekit 2.70.4, and
+  .svelte-kit/output/server/manifest.js lists the route; (2) served the production build with
+  ite preview and called the endpoints: /api/health 200 with the snapshot and last ingest run,
+  /api/cron/ingest 401 without a secret and with a wrong bearer, 405 on PUT (handler bodies, not
+  404), /api/trending 200 mode:"demo" with 11 books; (3) confirmed ercel.json still carries
+  {"path":"/api/cron/ingest","schedule":"*/15 * * * *"} (diff of the cron block against
+  lean-down/phase-05-sveltekit is empty) and changed no Vercel or Supabase project setting.
+- Workaround chosen: local-equivalent evidence only, recorded in
+  docs/phase6-cron-health-proof.md with the machine-readable artifact
+  rtifacts/phase6-107-cron-proof.json (manifest section plus endpoint responses plus page check).
+  The hosted deployment attempt happens through the repo's git integration on push; its rejected
+  deployment id is recorded in docs/lean-down-ledger.md with the PR proof.
+- Remainder for user/lead: the same three options as entry 1 (upgrade the plan, move the cron off
+  Vercel, or accept a daily schedule). Until one is chosen, "preview builds clean" and "cron fires"
+  cannot be demonstrated on Vercel for this branch or any other.

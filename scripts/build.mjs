@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "vite";
+import { verifyVercelOutput } from "./verify-vercel-output.mjs";
 
 if (process.platform === "win32") {
   const symlinkSync = fs.symlinkSync;
@@ -25,3 +26,7 @@ if (process.platform === "win32") {
 }
 
 await build();
+
+// The build is only done when the API surface survived it: the cron route and
+// its three siblings must be real functions in the output (107).
+verifyVercelOutput();
