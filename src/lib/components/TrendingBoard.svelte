@@ -12,6 +12,7 @@
     derivedGenres,
     describeBoardEmptyState,
     isDefaultBoardFilters,
+    sortWatchlistBooks,
     visiblePlatforms,
     watchlistPresentInFeed,
     type BoardFilters,
@@ -82,8 +83,18 @@
   const missingWatchCount = $derived(Math.max(0, watchCount - savedInFeedCount));
   // URL board filters compose on top of the vibe-filtered board lists the
   // store already narrowed: the watchlist narrows to the saved set first
-  // (inside applyBoardFilters), then q/genre/src, then the chosen sort.
-  const appliedBoards = $derived(applyBoardFilters(boards, filters, savedKeys));
+  // (inside applyBoardFilters), then q/genre/src, then the chosen sort. In
+  // the watch view at the default sort, the saved set orders by trend score
+  // with canonicalKey tiebreaks (148); an explicit sort still wins.
+  const appliedBoards = $derived.by(() => {
+    const applied = applyBoardFilters(boards, filters, savedKeys);
+    if (filters.watch && filters.sort === "board") {
+      for (const key of visiblePlatforms(filters)) {
+        applied[key] = sortWatchlistBooks(applied[key]);
+      }
+    }
+    return applied;
+  });
   const visible = $derived(visiblePlatforms(filters));
   // Genre options and platform counts derive from the FULL feed (147), so a
   // watchlist-only view never silently narrows the offered options.

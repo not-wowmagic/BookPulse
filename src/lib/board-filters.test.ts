@@ -10,6 +10,7 @@ import {
   parseBoardFilters,
   serializeBoardFilters,
   sortBoardBooks,
+  sortWatchlistBooks,
   toggleBoardSource,
   visiblePlatforms,
   type BoardFilters,
@@ -202,6 +203,29 @@ describe("board-filters sorting", () => {
     const sorted = sortBoardBooks(input, "score");
     expect(sorted.map((b) => b.id)).toEqual(["hi", "lo"]);
     expect(input.map((b) => b.id)).toEqual(["lo", "hi"]);
+  });
+
+  it("148: watchlist ordering is trendScore desc with canonicalKey asc tiebreak, input unmutated", () => {
+    const input = [
+      book({ id: "zeta::ann", canonicalKey: "zeta::ann", trendScore: 50 }),
+      book({ id: "alpha::ann", canonicalKey: "alpha::ann", trendScore: 50 }),
+      book({ id: "mid::ann", canonicalKey: "mid::ann", trendScore: 90 }),
+      book({ id: "low::ann", canonicalKey: "low::ann", trendScore: 10 }),
+    ];
+    expect(sortWatchlistBooks(input).map((b) => b.canonicalKey)).toEqual([
+      "mid::ann",
+      "alpha::ann",
+      "zeta::ann",
+      "low::ann",
+    ]);
+    // Reversed input order yields the identical watchlist order.
+    expect(sortWatchlistBooks([...input].reverse()).map((b) => b.canonicalKey)).toEqual([
+      "mid::ann",
+      "alpha::ann",
+      "zeta::ann",
+      "low::ann",
+    ]);
+    expect(input.map((b) => b.canonicalKey)).toEqual(["zeta::ann", "alpha::ann", "mid::ann", "low::ann"]);
   });
 });
 

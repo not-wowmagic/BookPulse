@@ -271,6 +271,25 @@ export function sortBoardBooks(books: TrendingBook[], sort: BoardSort): Trending
 }
 
 /**
+ * Watchlist ordering (148): within the saved set, books order by trend score
+ * (legacy score, as `sortBoardBooks` "board") descending, ties broken by
+ * canonicalKey ascending so the order is fully deterministic for a given
+ * saved set and feed, independent of feed iteration order. Saved books
+ * absent from the feed are not in these lists at all (see
+ * watchlistPresentInFeed); their saved order in storage is insertion order.
+ * An explicitly chosen sort (score/mentions/momentum/recent) still wins in
+ * the watch view; this rule is the watch view's default order. Input is
+ * never mutated.
+ */
+export function sortWatchlistBooks(books: TrendingBook[]): TrendingBook[] {
+  return [...books].sort(
+    (a, b) =>
+      legacyScore(b) - legacyScore(a) ||
+      (a.canonicalKey < b.canonicalKey ? -1 : a.canonicalKey > b.canonicalKey ? 1 : 0),
+  );
+}
+
+/**
  * Apply composed q/genre/src/sort filters to the three board lists. When
  * `filters.watch` is on, the saved set narrows each board first (inside
  * filterBoardBooks) and the chosen sort then orders what remains.
