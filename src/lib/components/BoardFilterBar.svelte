@@ -211,7 +211,9 @@
       {/each}
     </div>
     <p class="font-data text-micro text-white/50 mt-2">
-      No platform selected shows all three boards.
+      {filters.sources.length === 0
+        ? "No platform selected shows all three boards."
+        : "Selected platforms only."}
     </p>
   </div>
 

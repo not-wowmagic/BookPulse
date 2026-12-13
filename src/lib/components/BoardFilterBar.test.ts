@@ -105,6 +105,7 @@ describe("BoardFilterBar search (137)", () => {
     await fireEvent.click(goodreads);
     expect(onToggleSource).toHaveBeenCalledWith("goodreads");
     expect(reddit).toBeTruthy();
+    expect(screen.getByText("Selected platforms only.")).toBeTruthy();
   });
 
   it("140: genre select is hidden without feed genres, lists derived genres, reports null for all", async () => {
