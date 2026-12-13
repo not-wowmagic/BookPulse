@@ -2,6 +2,8 @@
   import Icon from "$lib/components/Icon.svelte";
   import {
     isDefaultBoardFilters,
+    normalizeSearchText,
+    parseBoardFilters,
     sortLabel,
     type BoardFilters,
     type BoardSort,
@@ -35,10 +37,21 @@
   const hasActiveFilters = $derived(!isDefaultBoardFilters(filters));
 
   // The genre filter exists only when the feed carries real genres (plus the
-  // URL-supplied label while it is active, so it stays clearable).
+  // URL-supplied label while it is active, so it stays clearable). A URL label
+  // that only differs in case/diacritics reuses the canonical feed label
+  // instead of appearing as a duplicate option (sol-loop S3).
   const showGenre = $derived(genres.length > 0 || filters.genre !== null);
+  const activeGenreLabel = $derived.by<string | null>(() => {
+    if (!filters.genre) return null;
+    return (
+      genres.find((genre) => normalizeSearchText(genre) === normalizeSearchText(filters.genre)) ??
+      filters.genre
+    );
+  });
   const genreOptions = $derived(
-    filters.genre && !genres.includes(filters.genre) ? [...genres, filters.genre] : genres,
+    activeGenreLabel && !genres.includes(activeGenreLabel)
+      ? [...genres, activeGenreLabel]
+      : genres,
   );
 
   const SORT_OPTIONS: BoardSort[] = ["board", "score", "mentions", "momentum", "recent"];
@@ -52,14 +65,28 @@
   let draft = $state(filters.q);
   // svelte-ignore state_referenced_locally
   let lastPropQ = filters.q;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // The last value this component sent upward, raw as typed. The URL echoes
+  // it back canonicalized (trimmed/collapsed), so an echo must not overwrite
+  // the draft mid-word: typing "fourth ", pausing, then "wing" would lose
+  // the space and search for "fourthwing" (sol-loop S1). A non-echo external
+  // change also cancels any pending debounce so it cannot resurrect a
+  // cleared search or overwrite a Back entry (sol-loop S2).
+  // svelte-ignore state_referenced_locally
+  let lastSentQ = filters.q;
   $effect(() => {
     if (filters.q !== lastPropQ) {
       lastPropQ = filters.q;
+      const echo = parseBoardFilters(`q=${encodeURIComponent(lastSentQ)}`).q;
+      if (filters.q === echo) return;
+      if (timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      lastSentQ = filters.q;
       draft = filters.q;
     }
   });
-
-  let timer: ReturnType<typeof setTimeout> | undefined;
   $effect(
     () => () => {
       if (timer) clearTimeout(timer);
@@ -70,6 +97,7 @@
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = undefined;
+      lastSentQ = value;
       onSearchChange?.(value);
     }, SEARCH_DEBOUNCE_MS);
   }
@@ -85,6 +113,7 @@
       timer = undefined;
     }
     draft = "";
+    lastSentQ = "";
     onSearchChange?.("");
   }
 </script>
@@ -101,9 +130,10 @@
       <div class="flex gap-2">
         <input
           id="board-search"
+          name="q"
           type="search"
           value={draft}
-          placeholder="Title or author"
+          placeholder="Title or author…"
           autocomplete="off"
           spellcheck="false"
           oninput={handleInput}
@@ -132,9 +162,10 @@
       <div class="relative">
         <select
           id="board-sort"
+          name="sort"
           value={filters.sort}
           onchange={(event) => onSortChange?.((event.currentTarget as HTMLSelectElement).value as BoardSort)}
-          class="min-h-11 w-full appearance-none rounded-tag border border-white/15 bg-surface-2 pl-3 pr-10 font-data text-sm text-white"
+          class="min-h-11 w-full appearance-none rounded-tag border border-white/15 bg-surface-2 pl-3 pr-10 font-data text-sm text-white transition-colors hover:border-white/30"
         >
           {#each SORT_OPTIONS as sort (sort)}
             <option value={sort}>{sortLabel(sort)}</option>
@@ -159,12 +190,13 @@
         <div class="relative">
           <select
             id="board-genre"
-            value={filters.genre ?? ""}
+            name="genre"
+            value={activeGenreLabel ?? ""}
             onchange={(event) => {
               const value = (event.currentTarget as HTMLSelectElement).value;
               onGenreChange?.(value.length > 0 ? value : null);
             }}
-            class="min-h-11 w-full appearance-none rounded-tag border border-white/15 bg-surface-2 pl-3 pr-10 font-data text-sm text-white"
+            class="min-h-11 w-full appearance-none rounded-tag border border-white/15 bg-surface-2 pl-3 pr-10 font-data text-sm text-white transition-colors hover:border-white/30"
           >
             <option value="">All genres</option>
             {#each genreOptions as genre (genre)}
@@ -199,7 +231,9 @@
         <button
           type="button"
           aria-pressed={isSelected}
-          aria-label={`Show only ${PLATFORM_CONFIG[key].label}`}
+          aria-label={isSelected
+            ? `Remove ${PLATFORM_CONFIG[key].label}`
+            : `Show only ${PLATFORM_CONFIG[key].label}`}
           onclick={() => onToggleSource?.(key)}
           class="vibe-pill min-h-11 {isSelected ? 'vibe-pill--active' : ''}"
         >

@@ -95,7 +95,8 @@ describe("BoardFilterBar search (137)", () => {
     const { onToggleSource } = renderBar({ sources: ["goodreads"] });
     const tiktok = screen.getByRole("button", { name: "Show only BookTokPH" });
     const reddit = screen.getByRole("button", { name: "Show only r/phbookclub" });
-    const goodreads = screen.getByRole("button", { name: "Show only Goodreads" });
+    // Pressed chips name the removal action, not the selection (sol-loop S4).
+    const goodreads = screen.getByRole("button", { name: "Remove Goodreads" });
     expect(tiktok.getAttribute("aria-pressed")).toBe("false");
     expect(goodreads.getAttribute("aria-pressed")).toBe("true");
     expect(tiktok.textContent).toContain("(4)");
@@ -160,6 +161,46 @@ describe("BoardFilterBar search (137)", () => {
     // External URL change (back button to ?q=trese) re-syncs the draft.
     await view.rerender({ filters: { ...DEFAULT_BOARD_FILTERS, q: "trese" }, onSearchChange });
     expect(input.value).toBe("trese");
+  });
+
+  it("S1: the canonical URL echo of a sent search does not eat the trailing space from the draft", async () => {
+    vi.useFakeTimers();
+    const onSearchChange = vi.fn<(q: string) => void>();
+    const view = render(BoardFilterBar, {
+      props: { filters: { ...DEFAULT_BOARD_FILTERS }, onSearchChange },
+    });
+    const input = screen.getByLabelText("Search title or author") as HTMLInputElement;
+    await fireEvent.input(input, { target: { value: "fourth " } });
+    await vi.advanceTimersByTimeAsync(250);
+    expect(onSearchChange).toHaveBeenCalledWith("fourth ");
+    // URL round-trip canonicalizes to "fourth"; that echo must not rewrite the draft.
+    await view.rerender({ filters: { ...DEFAULT_BOARD_FILTERS, q: "fourth" }, onSearchChange });
+    expect(input.value).toBe("fourth ");
+    await fireEvent.input(input, { target: { value: `${input.value}wing` } });
+    await vi.advanceTimersByTimeAsync(250);
+    expect(onSearchChange).toHaveBeenLastCalledWith("fourth wing");
+  });
+
+  it("S2: an external clear cancels a pending debounce instead of resurrecting the search", async () => {
+    vi.useFakeTimers();
+    const onSearchChange = vi.fn<(q: string) => void>();
+    const view = render(BoardFilterBar, {
+      props: { filters: { ...DEFAULT_BOARD_FILTERS, q: "trese" }, onSearchChange },
+    });
+    const input = screen.getByLabelText("Search title or author") as HTMLInputElement;
+    await fireEvent.input(input, { target: { value: "tresex" } });
+    // Clear-all lands before the 250ms debounce fires.
+    await view.rerender({ filters: { ...DEFAULT_BOARD_FILTERS }, onSearchChange });
+    expect(input.value).toBe("");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onSearchChange).not.toHaveBeenCalled();
+  });
+
+  it("S3: a case-variant URL genre reuses the canonical feed label, no duplicate option", () => {
+    renderBar({ genre: "fantasy fiction" }, {}, ["Fantasy fiction", "Romance"]);
+    const select = screen.getByLabelText("Genre") as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(["", "Fantasy fiction", "Romance"]);
+    expect(select.value).toBe("Fantasy fiction");
   });
 
   it("input and clear button are at least 44px targets", () => {
