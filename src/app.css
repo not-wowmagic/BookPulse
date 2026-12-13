@@ -293,16 +293,19 @@ h1, h2, h3, h4, h5, h6 {
   background: color-mix(in srgb, var(--color-offwhite) 6%, transparent);
   color: color-mix(in srgb, var(--color-offwhite) 70%, transparent);
 }
+/* Active pill text is off-white, not signal red: signal on the 12% tint
+   measures 4.10:1 (fails AA for this small bold text), off-white is 17:1.
+   The signal border and tint carry the accent (non-text contrast > 3:1). */
 .vibe-pill--active {
   border-color: var(--color-signal);
   background: color-mix(in srgb, var(--color-signal) 12%, transparent);
-  color: var(--color-signal);
+  color: var(--color-offwhite);
   font-weight: 700;
 }
 .vibe-pill--active:hover {
   border-color: var(--color-signal);
   background: color-mix(in srgb, var(--color-signal) 18%, transparent);
-  color: var(--color-signal);
+  color: var(--color-offwhite);
 }
 
 /* ── Convergence Badge ─────────────────────────────── */

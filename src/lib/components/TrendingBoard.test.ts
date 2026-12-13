@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import TrendingBoard from "./TrendingBoard.svelte";
 import { normalizeTrendingResponse } from "$lib/trending-api";
 import { loadDemoFixture } from "$lib/testing/fixture";
+import { DEFAULT_BOARD_FILTERS, type BoardFilters } from "$lib/board-filters";
 
 const normalized = normalizeTrendingResponse(loadDemoFixture());
 
@@ -15,6 +16,8 @@ type BoardProps = {
   error: string | null;
   activeVibeFilter: string;
   setActiveVibeFilter: (filter: string) => void;
+  filters?: BoardFilters;
+  onClearFilters?: () => void;
 };
 
 function renderBoard(overrides: Partial<BoardProps> = {}) {
@@ -28,6 +31,7 @@ function renderBoard(overrides: Partial<BoardProps> = {}) {
       error: null,
       activeVibeFilter: "all",
       setActiveVibeFilter: () => {},
+      filters: DEFAULT_BOARD_FILTERS,
       ...overrides,
     },
   });
@@ -202,6 +206,59 @@ describe("TrendingBoard", () => {
     const fw = screen.getAllByRole("link", { name: "View details for Fourth Wing by Rebecca Yarros" });
     expect(fw).toHaveLength(2);
     expect(fw[0].getAttribute("href")).toBe("/book/fourth%20wing%3A%3Arebecca%20yarros");
+  });
+
+  it("141: URL filters compose (q + src + sort) and hide unselected boards", () => {
+    renderBoard({
+      filters: { q: "yarros", sort: "mentions", sources: ["goodreads"], genre: null },
+    });
+    expect(screen.queryByRole("table", { name: "BookTokPH trending books" })).toBeNull();
+    expect(screen.queryByRole("table", { name: "r/phbookclub trending books" })).toBeNull();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].getAttribute("aria-label")).toContain("Fourth Wing");
+    // Only Goodreads is visible, so its Yarros titles stay score-visible: the
+    // count line reports the unique books left.
+    expect(screen.getByText("Showing 1 of 11 titles.")).toBeTruthy();
+  });
+
+  it("141: search alone narrows every visible board (Yarros = 3 rows over 2 boards)", () => {
+    renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, q: "yarros" } });
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(3);
+    expect(screen.getByText("Showing 2 of 11 titles.")).toBeTruthy();
+  });
+
+  it("141/142: an active genre with no matching fixture genre shows the named empty state", () => {
+    renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, genre: "Fantasy" } });
+    const rows = screen.queryAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(0);
+    expect(screen.queryAllByText("No books match the current filter.")).toHaveLength(0);
+    expect(screen.getByText("No titles match these filters.")).toBeTruthy();
+    expect(screen.getByText(/Active filters: Genre: Fantasy\./)).toBeTruthy();
+    expect(screen.getByText("Try removing the genre.")).toBeTruthy();
+    expect(screen.getByText("Showing 0 of 11 titles.")).toBeTruthy();
+  });
+
+  it("142: empty state names every active filter, suggests removing search first, and clears", async () => {
+    let cleared = 0;
+    renderBoard({
+      filters: { q: "zzzz", sort: "mentions", sources: ["booktokph"], genre: "Fantasy" },
+      onClearFilters: () => {
+        cleared += 1;
+      },
+    });
+    const active = screen.getByText(/Active filters:/);
+    expect(active.textContent).toContain('Search "zzzz"');
+    expect(active.textContent).toContain("Sort: Most mentions");
+    expect(active.textContent).toContain("BookTokPH");
+    expect(active.textContent).toContain("Genre: Fantasy");
+    expect(screen.getByText("Try removing the search.")).toBeTruthy();
+    // The panel's clear-all is the second such button (the bar's is the first).
+    const buttons = screen.getAllByRole("button", { name: "Clear all filters" });
+    expect(buttons).toHaveLength(2);
+    await fireEvent.click(buttons[1]);
+    expect(cleared).toBe(1);
   });
 
   it("filters every board to convergent books when the filter is active", () => {

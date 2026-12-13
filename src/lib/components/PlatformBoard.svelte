@@ -11,13 +11,9 @@
   }: { platformKey: PlatformKey; books: TrendingBook[] } = $props();
 
   const config = $derived(PLATFORM_CONFIG[platformKey]);
-  // Legacy sort: trendScore, falling back to velocityScore.
-  const sortedBooks = $derived(
-    [...books].sort(
-      (a, b) =>
-        (b.trendScore || b.velocityScore || 0) - (a.trendScore || a.velocityScore || 0),
-    ),
-  );
+  // Books arrive filtered and ordered by the caller (TrendingBoard applies
+  // board-filters, whose default reproduces the legacy score ordering).
+  const sortedBooks = $derived(books);
 </script>
 
 {#if sortedBooks.length === 0}
