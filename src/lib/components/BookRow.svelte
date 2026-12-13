@@ -122,7 +122,7 @@
     </span>
   </div>
 
-  <div class="hidden md:flex items-center justify-center" role="cell">
+  <div class="board-prev hidden md:flex items-center justify-center" role="cell">
     <span class="font-data text-xs text-white/50 tabular-nums">
       {book.previousTrendScore ?? "—"}
     </span>

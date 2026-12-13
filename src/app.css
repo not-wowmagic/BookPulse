@@ -148,12 +148,16 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Tablet range (768-1023px): the desktop tracks alone need 672px but the row
    offers ~606px at 768px, clipping the status column and crushing the title
-   (Phase 12 five-width tour). Compressed tracks + tighter gaps leave the
-   title column ~166px at 768px; desktop tracks resume at 1024px. */
+   (Phase 12 five-width tour). Compressed tracks + tighter gaps, and the minor
+   Previous column hidden in this range only (score, change, and rank stay),
+   leave the title column ~246px at 768px; desktop tracks resume at 1024px. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .book-grid-v2 {
-    grid-template-columns: 2.5rem minmax(0, 1fr) 4rem 3.5rem 3rem 4rem 6.5rem;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 4rem 3rem 4rem 6.5rem;
     column-gap: 0.5rem;
+  }
+  .board-prev {
+    display: none;
   }
 }
 
