@@ -53,6 +53,7 @@ export async function runBackfill({ env = process.env, dryRun = false, createCli
     const { data: page, error: selectError } = await supabase
       .from("books")
       .select("author")
+      .order("canonical_key", { ascending: true })
       .range(from, from + 999);
     if (selectError) {
       throw new Error(`backfillPhAuthors failed: ${selectError.message}`);

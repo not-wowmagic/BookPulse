@@ -303,18 +303,24 @@ test("sol-loop S1: getFirstSeenBySource paginates past a 1000-row response cap",
 // Sol-loop S2: backfill flags DB author spellings via the normalized
 // predicate, updating by the DB-exact strings.
 test("sol-loop S2: backfill fetches DB authors and flags normalized matches by exact spelling", async () => {
-  const authors = ["F. Sionil Jose", "Rebecca Yarros", "f. sionil josé", "Budjette Tan"];
-  const state = { inList: null };
+  // >1000 authors with the curated spellings past page one: exercises the
+  // paginated fetch (S6/S8) instead of a single short page.
+  const fillers = Array.from({ length: 1002 }, (_, i) => `Filler Author ${i}`);
+  const authors = [...fillers, "F. Sionil Jose", "Rebecca Yarros", "f. sionil josé", "Budjette Tan"];
+  const state = { inList: null, ranges: [] };
   const client = {
     from() {
       let op = null;
+      let range = null;
       const q = {
         select() { if (!op) op = "select"; return q; },
         update() { op = "update"; return q; },
-        range() { return q; },
+        order() { return q; },
+        range(from, to) { range = [from, to]; state.ranges.push(range); return q; },
         in(_col, vals) { state.inList = vals; return q; },
         then(onF, onR) {
-          const data = op === "update" ? (state.inList || []).map((a) => ({ author: a })) : authors.map((a) => ({ author: a }));
+          const all = op === "update" ? (state.inList || []).map((a) => ({ author: a })) : authors.map((a) => ({ author: a }));
+          const data = range ? all.slice(range[0], range[1] + 1) : all;
           return Promise.resolve({ data, error: null }).then(onF, onR);
         },
       };
@@ -329,4 +335,5 @@ test("sol-loop S2: backfill fetches DB authors and flags normalized matches by e
   assert.equal(result.dryRun, false);
   assert.deepEqual(state.inList, ["Budjette Tan", "F. Sionil Jose", "f. sionil josé"]);
   assert.equal(result.updated, 3);
+  assert.deepEqual(state.ranges, [[0, 999], [1000, 1999]]);
 });
