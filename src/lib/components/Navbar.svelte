@@ -1,8 +1,19 @@
 <script lang="ts">
+  import { browser } from "$app/environment";
   import Icon from "$lib/components/Icon.svelte";
   import Reveal from "$lib/components/Reveal.svelte";
+  import { watchlist } from "$lib/watchlist.svelte";
 
   let scrolled = $state(false);
+  // Live saved count (147): the link is always present so the destination is
+  // discoverable, and the count reads the store reactively (tab toggles and
+  // cross-tab writes update it without a reload).
+  const watchCount = $derived(watchlist.count);
+
+  $effect(() => {
+    if (!browser) return;
+    watchlist.hydrate();
+  });
 
   $effect(() => {
     const handleScroll = () => {
@@ -51,6 +62,24 @@
         LIVE SYNC
       </span>
     </div>
+
+    <a
+      href="/?watch=1"
+      id="navbar-watchlist"
+      aria-label={`Watchlist, ${watchCount} saved`}
+      class="flex items-center gap-1.5 min-h-11 px-2 touch-manipulation font-data text-xs tracking-wide no-underline transition-colors {scrolled
+        ? 'text-white/70 hover:text-white'
+        : 'text-midgray hover:text-black'}"
+    >
+      <Icon
+        name="bookmark"
+        size={14}
+        fill={watchCount > 0 ? "currentColor" : "none"}
+        class={watchCount > 0 ? "text-signal" : ""}
+      />
+      <span class="hidden min-[420px]:inline">Watchlist</span>
+      <span class="tabular-nums font-bold">{watchCount}</span>
+    </a>
 
     <div class="w-px h-5 hidden md:block {scrolled ? 'bg-white/20' : 'bg-black/15'}"></div>
 

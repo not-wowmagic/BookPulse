@@ -5,6 +5,7 @@
   import type { IconName } from "$lib/components/icon-paths";
   import type { TrendingBook } from "$lib/trending-types";
   import { bookHref } from "$lib/book-detail-types";
+  import BookmarkToggle from "$lib/components/BookmarkToggle.svelte";
 
   const SOURCE_ICONS: Record<string, IconName> = {
     TikTok: "hash",
@@ -95,6 +96,15 @@
           </div>
         </div>
         </a>
+        <!-- Sibling of the whole-card link, never inside it: 44px icon toggle
+             in the card corner, above the link layer (z-20). -->
+        <div class="absolute right-4 top-4 z-20">
+          <BookmarkToggle
+            canonicalKey={topBook.canonicalKey}
+            title={topBook.title}
+            variant="icon"
+          />
+        </div>
       </Reveal>
     </div>
   </section>

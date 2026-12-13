@@ -5,6 +5,7 @@ export type IconName =
   | "arrow-down"
   | "arrow-up"
   | "book-open"
+  | "bookmark"
   | "chevron-down"
   | "clock"
   | "crown"
@@ -28,6 +29,8 @@ export const ICON_PATHS: Record<IconName, string> = {
   "arrow-up": '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
   "book-open":
     '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
+  // Bookmark glyph: the watchlist action's own mark (filled when saved).
+  bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
   "chevron-down": '<path d="m6 9 6 6 6-6"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   crown:

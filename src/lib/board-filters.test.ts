@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyBoardFilters,
   boardMatches,
+  describeActiveBoardFilters,
   describeBoardEmptyState,
   derivedGenres,
   filterBoardBooks,
@@ -10,8 +11,10 @@ import {
   parseBoardFilters,
   serializeBoardFilters,
   sortBoardBooks,
+  sortWatchlistBooks,
   toggleBoardSource,
   visiblePlatforms,
+  watchlistPresentInFeed,
   type BoardFilters,
 } from "./board-filters";
 import { normalizeTrendingResponse } from "./trending-api";
@@ -47,7 +50,7 @@ function book(partial: Partial<TrendingBook>): TrendingBook {
   };
 }
 
-const EMPTY: BoardFilters = { q: "", sort: "board", sources: [], genre: null };
+const EMPTY: BoardFilters = { q: "", sort: "board", sources: [], genre: null, watch: false };
 
 describe("board-filters URL contract", () => {
   it("parses the empty/default URL to the default filters", () => {
@@ -66,6 +69,7 @@ describe("board-filters URL contract", () => {
       sort: "mentions",
       sources: ["booktokph", "goodreads"],
       genre: "Fantasy fiction",
+      watch: false,
     });
     const serialized = serializeBoardFilters(filters);
     expect(serialized).toContain("q=Fourth%20Wing");
@@ -202,6 +206,29 @@ describe("board-filters sorting", () => {
     expect(sorted.map((b) => b.id)).toEqual(["hi", "lo"]);
     expect(input.map((b) => b.id)).toEqual(["lo", "hi"]);
   });
+
+  it("148: watchlist ordering is trendScore desc with canonicalKey asc tiebreak, input unmutated", () => {
+    const input = [
+      book({ id: "zeta::ann", canonicalKey: "zeta::ann", trendScore: 50 }),
+      book({ id: "alpha::ann", canonicalKey: "alpha::ann", trendScore: 50 }),
+      book({ id: "mid::ann", canonicalKey: "mid::ann", trendScore: 90 }),
+      book({ id: "low::ann", canonicalKey: "low::ann", trendScore: 10 }),
+    ];
+    expect(sortWatchlistBooks(input).map((b) => b.canonicalKey)).toEqual([
+      "mid::ann",
+      "alpha::ann",
+      "zeta::ann",
+      "low::ann",
+    ]);
+    // Reversed input order yields the identical watchlist order.
+    expect(sortWatchlistBooks([...input].reverse()).map((b) => b.canonicalKey)).toEqual([
+      "mid::ann",
+      "alpha::ann",
+      "zeta::ann",
+      "low::ann",
+    ]);
+    expect(input.map((b) => b.canonicalKey)).toEqual(["zeta::ann", "alpha::ann", "mid::ann", "low::ann"]);
+  });
 });
 
 describe("board-filters empty state (142)", () => {
@@ -232,11 +259,11 @@ describe("board-filters URL weird input (143)", () => {
   it("round-trips a matrix of canonical filters and is serialization-idempotent", () => {
     const cases: BoardFilters[] = [
       EMPTY,
-      { q: "fourth wing", sort: "board", sources: [], genre: null },
-      { q: "", sort: "score", sources: [], genre: null },
-      { q: "José", sort: "momentum", sources: ["phbookclub"], genre: "Fantasy fiction" },
-      { q: "a b", sort: "recent", sources: ["booktokph", "goodreads"], genre: null },
-      { q: "", sort: "mentions", sources: [], genre: "Romance" },
+      { q: "fourth wing", sort: "board", sources: [], genre: null, watch: false },
+      { q: "", sort: "score", sources: [], genre: null, watch: false },
+      { q: "José", sort: "momentum", sources: ["phbookclub"], genre: "Fantasy fiction", watch: false },
+      { q: "a b", sort: "recent", sources: ["booktokph", "goodreads"], genre: null, watch: false },
+      { q: "", sort: "mentions", sources: [], genre: "Romance", watch: false },
     ];
     for (const filters of cases) {
       const once = serializeBoardFilters(filters);
@@ -262,6 +289,76 @@ describe("board-filters URL weird input (143)", () => {
     const state = describeBoardEmptyState({ ...EMPTY, sort: "mentions" });
     expect(state?.labels).toEqual([{ key: "sort", label: "Sort: Most mentions" }]);
     expect(state?.suggestion).toBe("Try clearing the filters.");
+  });
+});
+
+describe("board-filters watchlist param (147/149)", () => {
+  it("parses ?watch=1 (and true) on, everything else off, and round-trips canonically", () => {
+    expect(parseBoardFilters("watch=1").watch).toBe(true);
+    expect(parseBoardFilters("watch=true").watch).toBe(true);
+    expect(parseBoardFilters("watch= TRUE ").watch).toBe(true);
+    expect(parseBoardFilters("watch=0").watch).toBe(false);
+    expect(parseBoardFilters("watch=yes").watch).toBe(false);
+    expect(parseBoardFilters("watch=").watch).toBe(false);
+    expect(parseBoardFilters("").watch).toBe(false);
+    const filters = parseBoardFilters("?watch=1&q=trese&sort=recent");
+    expect(serializeBoardFilters(filters)).toContain("watch=1");
+    expect(parseBoardFilters(serializeBoardFilters(filters))).toEqual(filters);
+    // Off serializes away entirely (default URL stays clean).
+    expect(serializeBoardFilters({ ...EMPTY, watch: false })).toBe("");
+    expect(isDefaultBoardFilters({ ...EMPTY, watch: true })).toBe(false);
+    expect(isDefaultBoardFilters(EMPTY)).toBe(true);
+  });
+
+  it("watch narrows to the saved set before ordering; no saved set means no matches", () => {
+    const feed = [
+      book({ id: "a::ann", canonicalKey: "a::ann", title: "Alpha", trendScore: 10 }),
+      book({ id: "b::ann", canonicalKey: "b::ann", title: "Beta", trendScore: 90 }),
+      book({ id: "c::ann", canonicalKey: "c::ann", title: "Gamma", trendScore: 50 }),
+    ];
+    const filters: BoardFilters = { ...EMPTY, watch: true };
+    expect(filterBoardBooks(feed, filters, ["c::ann", "a::ann"]).map((b) => b.id)).toEqual(["a::ann", "c::ann"]);
+    expect(filterBoardBooks(feed, filters).map((b) => b.id)).toEqual([]);
+    expect(filterBoardBooks(feed, filters, new Set(["b::ann"])).map((b) => b.id)).toEqual(["b::ann"]);
+    // Watch off ignores the saved set completely.
+    expect(filterBoardBooks(feed, EMPTY, ["b::ann"]).map((b) => b.id)).toEqual(["a::ann", "b::ann", "c::ann"]);
+  });
+
+  it("watch composes with q/src/genre/sort: saved set first, then the rest", () => {
+    const saved = book({ id: "s::ann", canonicalKey: "s::ann", title: "Alpha Tales", author: "Ann", genre: "Fantasy", trendScore: 40, mentions24h: 5 });
+    const savedNoGenre = book({ id: "s2::ann", canonicalKey: "s2::ann", title: "Alpha Tales Two", author: "Ann", genre: "Romance", trendScore: 99, mentions24h: 500 });
+    const unsaved = book({ id: "u::ann", canonicalKey: "u::ann", title: "Alpha Tales Three", author: "Ann", genre: "Fantasy", trendScore: 80, mentions24h: 900 });
+    const perBoard = { booktokph: [saved, savedNoGenre, unsaved], phbookclub: [], goodreads: [] };
+    const filters: BoardFilters = { q: "alpha", sort: "mentions", sources: ["booktokph"], genre: "Fantasy", watch: true };
+    const applied = applyBoardFilters(perBoard, filters, ["s::ann", "s2::ann"]);
+    expect(applied.booktokph.map((b) => b.id)).toEqual(["s::ann"]);
+    expect(visiblePlatforms(filters)).toEqual(["booktokph"]);
+  });
+
+  it("watchlistPresentInFeed keeps feed order, dedupes, and never invents absent books", () => {
+    const feed = [
+      book({ id: "a::ann", canonicalKey: "a::ann" }),
+      book({ id: "b::ann", canonicalKey: "b::ann" }),
+      book({ id: "a::ann", canonicalKey: "a::ann" }),
+    ];
+    expect(watchlistPresentInFeed(feed, ["b::ann", "ghost::ann", "a::ann"]).map((b) => b.canonicalKey)).toEqual([
+      "a::ann",
+      "b::ann",
+    ]);
+    expect(watchlistPresentInFeed(feed, [])).toEqual([]);
+    expect(watchlistPresentInFeed([], ["a::ann"])).toEqual([]);
+  });
+
+  it("empty-state copy names the watchlist filter and suggests removing it when alone", () => {
+    const labels = describeActiveBoardFilters({ ...EMPTY, watch: true });
+    expect(labels).toEqual([{ key: "watch", label: "Watchlist only" }]);
+    expect(describeBoardEmptyState({ ...EMPTY, watch: true })?.suggestion).toBe(
+      "Try removing the watchlist filter.",
+    );
+    // Search still outranks watchlist in the suggestion order.
+    const mixed = describeBoardEmptyState({ ...EMPTY, q: "zzzz", watch: true });
+    expect(mixed?.suggestion).toBe("Try removing the search.");
+    expect(mixed?.labels.map((l) => l.key)).toEqual(["q", "watch"]);
   });
 });
 

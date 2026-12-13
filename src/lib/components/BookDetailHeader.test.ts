@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import BookDetailHeader from "./BookDetailHeader.svelte";
 import type { TrendingBookPayload } from "$lib/book-detail-types";
+import { watchlist } from "$lib/watchlist.svelte";
 
 function book(overrides: Partial<TrendingBookPayload> = {}): TrendingBookPayload {
   return {
@@ -73,6 +74,24 @@ describe("BookDetailHeader", () => {
       expect(link.className).toContain("min-h-11");
     }
     expect(group.getAttribute("aria-label")).toContain("Trese");
+  });
+
+  it("146/149: bookmark toggle sits under the buy links, presses, persists, and unpresses", async () => {
+    localStorage.removeItem("bp-watchlist-v1");
+    watchlist.hydrate(true);
+    render(BookDetailHeader, { props: { book: book(), mode: "production" } });
+    const button = screen.getByRole("button", { name: "Bookmark Trese" });
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.className).toContain("min-h-11");
+    await fireEvent.click(button);
+    expect(screen.getByRole("button", { name: "Remove bookmark for Trese" }).getAttribute("aria-pressed")).toBe("true");
+    expect(watchlist.has("trese::budjette tan")).toBe(true);
+    const stored = JSON.parse(localStorage.getItem("bp-watchlist-v1") ?? "");
+    expect(stored.version).toBe(1);
+    expect(stored.entries.map((e: { canonicalKey: string }) => e.canonicalKey)).toEqual(["trese::budjette tan"]);
+    await fireEvent.click(screen.getByRole("button", { name: "Remove bookmark for Trese" }));
+    expect(watchlist.has("trese::budjette tan")).toBe(false);
+    watchlist.clear();
   });
 
   it("labels demo mode so synthetic detail data is never mistaken for live", () => {

@@ -4,6 +4,7 @@
   import Reveal from "$lib/components/Reveal.svelte";
   import type { IconName } from "$lib/components/icon-paths";
   import { sourceDisplayLabel, type TrendingBookPayload } from "$lib/book-detail-types";
+  import BookmarkToggle from "$lib/components/BookmarkToggle.svelte";
   import { sanitize } from "$lib/sanitize";
 
   let { book, mode }: { book: TrendingBookPayload; mode: string } = $props();
@@ -114,6 +115,12 @@
               {/each}
             </div>
           {/if}
+
+          <!-- Watchlist slot (146, from the PR 9 placement note): directly
+               under the buy-links group, its own 44px labelled button. -->
+          <div class="mt-4 flex justify-center md:justify-start">
+            <BookmarkToggle canonicalKey={book.canonicalKey} title={safeTitle} />
+          </div>
         </div>
       </div>
     </Reveal>
