@@ -8,9 +8,24 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+
+# SvelteKit / Vercel build output
+.svelte-kit
+.vercel
+build
 dist
+
+# Local captures, probes and other generated evidence
 artifacts/
-dist-ssr
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Environment files: real values stay local, the example is committed
+.env
+.env.*
+!.env.example
 *.local
 
 # Editor directories and files

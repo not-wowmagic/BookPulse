@@ -1,0 +1,443 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap");
+/* Sources are the app's own files. Without source(none) Tailwind 4 scans the
+   whole git tree from the repo root, so ledger/docs prose mentioning class
+   names would add utilities to the shipped CSS. */
+@import "tailwindcss" source(none);
+@source "./";
+
+/* Heading face (Space Grotesk 700, latin) is self-hosted so the <link rel=preload>
+   in app.html lands on the exact file the browser uses; display=swap avoids CLS. */
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+/* BookPulse Brutalist Signal: tokens in @theme, custom rules below. */
+
+@theme {
+  --color-paper: #E8E4DD;
+  --color-signal: #E63B2E;
+  --color-offwhite: #F5F3EE;
+  --color-black: #111111;
+  --color-midgray: #6B6B6B;
+  --color-signal-dark: #C4301F;
+  --color-surface: #131313;
+  --color-surface-2: #151515;
+  --color-up: #4ade80;
+  --color-down: #f87171;
+  --color-platform-reddit: #FF4500;
+  --color-platform-goodreads: #372213;
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-drama: "DM Serif Display", serif;
+  --font-data: "Space Mono", monospace;
+  --font-poster: "IBM Plex Mono", monospace;
+  --radius-container: 2rem;
+  --radius-card: 1.5rem;
+  --radius-icon: 0.75rem;
+  --radius-tag: 0.375rem;
+  --radius-pill: 9999px;
+  --shadow-brutal: 3px 3px 0 var(--color-black);
+  --shadow-brutal-hover: 5px 5px 0 var(--color-signal);
+  --shadow-lift: 0 8px 24px color-mix(in srgb, var(--color-black) 30%, transparent);
+  --shadow-glow: 0 0 48px color-mix(in srgb, var(--color-signal) 15%, transparent);
+  --shadow-glow-hover: 0 0 64px color-mix(in srgb, var(--color-signal) 30%, transparent);
+  --tracking-eyebrow: 0.2em;
+  --text-micro: 0.625rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-heading);
+  background-color: var(--color-paper);
+  color: var(--color-black);
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--color-signal);
+  color: var(--color-offwhite);
+}
+
+/* ── Typography ───────────────────────────────────── */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.font-drama {
+  font-family: var(--font-drama);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ── Noise Overlay ────────────────────────────────── */
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+}
+
+/* ── Scrollbar ────────────────────────────────────── */
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--color-paper); }
+::-webkit-scrollbar-thumb { background: var(--color-midgray); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-signal); }
+
+/* ── Container: max-w-7xl + generous px ───────────── */
+
+.container-bp {
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+@media (min-width: 768px) {
+  .container-bp { padding-left: 3rem; padding-right: 3rem; }
+}
+@media (min-width: 1280px) {
+  .container-bp { padding-left: 4rem; padding-right: 4rem; }
+}
+
+.section-bp {
+  padding-block: 4rem;
+}
+@media (min-width: 768px) {
+  .section-bp { padding-block: 6rem; }
+}
+
+/* Board grid: single template shared by column header and rows.
+   Columns: rank | cover+title | stat | previous | delta | score | status */
+
+@media (min-width: 768px) {
+  .book-grid-v2 {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr 7rem 5rem 4.5rem 6rem 10rem;
+    align-items: center;
+    column-gap: 1rem;
+  }
+}
+
+/* BookRow single DOM (044): mobile areas stack score over delta in the
+   last column; at md and up .book-grid-v2 tracks take over and the cell
+   area classes below stop applying. */
+.book-row-single { column-gap: 1rem; }
+@media (max-width: 767.98px) {
+  .book-row-single {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-areas: "rank title score" "rank title delta";
+    align-items: center;
+    row-gap: 0.25rem;
+  }
+  .br-rank { grid-area: rank; }
+  .br-title { grid-area: title; }
+  .br-score { grid-area: score; }
+  .br-delta { grid-area: delta; }
+}
+
+/* ── Hero Gradient ────────────────────────────────── */
+
+.hero-gradient {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-black) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-black) 68%, transparent) 40%,
+    color-mix(in srgb, var(--color-black) 96%, transparent) 100%
+  );
+}
+
+.hero-grid-bg {
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 59px, color-mix(in srgb, var(--color-signal) 5%, transparent) 59px, color-mix(in srgb, var(--color-signal) 5%, transparent) 60px),
+    repeating-linear-gradient(90deg, transparent, transparent 59px, color-mix(in srgb, var(--color-signal) 5%, transparent) 59px, color-mix(in srgb, var(--color-signal) 5%, transparent) 60px);
+}
+
+/* ── Pulse animation ──────────────────────────────── */
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.pulse-dot { position: relative; }
+.pulse-dot::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: var(--color-up);
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+/* ── Focus States (a11y) ──────────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+/* ── Neo-Brutalist Poster Fallback ───────────────── */
+
+.neo-brutalist-poster {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--color-black);
+  border-radius: var(--radius-icon);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-offwhite) 20%, transparent);
+}
+
+.neo-brutalist-poster--signal {
+  background: linear-gradient(160deg, var(--color-signal) 0%, var(--color-signal-dark) 100%);
+}
+
+.neo-brutalist-poster--void {
+  background: linear-gradient(160deg, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 88%, var(--color-offwhite)) 100%);
+}
+
+.neo-brutalist-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.neo-brutalist-title {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-poster);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+  text-wrap: balance;
+  max-width: 92%;
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--color-black) 25%, transparent);
+}
+
+.neo-brutalist-stamp {
+  position: absolute;
+  z-index: 3;
+  top: 0.35rem;
+  right: 0.35rem;
+  border: 2px solid var(--color-offwhite);
+  color: var(--color-offwhite);
+  background: color-mix(in srgb, var(--color-black) 42%, transparent);
+  padding: 0.15rem 0.35rem;
+  font-family: var(--font-poster);
+  font-size: 0.45rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+/* ═══════════════════════════════════════════════════
+   NEW COMPONENT STYLES — v2 Features
+   ═══════════════════════════════════════════════════ */
+
+/* ── Vibe Filter Bar ───────────────────────────────── */
+
+.vibe-filter-scroll {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.vibe-filter-scroll::-webkit-scrollbar { display: none; }
+
+.vibe-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid color-mix(in srgb, var(--color-offwhite) 10%, transparent);
+  background: color-mix(in srgb, var(--color-offwhite) 3%, transparent);
+  color: color-mix(in srgb, var(--color-offwhite) 60%, transparent);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.vibe-pill:hover {
+  border-color: color-mix(in srgb, var(--color-offwhite) 20%, transparent);
+  background: color-mix(in srgb, var(--color-offwhite) 6%, transparent);
+  color: color-mix(in srgb, var(--color-offwhite) 70%, transparent);
+}
+.vibe-pill--active {
+  border-color: var(--color-signal);
+  background: color-mix(in srgb, var(--color-signal) 12%, transparent);
+  color: var(--color-signal);
+  font-weight: 700;
+}
+.vibe-pill--active:hover {
+  border-color: var(--color-signal);
+  background: color-mix(in srgb, var(--color-signal) 18%, transparent);
+  color: var(--color-signal);
+}
+
+/* ── Convergence Badge ─────────────────────────────── */
+
+@layer components {
+  .convergence-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-signal) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-signal) 25%, transparent);
+    color: var(--color-signal);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    animation: convergence-pulse 3s ease-in-out infinite;
+  }
+}
+
+@keyframes convergence-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 0%, transparent); }
+  50% { box-shadow: 0 0 12px 2px color-mix(in srgb, var(--color-signal) 15%, transparent); }
+}
+
+/* ── PH Author Badge ──────────────────────────────── */
+
+/* ── Momentum Tags ─────────────────────────────────── */
+
+.momentum-tag {
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-tag);
+}
+.momentum-tag--up {
+  color: var(--color-up);
+  background: color-mix(in srgb, var(--color-up) 8%, transparent);
+}
+.momentum-tag--down {
+  color: var(--color-down);
+  background: color-mix(in srgb, var(--color-down) 8%, transparent);
+}
+.momentum-tag--flat {
+  color: color-mix(in srgb, var(--color-offwhite) 60%, transparent);
+}
+
+/* ── Book of the Week Card ─────────────────────────── */
+
+.book-of-week-card {
+  position: relative;
+  border-radius: var(--radius-container);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-offwhite) 7%, transparent);
+  background: var(--color-surface);
+}
+
+.book-of-week-card__bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-signal) 8%, transparent) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ── Convergence Card ──────────────────────────────── */
+
+.convergence-card {
+  background: var(--color-surface-2);
+  border: 1px solid color-mix(in srgb, var(--color-offwhite) 6%, transparent);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+.convergence-card:hover {
+  border-color: color-mix(in srgb, var(--color-signal) 20%, transparent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* ── Features Card Style ───────────────────────────── */
+
+.card-brutal {
+  background: var(--color-offwhite);
+  border: 2px solid var(--color-black);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  box-shadow: var(--shadow-brutal);
+  transition: all 0.3s ease;
+}
+.card-brutal:hover {
+  box-shadow: var(--shadow-brutal-hover);
+  transform: translateY(-2px);
+}
+
+/* ── Reveal (045): JS-armed entrance, visible without JS ── */
+
+.reveal {
+  transition: opacity var(--reveal-duration, 600ms) cubic-bezier(.215, .61, .355, 1),
+    transform var(--reveal-duration, 600ms) cubic-bezier(.215, .61, .355, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal-armed {
+  opacity: 0;
+  transform: translateY(var(--reveal-y, 24px)) scale(var(--reveal-scale, 1));
+}
+.reveal-revealed { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: none; }
+  .reveal-armed { opacity: 1; transform: none; }
+}
+
+/* PlatformShuffler content swap (051): remount replays this once per book. */
+@keyframes shuffler-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.shuffler-in { animation: shuffler-in 400ms cubic-bezier(.215, .61, .355, 1); }
+
+/* ── Reduced Motion ───────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

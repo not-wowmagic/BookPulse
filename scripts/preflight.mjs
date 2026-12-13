@@ -1,10 +1,18 @@
-// preflight.mjs — local mirror of CI (011). Runs sequentially:
-// lint → apps/web typecheck → frontend tests → backend tests → build → measure (+ budgets when wired).
-// apps/web has its own toolchain (SvelteKit), so it is gated with its own check
-// script; legacy gates are never dropped.
-// Exits non-zero at the first failing step. Usage: npm run preflight
+// preflight.mjs - local mirror of the CI jobs, in the same order. Runs
+// sequentially and exits non-zero at the first failing step.
+//
+// Gate map (one toolchain: SvelteKit app at the repo root + Node backend):
+//   1. lint           -> eslint . (backend/, api/, scripts/, plain JS)
+//   2. typecheck      -> svelte-kit sync + svelte-check --fail-on-warnings
+//   3. test-backend   -> node --test backend/tests/*.test.js        (74 tests)
+//   4. test-frontend  -> vitest run (src/**/*.test.ts)              (28 tests)
+//   5. build          -> adapter-vercel production build
+//   6. bundle-budget  -> gzip budgets from .svelte-kit/output/client
+//   7. e2e-smoke      -> Playwright vs a built preview   (commit 104)
+//   8. security       -> npm audit --audit-level=high + gitleaks (commit 105)
+//
+// Usage: npm run preflight
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,18 +33,15 @@ function run(command, args) {
   });
 }
 
-const hasBudgets = existsSync(join(root, "budgets.json"));
 const steps = [
   ["lint", "npm", ["run", "lint"]],
-  ["apps/web typecheck", "npm", ["run", "check:web"]],
-  ["frontend tests", "npm", ["run", "test:frontend"]],
-  ["apps/web tests", "npm", ["run", "test:web"]],
-  ["backend tests", "npm", ["run", "test:backend"]],
+  ["typecheck", "npm", ["run", "typecheck"]],
+  ["test-backend", "npm", ["run", "test-backend"]],
+  ["test-frontend", "npm", ["run", "test-frontend"]],
   ["build", "npm", ["run", "build"]],
-  ["apps/web build", "npm", ["run", "build:web"]],
-  hasBudgets
-    ? ["measure + budgets", "node", ["scripts/measure.mjs", "--budgets", "budgets.json"]]
-    : ["measure", "node", ["scripts/measure.mjs"]],
+  ["bundle-budget", "npm", ["run", "bundle-budget"]],
+  ["e2e-smoke", "npm", ["run", "e2e-smoke"]],
+  ["security", "npm", ["run", "security"]],
 ];
 
 const started = Date.now();

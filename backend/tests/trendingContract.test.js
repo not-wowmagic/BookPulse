@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildTrendingResponse } from "../../api/trending.js";
-import { normalizeTrendingResponse } from "../../src/services/trendingApi.js";
+// The frontend normalizer left the repo tree at the cutover (098): its
+// assertions live in src/lib/trending-api.test.ts, which runs in the
+// test-frontend job. This file now only pins the backend envelope.
 
 const ENV = {
   BOOKPULSE_MODE: "demo",
@@ -19,13 +21,9 @@ test("trending contract exposes demo mode and freshness", () => {
   assert.equal(response.statusCode, 200);
   assert.equal(response.body.status, "stale");
   assert.equal(response.body.mode, "demo");
-
-  const normalized = normalizeTrendingResponse(response.body);
-  assert.equal(normalized.books[0].id, "trese");
-  assert.equal(normalized.books[0].mentions, 12);
-  assert.equal(normalized.books[0].isConvergent, true);
-  assert.equal(normalized.booktokph.length, 1);
-  assert.equal(normalized.phbookclub.length, 1);
+  assert.equal(response.body.books[0].canonicalKey, "trese");
+  assert.equal(response.body.books[0].mentions24h, 12);
+  assert.equal(response.body.books[0].sourceCount, 2);
 });
 
 test("trending contract reports warming without a snapshot", () => {

@@ -1,0 +1,25 @@
+# gitleaks config (105). The default ruleset stays in force; this file only
+# names paths that are generated, vendored or never shipped so the scan stays
+# about the repository's own source and history.
+title = "BookPulse"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated, vendored and placeholder content"
+paths = [
+  '''node_modules''',
+  '''artifacts''',
+  '''test-results''',
+  '''\.svelte-kit''',
+  '''\.vercel''',
+  '''package-lock\.json''',
+  '''\.env\.example''',
+]
+# Test doubles and local probe values: fixed literals that exist so the env
+# validator and the local production probe can run without real credentials.
+regexes = [
+  '''this-is-a-very-long-test-secret-123456''',
+  '''local-probe-(cron-secret|admin-token)-[0-9]+''',
+]

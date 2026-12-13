@@ -1,11 +1,7 @@
-// screenshots.mjs — headless before/after captures for the lean-down run (009).
-// One-time setup on a fresh checkout: npx playwright install chromium
-// Usage: node scripts/screenshots.mjs --label phase1-before [--port 4173]
-// Captures full-page 1440x900 and 390x844 (mobile, touch) PNGs into
-// artifacts/<label>-1440x900.png and artifacts/<label>-390x844.png.
-// Serves the production build via `vite preview` and mocks /api/trending
-// from the frozen demo fixture (backend/tests/fixtures) so before/after
-// captures render identical data.
+// screenshots.mjs - headless production captures for the SvelteKit app (098).
+// The frozen demo fixture is injected as the /api/trending response so the
+// captures are deterministic; viewports match the parity captures of Phase 5.
+// Usage: node scripts/screenshots.mjs [--label phase6-after] [--port 4173]
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,7 +11,7 @@ import { chromium } from "playwright";
 const root = join(fileURLToPath(import.meta.url), "..", "..");
 const args = process.argv.slice(2);
 const labelIndex = args.indexOf("--label");
-const label = labelIndex >= 0 ? args[labelIndex + 1] : "phase1-before";
+const label = labelIndex >= 0 ? args[labelIndex + 1] : "phase6-after";
 const portIndex = args.indexOf("--port");
 const port = portIndex >= 0 ? Number(args[portIndex + 1]) : 4173;
 if (!label || label.startsWith("--") || !Number.isInteger(port) || port < 1 || port > 65535) {
@@ -37,7 +33,7 @@ function startPreview() {
   const child = spawn(cmd, cmdArgs, {
     cwd: root,
     stdio: ["ignore", "pipe", "pipe"],
-    detached: !isWin, // POSIX: own process group so teardown can kill the tree
+    detached: !isWin,
   });
   child.stderrTail = "";
   child.stderr.on("data", (chunk) => {
@@ -50,7 +46,7 @@ function startPreview() {
   return child;
 }
 
-async function waitForServer(server, timeoutMs = 30000) {
+async function waitForServer(server, timeoutMs = 60000) {
   let serverExit = null;
   server.once("exit", (code) => {
     serverExit = code;
@@ -65,9 +61,6 @@ async function waitForServer(server, timeoutMs = 30000) {
         `preview server died before ready (exit ${serverExit}); stderr: ${server.stderrTail || "(empty)"}`,
       );
     }
-    // Gate on our own child's banner, not just the port probe: with
-    // --strictPort a foreign server on the port would answer the probe
-    // while our vite is still about to die with EADDRINUSE.
     // eslint-disable-next-line no-control-regex -- stripping ANSI color codes is the point
     const banner = server.stdoutTail.replace(/\x1b\[[0-9;]*m/g, "");
     if (!/Local:\s+http/.test(banner)) {
@@ -86,21 +79,14 @@ async function waitForServer(server, timeoutMs = 30000) {
 }
 
 async function capture(browser, name, viewport, isMobile) {
-  const context = await browser.newContext({
-    viewport,
-    isMobile,
-    hasTouch: isMobile,
-    deviceScaleFactor: 1,
-  });
+  const context = await browser.newContext({ viewport, isMobile, hasTouch: isMobile, deviceScaleFactor: 1 });
   await context.route("**/api/trending", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixture) }),
   );
   const page = await context.newPage();
-  await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 30000 });
-  // Let GSAP entrance animations + lazy sections settle before capturing.
-  await page.waitForTimeout(1500);
-  // Scroll through the page so ScrollTrigger reveals fire (full-page
-  // capture alone does not trigger them), then return to the top.
+  await page.goto(baseURL, { waitUntil: "networkidle", timeout: 60000 });
+  await page.waitForTimeout(1200);
+  // Walk the page so every Reveal arms and reveals, then return to the top.
   await page.evaluate(async () => {
     const step = () => window.innerHeight * 0.8;
     for (let y = 0; y < document.body.scrollHeight; y += step()) {
@@ -126,8 +112,6 @@ try {
   await capture(browser, "390x844", { width: 390, height: 844 }, true);
 } finally {
   if (browser) await browser.close().catch(() => {});
-  // Kill the whole tree: on Windows the preview runs under cmd/npx, and
-  // killing only the wrapper leaves the vite grandchild holding the port.
   if (process.platform === "win32") {
     try {
       execFileSync("taskkill", ["/pid", String(server.pid), "/t", "/f"], { stdio: "ignore" });
@@ -136,7 +120,7 @@ try {
     }
   } else {
     try {
-      process.kill(-server.pid, "SIGTERM"); // process group (detached spawn)
+      process.kill(-server.pid, "SIGTERM");
     } catch {
       server.kill("SIGTERM");
     }

@@ -1,5 +1,11 @@
 name: CI
 
+# Final job set after the cutover (one toolchain, root SvelteKit + Node backend):
+#   lint, typecheck, test-backend, test-frontend, build, bundle-budget,
+#   e2e-smoke (commit 104), security (commit 105).
+# Nothing from the pre-cutover gate set was dropped: backend 74 tests, the
+# SvelteKit suite, svelte-check --fail-on-warnings, the production build and the
+# gzip budgets all still run. scripts/preflight.mjs mirrors this list.
 on:
   push:
     branches: [main, "lean-down/**"]
@@ -35,12 +41,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            apps/web/package-lock.json
       - run: npm ci
-      - run: npm --prefix apps/web ci
-      - run: npm run check:web
+      - run: npm run typecheck
 
   test-backend:
     runs-on: ubuntu-latest
@@ -52,7 +54,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:backend
+      - run: npm run test-backend
 
   test-frontend:
     runs-on: ubuntu-latest
@@ -63,13 +65,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            apps/web/package-lock.json
       - run: npm ci
-      - run: npm --prefix apps/web ci
-      - run: npm run test:frontend
-      - run: npm run test:web
+      - run: npm run test-frontend
 
   build:
     runs-on: ubuntu-latest
@@ -80,13 +77,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            apps/web/package-lock.json
       - run: npm ci
-      - run: npm --prefix apps/web ci
       - run: npm run build
-      - run: npm run build:web
 
   bundle-budget:
     runs-on: ubuntu-latest
@@ -99,4 +91,50 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: node scripts/measure.mjs --budgets budgets.json
+      - run: npm run bundle-budget
+
+  e2e-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      # Intercepted /api/trending fixture: no Supabase, Redis or cron secret.
+      - run: npm run e2e-smoke
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: e2e-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # gitleaks scans history, so the job needs more than the merge commit.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: gitleaks (pinned release)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          chmod +x "$RUNNER_TEMP/gitleaks"
+          echo "GITLEAKS_BIN=$RUNNER_TEMP/gitleaks" >> "$GITHUB_ENV"
+      # npm audit --audit-level=high semantics, with per-advisory acceptance
+      # recorded in scripts/security.mjs, plus the gitleaks scan.
+      - run: npm run security
+
