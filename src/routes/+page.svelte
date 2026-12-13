@@ -22,7 +22,7 @@
 
   const data = createBookData();
 
-  // Home board filters are URL state (?q=&sort=&src=&genre=): shareable,
+  // Home board filters are URL state (?q=&sort=&src=&genre=&watch=): shareable,
   // reload-safe, and untouched by the 60s poll, which only replaces book data.
   // Debounced search replaces the current history entry; discrete toggles
   // push a new one. Unrelated params ride along via serialize's base.
@@ -80,6 +80,7 @@
       booktokph={data.booktokph}
       phbookclub={data.phbookclub}
       goodreads={data.goodreads}
+      fullFeed={data.fullFeed}
       status={data.status}
       mode={data.mode}
       error={data.error}
@@ -91,6 +92,7 @@
       onToggleSource={(key) =>
         updateBoardFilters({ ...boardFilters, sources: toggleBoardSource(boardFilters.sources, key) }, "push")}
       onGenreChange={(genre) => updateBoardFilters({ ...boardFilters, genre }, "push")}
+      onToggleWatch={(watch) => updateBoardFilters({ ...boardFilters, watch }, "push")}
       onClearFilters={() => updateBoardFilters({ ...DEFAULT_BOARD_FILTERS, sources: [] }, "push")}
     />
   </SectionBoundary>

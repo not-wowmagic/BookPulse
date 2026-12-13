@@ -1,5 +1,6 @@
-// Pure board filter/sort contract for the home trending boards (Phase 10).
-// URL state is the source of truth on home: ?q=&sort=&src=&genre= round-trips
+// Pure board filter/sort contract for the home trending boards (Phase 10,
+// watchlist param added Phase 11/147).
+// URL state is the source of truth on home: ?q=&sort=&src=&genre=&watch= round-trips
 // through parseBoardFilters/serializeBoardFilters; unknown values degrade to
 // the default filter instead of erroring. The default (board order, no q,
 // every platform, no genre) reproduces the pre-PR board content and order:
@@ -18,6 +19,13 @@ export interface BoardFilters {
   sources: PlatformKey[];
   /** Exact genre label from the feed (matching is normalized), or null. */
   genre: string | null;
+  /**
+   * Watchlist-only view (?watch=1, Phase 11). Optional so pre-existing filter
+   * literals stay valid; undefined means off. When on, only books whose
+   * canonicalKey is in the saved set supplied to the filter functions match:
+   * the saved set is read before any ordering, so ordering rules are unchanged.
+   */
+  watch?: boolean;
 }
 
 export const DEFAULT_BOARD_FILTERS: BoardFilters = Object.freeze({
@@ -25,6 +33,7 @@ export const DEFAULT_BOARD_FILTERS: BoardFilters = Object.freeze({
   sort: "board",
   sources: [] as PlatformKey[],
   genre: null,
+  watch: false,
 });
 
 const SORT_VALUES: readonly BoardSort[] = ["board", "score", "mentions", "momentum", "recent"];
@@ -38,7 +47,7 @@ const SOURCE_ALIASES: Readonly<Record<string, PlatformKey>> = Object.freeze({
   goodreads: "goodreads",
 });
 
-const MANAGED_PARAMS = ["q", "sort", "src", "genre"] as const;
+const MANAGED_PARAMS = ["q", "sort", "src", "genre", "watch"] as const;
 
 /** Search normalization: strip angle brackets/controls, drop diacritics, fold case, collapse spaces. */
 export function normalizeSearchText(value: unknown): string {
@@ -79,12 +88,14 @@ export function parseBoardFilters(input: URLSearchParams | string): BoardFilters
     : "board";
   const srcValues = params.getAll("src").flatMap((value) => value.split(","));
   const genreText = collapseSpaces(sanitize(params.get("genre") ?? ""));
+  const watchRaw = (params.get("watch") ?? "").trim().toLowerCase();
 
   return {
     q,
     sort,
     sources: canonicalSources(srcValues),
     genre: genreText.length > 0 ? genreText : null,
+    watch: watchRaw === "1" || watchRaw === "true",
   };
 }
 
@@ -117,6 +128,7 @@ export function serializeBoardFilters(
   if (sources.length > 0) pairs.push(["src", sources.join(",")]);
   const genre = filters.genre ? collapseSpaces(sanitize(filters.genre)) : "";
   if (genre.length > 0) pairs.push(["genre", genre]);
+  if (filters.watch) pairs.push(["watch", "1"]);
 
   const parts: string[] = [];
   for (const [key, value] of params) parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
@@ -133,7 +145,8 @@ export function isDefaultBoardFilters(filters: BoardFilters): boolean {
     collapseSpaces(sanitize(filters.q ?? "")) === "" &&
     (filters.sort === undefined || filters.sort === "board") &&
     canonicalSources(filters.sources ?? []).length === 0 &&
-    !filters.genre
+    !filters.genre &&
+    !filters.watch
   );
 }
 
@@ -168,13 +181,44 @@ export function bookMatchesGenre(book: TrendingBook, genre: string | null): bool
   return normalizeSearchText(book.genre) === normalizeSearchText(genre);
 }
 
-/** q + genre match for one book (platform selection is per-board, see applyBoardFilters). */
-export function boardMatches(book: TrendingBook, filters: BoardFilters): boolean {
+/** q + genre (+ watchlist, when active) match for one book. */
+export function boardMatches(
+  book: TrendingBook,
+  filters: BoardFilters,
+  savedKeys?: ReadonlySet<string> | Iterable<string>,
+): boolean {
+  if (filters.watch) {
+    const saved = savedKeys instanceof Set ? savedKeys : new Set(savedKeys ?? []);
+    if (!saved.has(book.canonicalKey)) return false;
+  }
   return bookMatchesSearch(book, filters.q) && bookMatchesGenre(book, filters.genre);
 }
 
-export function filterBoardBooks(books: TrendingBook[], filters: BoardFilters): TrendingBook[] {
-  return books.filter((book) => boardMatches(book, filters));
+export function filterBoardBooks(
+  books: TrendingBook[],
+  filters: BoardFilters,
+  savedKeys?: ReadonlySet<string> | Iterable<string>,
+): TrendingBook[] {
+  const saved = filters.watch ? (savedKeys instanceof Set ? savedKeys : new Set(savedKeys ?? [])) : undefined;
+  return books.filter((book) => boardMatches(book, filters, saved));
+}
+
+/**
+ * Saved titles that are present in `books`, in feed order, deduped by key.
+ * Books absent from the feed never appear here: the watchlist keeps them
+ * saved and counted, but no row (and no fabricated score) is invented (147).
+ */
+export function watchlistPresentInFeed<T extends { canonicalKey: string }>(
+  books: T[],
+  savedKeys: Iterable<string>,
+): T[] {
+  const saved = new Set(savedKeys);
+  const seen = new Set<string>();
+  return books.filter((book) => {
+    if (!saved.has(book.canonicalKey) || seen.has(book.canonicalKey)) return false;
+    seen.add(book.canonicalKey);
+    return true;
+  });
 }
 
 /** Legacy board score: PlatformBoard's (trendScore || velocityScore || 0). */
@@ -226,16 +270,22 @@ export function sortBoardBooks(books: TrendingBook[], sort: BoardSort): Trending
   return copy;
 }
 
-/** Apply composed q/genre/src/sort filters to the three board lists. */
+/**
+ * Apply composed q/genre/src/sort filters to the three board lists. When
+ * `filters.watch` is on, the saved set narrows each board first (inside
+ * filterBoardBooks) and the chosen sort then orders what remains.
+ */
 export function applyBoardFilters(
   boards: Record<PlatformKey, TrendingBook[]>,
   filters: BoardFilters,
+  savedKeys?: ReadonlySet<string> | Iterable<string>,
 ): Record<PlatformKey, TrendingBook[]> {
   const visible = new Set(visiblePlatforms(filters));
+  const saved = filters.watch ? (savedKeys instanceof Set ? savedKeys : new Set(savedKeys ?? [])) : undefined;
   const applied = {} as Record<PlatformKey, TrendingBook[]>;
   for (const key of PLATFORM_ORDER) {
     applied[key] = visible.has(key)
-      ? sortBoardBooks(filterBoardBooks(boards[key] ?? [], filters), filters.sort)
+      ? sortBoardBooks(filterBoardBooks(boards[key] ?? [], filters, saved), filters.sort)
       : [];
   }
   return applied;
@@ -256,7 +306,7 @@ export function derivedGenres(books: TrendingBook[]): string[] {
 }
 
 export interface ActiveFilterLabel {
-  key: "q" | "sort" | "sources" | "genre";
+  key: "q" | "sort" | "sources" | "genre" | "watch";
   label: string;
 }
 
@@ -293,7 +343,9 @@ export function describeBoardEmptyState(filters: BoardFilters): BoardEmptyState 
       ? "Try removing the genre."
       : keys.has("sources")
         ? "Try removing the platform filter."
-        : "Try clearing the filters.";
+        : keys.has("watch")
+          ? "Try removing the watchlist filter."
+          : "Try clearing the filters.";
   return { labels, suggestion };
 }
 
@@ -310,5 +362,6 @@ export function describeActiveBoardFilters(filters: BoardFilters): ActiveFilterL
     labels.push({ key: "sources", label: sources.map((key) => PLATFORM_CONFIG[key].label).join(", ") });
   }
   if (filters.genre) labels.push({ key: "genre", label: `Genre: ${filters.genre}` });
+  if (filters.watch) labels.push({ key: "watch", label: "Watchlist only" });
   return labels;
 }

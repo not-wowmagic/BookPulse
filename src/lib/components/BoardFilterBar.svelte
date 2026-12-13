@@ -18,9 +18,11 @@
     onSortChange,
     onToggleSource,
     onGenreChange,
+    onToggleWatch,
     onClearFilters,
     shownCount,
     totalCount,
+    watchCount,
   }: {
     filters: BoardFilters;
     platformCounts?: Partial<Record<PlatformKey, number>>;
@@ -29,9 +31,11 @@
     onSortChange?: (sort: BoardSort) => void;
     onToggleSource?: (key: PlatformKey) => void;
     onGenreChange?: (genre: string | null) => void;
+    onToggleWatch?: (watch: boolean) => void;
     onClearFilters?: () => void;
     shownCount?: number;
     totalCount?: number;
+    watchCount?: number;
   } = $props();
 
   const hasActiveFilters = $derived(!isDefaultBoardFilters(filters));
@@ -248,6 +252,35 @@
       {filters.sources.length === 0
         ? "No platform selected shows all three boards."
         : "Selected platforms only."}
+    </p>
+  </div>
+
+  <div class="mt-5">
+    <span
+      id="board-watch-label"
+      class="font-data text-micro text-white/60 uppercase tracking-eyebrow block mb-2"
+    >
+      Saved titles
+    </span>
+    <div role="group" aria-labelledby="board-watch-label" aria-label="Filter by watchlist">
+      <button
+        type="button"
+        aria-pressed={filters.watch === true}
+        aria-label={filters.watch
+          ? `Show all titles, ${watchCount ?? 0} saved`
+          : `Show only your watchlist, ${watchCount ?? 0} saved`}
+        onclick={() => onToggleWatch?.(filters.watch !== true)}
+        class="vibe-pill min-h-11 {filters.watch ? 'vibe-pill--active' : ''}"
+      >
+        <Icon name="bookmark" size={12} fill={filters.watch ? "currentColor" : "none"} />
+        Watchlist only
+        {#if typeof watchCount === "number"}
+          <span class="tabular-nums">({watchCount})</span>
+        {/if}
+      </button>
+    </div>
+    <p class="font-data text-micro text-white/50 mt-2">
+      Bookmark a title to save it here. Saved titles stay on this device.
     </p>
   </div>
 

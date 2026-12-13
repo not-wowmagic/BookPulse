@@ -47,7 +47,7 @@ function book(partial: Partial<TrendingBook>): TrendingBook {
   };
 }
 
-const EMPTY: BoardFilters = { q: "", sort: "board", sources: [], genre: null };
+const EMPTY: BoardFilters = { q: "", sort: "board", sources: [], genre: null, watch: false };
 
 describe("board-filters URL contract", () => {
   it("parses the empty/default URL to the default filters", () => {
@@ -66,6 +66,7 @@ describe("board-filters URL contract", () => {
       sort: "mentions",
       sources: ["booktokph", "goodreads"],
       genre: "Fantasy fiction",
+      watch: false,
     });
     const serialized = serializeBoardFilters(filters);
     expect(serialized).toContain("q=Fourth%20Wing");
@@ -232,11 +233,11 @@ describe("board-filters URL weird input (143)", () => {
   it("round-trips a matrix of canonical filters and is serialization-idempotent", () => {
     const cases: BoardFilters[] = [
       EMPTY,
-      { q: "fourth wing", sort: "board", sources: [], genre: null },
-      { q: "", sort: "score", sources: [], genre: null },
-      { q: "José", sort: "momentum", sources: ["phbookclub"], genre: "Fantasy fiction" },
-      { q: "a b", sort: "recent", sources: ["booktokph", "goodreads"], genre: null },
-      { q: "", sort: "mentions", sources: [], genre: "Romance" },
+      { q: "fourth wing", sort: "board", sources: [], genre: null, watch: false },
+      { q: "", sort: "score", sources: [], genre: null, watch: false },
+      { q: "José", sort: "momentum", sources: ["phbookclub"], genre: "Fantasy fiction", watch: false },
+      { q: "a b", sort: "recent", sources: ["booktokph", "goodreads"], genre: null, watch: false },
+      { q: "", sort: "mentions", sources: [], genre: "Romance", watch: false },
     ];
     for (const filters of cases) {
       const once = serializeBoardFilters(filters);
