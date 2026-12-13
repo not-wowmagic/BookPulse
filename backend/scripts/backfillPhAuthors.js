@@ -46,9 +46,19 @@ export async function runBackfill({ env = process.env, dryRun = false, createCli
   // predicate ingest uses, so variant spellings ("F. Sionil Jose"
   // unaccented, casing differences) are flagged too; each distinct DB
   // spelling updates by itself.
-  const { data: bookRows, error: selectError } = await supabase.from("books").select("author");
-  if (selectError) {
-    throw new Error(`backfillPhAuthors failed: ${selectError.message}`);
+  // Paginated like getFirstSeenBySource: a single PostgREST response is
+  // capped, and authors past the cap would be silently missed.
+  const bookRows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: page, error: selectError } = await supabase
+      .from("books")
+      .select("author")
+      .range(from, from + 999);
+    if (selectError) {
+      throw new Error(`backfillPhAuthors failed: ${selectError.message}`);
+    }
+    bookRows.push(...(page || []));
+    if (!page || page.length < 1000) break;
   }
   const dbPlanned = [
     ...new Set((bookRows || []).map((row) => String(row?.author || "").trim()).filter(Boolean)),

@@ -311,6 +311,7 @@ test("sol-loop S2: backfill fetches DB authors and flags normalized matches by e
       const q = {
         select() { if (!op) op = "select"; return q; },
         update() { op = "update"; return q; },
+        range() { return q; },
         in(_col, vals) { state.inList = vals; return q; },
         then(onF, onR) {
           const data = op === "update" ? (state.inList || []).map((a) => ({ author: a })) : authors.map((a) => ({ author: a }));
