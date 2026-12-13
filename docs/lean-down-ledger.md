@@ -567,3 +567,13 @@ should + 6 nit, round 2 APPROVE with 2 nit, round 3 APPROVE), all findings fixed
 and e41aea1. The PR head after the docs commits is cd8338c, where the same eight jobs are green again on
 push 49050592465 and pull_request 49050596125. PR opened unmerged per phase instructions.
 
+## PR 7 (Phase 7, commits 109-122)
+
+Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replace fake UI fields with real, traceable data (data-honesty law, section 7): every field traces to exactly one source, unknown hides. Same hash convention: filled in following commit.
+
+| # | Hash | Commit | Gate |
+|---|------|--------|------|
+| 109 | pending | feat(lean-down): migration books.is_ph_author + genre, additive and reversible | PASS — honestFields migration test green via heavy gate (see below) |
+
+109 details: `supabase/migrations/202608270002_phase7_honest_fields.sql` adds `books.is_ph_author boolean not null default false` and `books.genre text` (null default) plus `idx_source_mentions_key_source_captured` for the 114 earliest-capture read. Reverse is documented in the migration header (drop both columns and the index); the up migration contains no drop. No DB was contacted (no credentials in this checkout).
+
