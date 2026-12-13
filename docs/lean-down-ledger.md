@@ -691,5 +691,6 @@ Frozen decisions (127): (1) Load strategy = SvelteKit server load (`+page.server
 |---|------|--------|------|
 | 127 | 1d1a36e | feat(lean-down): book detail route /book/[key] server load + OG from real fields (127) | PASS — typecheck 0/0, load+types tests 9/9 light (see below) |
 | 128 | 5ac0b51 | feat(lean-down): detail header, large cover, genre/vibe/PH only when real (128) | PASS — header tests 4/4 (see below) |
-| 129 | (this commit) | feat(lean-down): score block, signed deltas + fixed slots for nulls (129) | PASS — score tests (see below) |
+| 129 | ed616e6 | feat(lean-down): score block, signed deltas + fixed slots for nulls (129) | PASS — score tests 3/3 (see below) |
+| 130 | (this commit) | feat(lean-down): source breakdown bars from snapshot field (130) | PASS — breakdown tests (see below) |
 

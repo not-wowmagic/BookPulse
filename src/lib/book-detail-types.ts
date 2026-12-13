@@ -46,3 +46,28 @@ export const SOURCE_DISPLAY_LABELS: Readonly<Record<string, string>> = Object.fr
 export function sourceDisplayLabel(source: string): string {
   return SOURCE_DISPLAY_LABELS[source] ?? source;
 }
+
+/** Platform order for series/breakdown rows: tracked sources first, then alpha. */
+export const SOURCE_ORDER: readonly string[] = ["tiktok", "reddit", "goodreads"];
+
+export function compareSources(a: string, b: string): number {
+  const ia = SOURCE_ORDER.indexOf(a);
+  const ib = SOURCE_ORDER.indexOf(b);
+  if (ia !== -1 || ib !== -1) {
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  }
+  return a.localeCompare(b);
+}
+
+/** Snapshot breakdown rows largest-first (platform order breaks ties); invalid values dropped. */
+export function sortedBreakdownEntries(
+  breakdown: Record<string, number> | null | undefined,
+): { source: string; label: string; value: number }[] {
+  if (!breakdown || typeof breakdown !== "object") return [];
+  return Object.entries(breakdown)
+    .filter(([source, value]) => source.length > 0 && Number.isFinite(Number(value)) && Number(value) >= 0)
+    .map(([source, value]) => ({ source, label: sourceDisplayLabel(source), value: Number(value) }))
+    .sort((a, b) => b.value - a.value || compareSources(a.source, b.source));
+}
