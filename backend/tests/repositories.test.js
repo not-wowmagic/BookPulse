@@ -36,6 +36,7 @@ function fakeSupabase(result) {
         eq(k, v) { calls.push(["eq", k, v]); return q; },
         in(k, v) { calls.push(["in", k, v]); return q; },
         order(k, opts) { calls.push(["order", k, opts]); return q; },
+        range(from, to) { calls.push(["range", from, to]); return q; },
         single: async () => { calls.push(["single"]); return result; },
         maybeSingle: async () => { calls.push(["maybeSingle"]); return result; },
         then(onF, onR) { return Promise.resolve(result).then(onF, onR); },
@@ -142,6 +143,8 @@ test("getFirstSeenBySource queries earliest captures per canonical key and sourc
   assert.deepEqual(q.calls[0], ["select", "canonical_key, source, captured_at", undefined]);
   assert.deepEqual(q.calls[1], ["in", "canonical_key", ["a::b"]]);
   assert.deepEqual(q.calls[2], ["order", "captured_at", { ascending: true }]);
+  assert.deepEqual(q.calls[3], ["order", "id", { ascending: true }]);
+  assert.deepEqual(q.calls[4], ["range", 0, 999]);
   assert.deepEqual(await getFirstSeenBySource(supabase, []), new Map());
 });
 

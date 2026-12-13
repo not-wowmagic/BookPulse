@@ -7,9 +7,10 @@
 -- Reverse (down), run manually if this migration must be undone:
 --   alter table books drop column if exists is_ph_author;
 --   alter table books drop column if exists genre;
---   drop index if exists idx_source_mentions_key_source_captured;
 -- The drop statements above are documentation of the reverse, not part
--- of the up migration.
+-- of the up migration. (No index: source_mentions already has the
+-- (canonical_key, source, captured_at) unique index from
+-- 202608270001, which serves the earliest-capture read.)
 
 alter table books
   add column if not exists is_ph_author boolean not null default false;
@@ -21,7 +22,3 @@ comment on column books.is_ph_author is
   'Phase 7 (110): true only when the author is on the curated Filipino-author list (backend/data/phAuthors.js); default false.';
 comment on column books.genre is
   'Phase 7 (111): first normalized OpenLibrary subject persisted at ingest; null when no subject was returned.';
-
--- Supports the earliest-capture-per-source read for firstSeenBySource (114).
-create index if not exists idx_source_mentions_key_source_captured
-  on source_mentions (canonical_key, source, captured_at asc);

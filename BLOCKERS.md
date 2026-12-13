@@ -114,3 +114,7 @@ workaround chosen, remainder for user. Entries are appended, never rewritten.
 - Remainder for user/owner: apply `supabase/migrations/202608270002_phase7_honest_fields.sql`,
   then run `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node backend/scripts/backfillPhAuthors.js`
   (without `--dry-run`) against the production project to flag pre-existing rows.
+- Ordering (sol-loop S5): apply the migration BEFORE deploying/merging this code.
+  `upsertBooks` now always sends `genre` and `is_ph_author`, so a deploy-before-migration
+  order fails every cron ingest against the old schema (previous snapshot preserved, runs
+  marked failed) until 109 lands. Sequence: migration first, then deploy, then backfill.

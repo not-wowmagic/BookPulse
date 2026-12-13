@@ -7,7 +7,8 @@ import { extractGenre, normalizeGenreSubject } from "../pipeline/openLibrary/loo
 import { resolveOpenLibraryMetadata } from "../pipeline/openLibrary.js";
 import { normalizeBookForReadModel } from "../pipeline/ingestRun.js";
 import { deriveIsTrending } from "../core/trendingFlag.js";
-import { earliestCapturesBySource, firstSeenBySourceFor, mergeEarliestCaptures } from "../core/firstSeen.js";
+import { earliestCapturesBySource, mergeEarliestCaptures } from "../core/firstSeen.js";
+import { getFirstSeenBySource } from "../repository/trendingRepository.js";
 import { deriveVibe } from "../core/vibe.js";
 import { buildTrendingResponse } from "../../api/trending.js";
 import { buildBuySearchUrls } from "../core/buySearchUrls.js";
@@ -26,7 +27,8 @@ test("109 migration: additive is_ph_author/genre columns with safe defaults, doc
     .join("\n");
   assert.match(upLines, /add column if not exists is_ph_author boolean not null default false/);
   assert.match(upLines, /add column if not exists genre text/);
-  assert.match(upLines, /create index if not exists idx_source_mentions_key_source_captured/);
+  // No duplicate index: 202608270001 already indexes (canonical_key, source, captured_at).
+  assert.doesNotMatch(upLines, /create index/i);
   assert.doesNotMatch(upLines, /drop\s+(column|table)/i);
   // Reverse is documented in the header.
   assert.match(sql, /alter table books drop column if exists is_ph_author/);
@@ -155,8 +157,8 @@ test("113 isTrending: score>=80 AND change>0, boundaries pinned, null change nev
 });
 
 test("114 firstSeenBySource: 0 sources null, 1 source earliest, 2+ sources earliest per source", () => {
-  assert.equal(firstSeenBySourceFor([], "a::b"), null);
-  assert.equal(firstSeenBySourceFor(null, "a::b"), null);
+  assert.equal(earliestCapturesBySource([]).get("a::b") || null, null);
+  assert.equal(earliestCapturesBySource(null).get("a::b") || null, null);
   const rows = [
     { canonical_key: "a::b", source: "reddit", captured_at: "2026-01-05T00:00:00.000Z" },
     { canonical_key: "a::b", source: "reddit", captured_at: "2026-01-01T00:00:00.000Z" },
@@ -164,9 +166,10 @@ test("114 firstSeenBySource: 0 sources null, 1 source earliest, 2+ sources earli
     { canonical_key: "a::b", source: "tiktok", captured_at: "not-a-date" },
     { canonical_key: "c::d", source: "goodreads", captured_at: "2026-02-01T00:00:00.000Z" },
   ];
-  assert.deepEqual(firstSeenBySourceFor(rows, "a::b"), { reddit: "2026-01-01T00:00:00.000Z", tiktok: "2026-01-03T00:00:00.000Z" });
-  assert.deepEqual(firstSeenBySourceFor(rows, "c::d"), { goodreads: "2026-02-01T00:00:00.000Z" });
-  assert.equal(firstSeenBySourceFor(rows, "missing::key"), null);
+  const shaped = earliestCapturesBySource(rows);
+  assert.deepEqual(shaped.get("a::b"), { reddit: "2026-01-01T00:00:00.000Z", tiktok: "2026-01-03T00:00:00.000Z" });
+  assert.deepEqual(shaped.get("c::d"), { goodreads: "2026-02-01T00:00:00.000Z" });
+  assert.equal(shaped.get("missing::key") || null, null);
   // Historical + current merge keeps the earliest of each source.
   const merged = mergeEarliestCaptures(
     earliestCapturesBySource(rows),
@@ -260,4 +263,69 @@ test("117 contract matrix: every honest field present-when-real, null/false-when
   assert.equal(absent.isTrending, false);
   assert.equal(absent.firstSeenBySource, null);
   assert.ok(absent.buySearchUrls.shopee.startsWith("https://shopee.ph/search?keyword="));
+});
+
+// Sol-loop S1: a result set larger than one capped page must still yield
+// every source's earliest capture, not just the oldest 1000 rows.
+test("sol-loop S1: getFirstSeenBySource paginates past a 1000-row response cap", async () => {
+  const base = Date.parse("2026-01-01T00:00:00.000Z");
+  const rows = [];
+  for (let i = 0; i < 1500; i += 1) {
+    rows.push({ id: i + 1, canonical_key: "a::b", source: "reddit", captured_at: new Date(base + i * 60_000).toISOString() });
+  }
+  for (let i = 0; i < 5; i += 1) {
+    rows.push({ id: 1501 + i, canonical_key: "a::b", source: "tiktok", captured_at: new Date(base + (2000 + i) * 60_000).toISOString() });
+  }
+  const ranges = [];
+  const supabase = {
+    from() {
+      let range = null;
+      const q = {
+        select: () => q,
+        in: () => q,
+        order: () => q,
+        range(from, to) { range = [from, to]; ranges.push(range); return q; },
+        then(onF, onR) {
+          const sorted = [...rows].sort((a, b) => Date.parse(a.captured_at) - Date.parse(b.captured_at) || a.id - b.id);
+          const data = range ? sorted.slice(range[0], range[1] + 1) : sorted;
+          return Promise.resolve({ data, error: null }).then(onF, onR);
+        },
+      };
+      return q;
+    },
+  };
+  const out = await getFirstSeenBySource(supabase, ["a::b"]);
+  assert.equal(out.get("a::b").reddit, new Date(base).toISOString());
+  assert.equal(out.get("a::b").tiktok, new Date(base + 2000 * 60_000).toISOString());
+  assert.deepEqual(ranges, [[0, 999], [1000, 1999]]);
+});
+
+// Sol-loop S2: backfill flags DB author spellings via the normalized
+// predicate, updating by the DB-exact strings.
+test("sol-loop S2: backfill fetches DB authors and flags normalized matches by exact spelling", async () => {
+  const authors = ["F. Sionil Jose", "Rebecca Yarros", "f. sionil josé", "Budjette Tan"];
+  const state = { inList: null };
+  const client = {
+    from() {
+      let op = null;
+      const q = {
+        select() { if (!op) op = "select"; return q; },
+        update() { op = "update"; return q; },
+        in(_col, vals) { state.inList = vals; return q; },
+        then(onF, onR) {
+          const data = op === "update" ? (state.inList || []).map((a) => ({ author: a })) : authors.map((a) => ({ author: a }));
+          return Promise.resolve({ data, error: null }).then(onF, onR);
+        },
+      };
+      return q;
+    },
+  };
+  const result = await runBackfill({
+    env: { SUPABASE_URL: "https://example.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "svc" },
+    createClientImpl: async () => client,
+    logger: () => {},
+  });
+  assert.equal(result.dryRun, false);
+  assert.deepEqual(state.inList, ["Budjette Tan", "F. Sionil Jose", "f. sionil josé"]);
+  assert.equal(result.updated, 3);
 });

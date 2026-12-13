@@ -22,6 +22,7 @@ function fakeSupabase(previousPayload) {
         eq() { return this; },
         in() { return this; },
         order() { return this; },
+        range() { return this; },
         async single() {
           if (this.table === "ingest_runs" && this.op === "update") writes.finalized.push(this.row);
           return { data: this.table === "ingest_runs" ? { id: "run-1" } : { key: "trending:latest" }, error: null };

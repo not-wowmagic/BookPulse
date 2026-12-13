@@ -82,15 +82,28 @@ export async function insertSourceMentions(supabase, rows) {
 /**
  * Earliest capture per (book, source) from source_mentions history
  * (Phase 7, 114). Returns a canonicalKey -> {source: iso} map.
+ * Paginates with a stable (captured_at, id) order: PostgREST caps a
+ * single response, and an unpaged read would silently drop every
+ * capture past the cap, fabricating "first seen" from the current run.
  */
+const FIRST_SEEN_PAGE_SIZE = 1000;
+
 export async function getFirstSeenBySource(supabase, canonicalKeys) {
   if (!canonicalKeys?.length) return new Map();
-  const response = await supabase
-    .from("source_mentions")
-    .select("canonical_key, source, captured_at")
-    .in("canonical_key", canonicalKeys)
-    .order("captured_at", { ascending: true });
-  return earliestCapturesBySource(requireData("getFirstSeenBySource", response) || []);
+  const rows = [];
+  for (let from = 0; ; from += FIRST_SEEN_PAGE_SIZE) {
+    const response = await supabase
+      .from("source_mentions")
+      .select("canonical_key, source, captured_at")
+      .in("canonical_key", canonicalKeys)
+      .order("captured_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + FIRST_SEEN_PAGE_SIZE - 1);
+    const page = requireData("getFirstSeenBySource", response) || [];
+    rows.push(...page);
+    if (page.length < FIRST_SEEN_PAGE_SIZE) break;
+  }
+  return earliestCapturesBySource(rows);
 }
 
 export async function getPublishedTrendingReadModel(supabase) {

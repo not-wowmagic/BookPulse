@@ -27,11 +27,6 @@ export function earliestCapturesBySource(rows) {
   return byBook;
 }
 
-/** Plain-object firstSeenBySource for one book, or null when no captures. */
-export function firstSeenBySourceFor(rows, canonicalKey) {
-  return earliestCapturesBySource(rows).get(canonicalKey) || null;
-}
-
 /** Earliest-wins union of two canonicalKey -> {source: iso} maps. */
 export function mergeEarliestCaptures(primary, secondary) {
   const merged = new Map();

@@ -42,16 +42,33 @@ export async function runBackfill({ env = process.env, dryRun = false, createCli
     });
   const supabase = await makeClient();
 
+  // Match on the DB-exact author strings through the same normalized
+  // predicate ingest uses, so variant spellings ("F. Sionil Jose"
+  // unaccented, casing differences) are flagged too; each distinct DB
+  // spelling updates by itself.
+  const { data: bookRows, error: selectError } = await supabase.from("books").select("author");
+  if (selectError) {
+    throw new Error(`backfillPhAuthors failed: ${selectError.message}`);
+  }
+  const dbPlanned = [
+    ...new Set((bookRows || []).map((row) => String(row?.author || "").trim()).filter(Boolean)),
+  ]
+    .filter((author) => isPhilippineAuthor(author))
+    .sort();
+  if (dbPlanned.length === 0) {
+    return { dryRun: false, planned: dbPlanned, updated: 0 };
+  }
+
   const { data, error } = await supabase
     .from("books")
     .update({ is_ph_author: true })
-    .in("author", planned)
+    .in("author", dbPlanned)
     .select("canonical_key, author");
   if (error) {
     throw new Error(`backfillPhAuthors failed: ${error.message}`);
   }
   logger(`backfillPhAuthors: flagged ${data?.length || 0} book row(s)`);
-  return { dryRun: false, planned, updated: data?.length || 0 };
+  return { dryRun: false, planned: dbPlanned, updated: data?.length || 0 };
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
