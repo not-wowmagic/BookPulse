@@ -142,6 +142,25 @@ describe("BoardFilterBar search (137)", () => {
     expect(clear).toHaveBeenCalledTimes(1);
   });
 
+  it("143: a re-render with the same URL query (60s poll) does not reset the typed draft", async () => {
+    vi.useFakeTimers();
+    const onSearchChange = vi.fn<(q: string) => void>();
+    const view = render(BoardFilterBar, {
+      props: { filters: { ...DEFAULT_BOARD_FILTERS, q: "four" }, onSearchChange },
+    });
+    const input = screen.getByLabelText("Search title or author") as HTMLInputElement;
+    await fireEvent.input(input, { target: { value: "fourth" } });
+    // Poll refresh: parent re-renders with a fresh filters object parsed from
+    // the same URL (q still "four", debounce has not fired).
+    await view.rerender({ filters: { ...DEFAULT_BOARD_FILTERS, q: "four" }, onSearchChange });
+    expect(input.value).toBe("fourth");
+    await vi.advanceTimersByTimeAsync(250);
+    expect(onSearchChange).toHaveBeenCalledWith("fourth");
+    // External URL change (back button to ?q=trese) re-syncs the draft.
+    await view.rerender({ filters: { ...DEFAULT_BOARD_FILTERS, q: "trese" }, onSearchChange });
+    expect(input.value).toBe("trese");
+  });
+
   it("input and clear button are at least 44px targets", () => {
     renderBar({ q: "x" });
     const input = screen.getByLabelText("Search title or author");

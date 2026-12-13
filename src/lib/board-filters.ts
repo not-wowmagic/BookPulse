@@ -107,7 +107,12 @@ export function serializeBoardFilters(
   const pairs: [string, string][] = [];
   const q = collapseSpaces(sanitize(filters.q ?? ""));
   if (q.length > 0) pairs.push(["q", q]);
-  if (filters.sort && filters.sort !== "board") pairs.push(["sort", filters.sort]);
+  if (
+    filters.sort &&
+    filters.sort !== "board" &&
+    (SORT_VALUES as readonly string[]).includes(filters.sort)
+  )
+    pairs.push(["sort", filters.sort]);
   const sources = canonicalSources(filters.sources ?? []);
   if (sources.length > 0) pairs.push(["src", sources.join(",")]);
   const genre = filters.genre ? collapseSpaces(sanitize(filters.genre)) : "";

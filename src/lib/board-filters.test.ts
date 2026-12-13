@@ -219,6 +219,52 @@ describe("board-filters empty state (142)", () => {
   });
 });
 
+describe("board-filters URL weird input (143)", () => {
+  it("tolerates empty segments, bare keys, and duplicate params without error", () => {
+    expect(parseBoardFilters("?q=&&sort&&src=,,&genre=%20&")).toEqual(EMPTY);
+    expect(parseBoardFilters("q=first&q=second").q).toBe("first");
+    // tiktok + reddit + goodreads is the full set, which canonicalizes to unset.
+    expect(parseBoardFilters("src= tiktok , bogus ,GOODREADS&src=reddit").sources).toEqual([]);
+    expect(parseBoardFilters("sort=%20RECENT%20").sort).toBe("recent");
+    expect(parseBoardFilters("q=a+b%2Bc").q).toBe("a b+c");
+  });
+
+  it("round-trips a matrix of canonical filters and is serialization-idempotent", () => {
+    const cases: BoardFilters[] = [
+      EMPTY,
+      { q: "fourth wing", sort: "board", sources: [], genre: null },
+      { q: "", sort: "score", sources: [], genre: null },
+      { q: "José", sort: "momentum", sources: ["phbookclub"], genre: "Fantasy fiction" },
+      { q: "a b", sort: "recent", sources: ["booktokph", "goodreads"], genre: null },
+      { q: "", sort: "mentions", sources: [], genre: "Romance" },
+    ];
+    for (const filters of cases) {
+      const once = serializeBoardFilters(filters);
+      expect(parseBoardFilters(once)).toEqual(filters);
+      expect(serializeBoardFilters(parseBoardFilters(once))).toBe(once);
+    }
+  });
+
+  it("serializes an out-of-contract sort value as the default instead of echoing it", () => {
+    const bogus = { ...EMPTY, sort: "bogus" as never };
+    expect(serializeBoardFilters(bogus)).toBe("");
+    expect(parseBoardFilters(serializeBoardFilters(bogus))).toEqual(EMPTY);
+  });
+
+  it("genre matching folds diacritics and derived genres dedupe case-insensitively", () => {
+    const cafe = book({ id: "c", genre: "Café Society" });
+    expect(boardMatches(cafe, { ...EMPTY, genre: "cafe society" })).toBe(true);
+    const feed = [book({ id: "1", genre: "Romance" }), book({ id: "2", genre: "romance" })];
+    expect(derivedGenres(feed)).toEqual(["Romance"]);
+  });
+
+  it("empty-state helper with only a sort active names it but suggests clearing", () => {
+    const state = describeBoardEmptyState({ ...EMPTY, sort: "mentions" });
+    expect(state?.labels).toEqual([{ key: "sort", label: "Sort: Most mentions" }]);
+    expect(state?.suggestion).toBe("Try clearing the filters.");
+  });
+});
+
 describe("board-filters composition", () => {
   it("no filters equals the pre-PR fixture boards (content and legacy order)", () => {
     const applied = applyBoardFilters(boards, EMPTY);
