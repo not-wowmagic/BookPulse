@@ -693,5 +693,6 @@ Frozen decisions (127): (1) Load strategy = SvelteKit server load (`+page.server
 | 128 | 5ac0b51 | feat(lean-down): detail header, large cover, genre/vibe/PH only when real (128) | PASS — header tests 4/4 (see below) |
 | 129 | ed616e6 | feat(lean-down): score block, signed deltas + fixed slots for nulls (129) | PASS — score tests 3/3 (see below) |
 | 130 | 8f0dd4c | feat(lean-down): source breakdown bars from snapshot field (130) | PASS — breakdown tests 4/4 (see below) |
-| 131 | (this commit) | feat(lean-down): 7-day grouped SVG bars from shaped series, 30d toggle (131) | PASS — shaping TDD red→green + chart tests (see below) |
+| 131 | 1e5f5a5 | feat(lean-down): 7-day grouped SVG bars from shaped series, 30d toggle (131) | PASS — shaping TDD red→green + chart tests 10/10 (see below) |
+| 132 | (this commit) | feat(lean-down): chart aria summary + visually-hidden data table (132) | PASS — a11y tests (see below) |
 

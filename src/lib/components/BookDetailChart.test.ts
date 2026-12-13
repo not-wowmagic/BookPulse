@@ -20,8 +20,9 @@ describe("BookDetailChart", () => {
     });
     // Default window is the last 7 days: 7 dates x 2 sources.
     expect(container.querySelectorAll("svg rect")).toHaveLength(14);
-    expect(screen.getByText("BookTokPH")).toBeTruthy();
-    expect(screen.getByText("r/phbookclub")).toBeTruthy();
+    // Legend text plus (132) the hidden table header both carry the labels.
+    expect(screen.getAllByText("BookTokPH").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("r/phbookclub").length).toBeGreaterThan(0);
     expect(screen.getByRole("img").getAttribute("aria-label")).toContain("Trese");
   });
 
@@ -32,6 +33,31 @@ describe("BookDetailChart", () => {
     await fireEvent.click(screen.getByRole("button", { name: "30 days" }));
     expect(container.querySelectorAll("svg rect")).toHaveLength(60);
     expect(screen.getByRole("button", { name: "30 days" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("132: aria-label summarizes window + peak from the plotted values", () => {
+    render(BookDetailChart, {
+      props: { series: points(30), seriesStatus: "ok", seriesDays: 30, bookTitle: "Trese" },
+    });
+    const label = screen.getByRole("img").getAttribute("aria-label") ?? "";
+    // Last 7 days are Dec 24..30 (day index 23..29): tiktok peak 3000 on Dec 30.
+    expect(label).toContain("Dec 24");
+    expect(label).toContain("Dec 30");
+    expect(label).toContain("3,000");
+    expect(label).toContain("BookTokPH");
+  });
+
+  it("132: visually-hidden semantic table carries every plotted day/source/value", async () => {
+    const { container } = render(BookDetailChart, {
+      props: { series: points(30), seriesStatus: "ok", seriesDays: 30, bookTitle: "Trese" },
+    });
+    const table = screen.getByRole("table");
+    expect(table.querySelector("caption")?.textContent).toContain("Trese");
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(7);
+    expect(table.querySelectorAll("thead th")).toHaveLength(3);
+    expect(container.querySelector(".sr-only table")).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: "30 days" }));
+    expect(screen.getByRole("table").querySelectorAll("tbody tr")).toHaveLength(30);
   });
 
   it("131: no 30-day toggle when only a 7-day window was fetched", () => {

@@ -62,6 +62,33 @@
   function barHeight(value: number): number {
     return shaped.maxValue > 0 ? (value / shaped.maxValue) * plotH : 0;
   }
+
+  // Screen-reader summary from the same shaped values the bars plot: window,
+  // peak day/source, and the source list. The hidden table below is the full
+  // data fallback; neither invents a value the bars do not show.
+  const peak = $derived.by(() => {
+    let best = { value: -1, date: "", label: "" };
+    shaped.values.forEach((row, dateIndex) => {
+      row.forEach((value, sourceIndex) => {
+        if (value > best.value) {
+          best = {
+            value,
+            date: shaped.dates[dateIndex],
+            label: shaped.sources[sourceIndex]?.label ?? "",
+          };
+        }
+      });
+    });
+    return best;
+  });
+  const chartSummary = $derived(
+    shaped.insufficient
+      ? ""
+      : `Grouped daily mentions for ${bookTitle}, last ${windowDays} days ` +
+          `(${formatChartDate(shaped.dates[0])} to ${formatChartDate(shaped.dates[shaped.dates.length - 1])}). ` +
+          `Peak ${peak.value.toLocaleString("en-US")} mentions on ${formatChartDate(peak.date)} (${peak.label}). ` +
+          `Sources: ${shaped.sources.map((src) => src.label).join(", ")}.`,
+  );
 </script>
 
 <section class="bg-black section-bp !pt-0" aria-label="Daily mentions chart">
@@ -117,7 +144,7 @@
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             class="w-full h-auto"
             role="img"
-            aria-label={`Grouped daily mentions for ${bookTitle}, last ${windowDays} days, by source`}
+            aria-label={chartSummary}
           >
             {#each ticks as tick (tick.value)}
               <g>
@@ -171,6 +198,32 @@
               {/if}
             {/each}
           </svg>
+        </div>
+
+        <div class="sr-only">
+          <table>
+            <caption>
+              Daily mentions for {bookTitle} by source, last {windowDays} days
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                {#each shaped.sources as src (src.source)}
+                  <th scope="col">{src.label}</th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each shaped.dates as date, dateIndex (date)}
+                <tr>
+                  <th scope="row">{date}</th>
+                  {#each shaped.sources as src, sourceIndex (src.source)}
+                    <td>{shaped.values[dateIndex][sourceIndex].toLocaleString("en-US")}</td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
         </div>
       {/if}
     </Reveal>
