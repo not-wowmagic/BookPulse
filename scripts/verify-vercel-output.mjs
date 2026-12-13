@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(import.meta.url), "..", "..");
-const API_ROUTES = ["/api/trending", "/api/health", "/api/cron/ingest", "/api/admin/cover-override"];
+const API_ROUTES = ["/api/trending", "/api/health", "/api/book", "/api/cron/ingest", "/api/admin/cover-override"];
 
 export function verifyVercelOutput() {
   const problems = [];
