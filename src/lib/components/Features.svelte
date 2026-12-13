@@ -90,17 +90,17 @@
                 </div>
 
                 <div class="grid grid-cols-3 gap-3 mb-5">
-                  <div class="bg-paper px-3 py-2.5 rounded-icon">
+                  <div class="bg-paper px-1.5 sm:px-3 py-2.5 rounded-icon">
                     <p class="font-data text-xl font-bold text-signal tabular-nums">#{activeBookIdx + 1}</p>
-                    <p class="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Rank</p>
+                    <p class="font-data text-micro text-black/70 uppercase tracking-normal mt-0.5">Rank</p>
                   </div>
-                  <div class="bg-paper px-3 py-2.5 rounded-icon">
+                  <div class="bg-paper px-1.5 sm:px-3 py-2.5 rounded-icon">
                     <p class="font-data text-xl font-bold tabular-nums">{book.velocity ?? ""}</p>
-                    <p class="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Velocity</p>
+                    <p class="font-data text-micro text-black/70 uppercase tracking-normal mt-0.5">Velocity</p>
                   </div>
-                  <div class="bg-paper px-3 py-2.5 rounded-icon">
+                  <div class="bg-paper px-1.5 sm:px-3 py-2.5 rounded-icon">
                     <p class="font-data text-xl font-bold tabular-nums">{book.trendScore}</p>
-                    <p class="font-data text-micro text-black/70 uppercase tracking-wider mt-0.5">Score</p>
+                    <p class="font-data text-micro text-black/70 uppercase tracking-normal mt-0.5">Score</p>
                   </div>
                 </div>
               </div>

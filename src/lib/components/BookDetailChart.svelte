@@ -35,7 +35,7 @@
 
   const WIDTH = 640;
   const HEIGHT = 260;
-  const PAD = { left: 76, right: 8, top: 12, bottom: 32 };
+  const PAD = { left: 88, right: 8, top: 12, bottom: 32 };
   const plotW = WIDTH - PAD.left - PAD.right;
   const plotH = HEIGHT - PAD.top - PAD.bottom;
 

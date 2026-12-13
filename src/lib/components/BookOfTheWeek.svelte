@@ -59,7 +59,7 @@
             </h2>
             <p class="font-drama text-xl md:text-2xl text-white/50 mb-6">by {topBook.author}</p>
 
-            <div class="flex items-center justify-center md:justify-start gap-6 mb-6">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 md:gap-6 mb-6">
               <div>
                 <span class="flex items-baseline whitespace-nowrap">
                   <span class="font-data text-3xl font-bold text-signal tabular-nums">

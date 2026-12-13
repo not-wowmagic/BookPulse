@@ -134,9 +134,20 @@ h1, h2, h3, h4, h5, h6 {
 @media (min-width: 768px) {
   .book-grid-v2 {
     display: grid;
-    grid-template-columns: 3.5rem 1fr 7rem 5rem 4.5rem 6rem 10rem;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 7rem 5rem 4.5rem 6rem 10rem;
     align-items: center;
     column-gap: 1rem;
+  }
+}
+
+/* Tablet range (768-1023px): the desktop tracks alone need 672px but the row
+   offers ~606px at 768px, clipping the status column and crushing the title
+   (Phase 12 five-width tour). Compressed tracks + tighter gaps leave the
+   title column ~166px at 768px; desktop tracks resume at 1024px. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .book-grid-v2 {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 5rem 3.5rem 3rem 4rem 6.5rem;
+    column-gap: 0.5rem;
   }
 }
 
