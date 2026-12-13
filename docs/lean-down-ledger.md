@@ -380,3 +380,158 @@ PR 5 proof: https://github.com/not-wowmagic/BookPulse/pull/20 (base lean-down/ph
 056 details: `backend/tests/http.test.js` first (6 tests, green on unmodified http.js: JSON success no-retry, 503 retry-then-success, 404 no-retry with HTTP error shape, network-error retries exhausted = retries+1 calls, non-JSON text parse / empty body {}, 429 exhausted status error). Refactor: `sleep` now exported once from core/http.js (byte-identical copy deleted from openLibrary.js), `bearerHeaders(token, extra)` exported from http.js and used by both Firecrawl calls in openLibrary.js and the source-adapter shared fetch, status-error construction extracted as `httpStatusError` (same message, .status, 400-char slice). Retryable statuses/backoff/jitter formula unchanged. Backend 36/36 post-refactor.
 
 055 details: `backend/tests/openLibrary.test.js` pins `resolveOpenLibraryMetadata` (sole export, openLibrary.js:647) through its public seam with fake cache/fetch/supabase: fresh hit (zero fetch calls), stale-but-usable (returns stale, background refresh rewrites cache to unresolved), miss via search cover_i HEAD, no-match unresolved, work-cover and ISBN fallbacks in order, HEAD 405 -> ranged GET, HEAD 404 not retried with GET and exhausts unresolved, fetch-failure unavailable shape (exact deepEqual), fetch-failure stale-fallback on expired cache, manual override (no search fetch, cache write, missing_metadata_log insert status manual_override). Ran BEFORE any openLibrary edit: backend 30/30 (19 baseline + 11 new) via heavy claim (plain-node heavy.cjs, cmd /c npm; Electron-exe claim spawn npm ENOENT as recorded in Phases 1-3). No production code changed.
+
+## PR 6 (Phase 6, commits 097-108)
+
+Base: `lean-down/phase-05-sveltekit` <- `lean-down/phase-06-cutover`. This phase deletes the legacy
+React app. Cutover exception 3.1 applies to 098 (flatten/delete), 099 (lockfile) and 100 (wiring); the
+commit bodies say so. Same hash convention as earlier phases: filled in by the following commit.
+
+| # | Hash | Commit | Gate |
+|---|------|--------|------|
+| 097 | f357667 | build(lean-down): point Vercel build/root config at the SvelteKit app | PASS - adapter-vercel build green locally, 115-entry output tree recorded (see below). Vercel preview impossible (cron). |
+| 098 | aeb010a | refactor(lean-down): flatten the SvelteKit app to the repo root, delete the React app (exception 3.1) | PASS - typecheck 0/0, frontend 28/28, backend 74/74, lint clean, build green, JS 61642 / CSS 9646 gzip |
+| 099 | 4b835b8 | chore(lean-down): regenerate one clean root lockfile, drop the React/GSAP deps (exception 3.1) | PASS - fresh npm install + npm ci (304 packages), zero react/gsap/lucide/terser/plugin-react entries, preflight 6 steps 68.9s |
+| 100 | 212ba41 | chore(lean-down): consolidate root scripts, CI jobs and preflight into the final gate set (exception 3.1) | PASS - preflight 6 steps 73.0s, no gate dropped (mapping below) |
+| 101 | 6b5f696 | docs(lean-down): rewrite README architecture for the SvelteKit root app | PASS - names/commands match the tree; env names only |
+| 102 | 748f268 | docs(lean-down): rewrite AGENTS.md architecture for SvelteKit, drop React/GSAP guidance | PASS - brand/palette/typography/radii/motion values kept verbatim |
+| 103 | 13dd2c6 | docs(lean-down): verify demo mode end-to-end on a local production preview | PASS - real routes behind a fake Supabase REST, 3 boards / 12 rows / 4 covers / 10 posters, 0 console errors, no 390px overflow |
+| 104 | 34c8265 | test(lean-down): add the e2e-smoke job, Playwright against the built preview | PASS - 2/2 local (18.6s), preflight 7 steps 70.7s, CI job uploads test-results always |
+| 105 | 147a618 | ci(lean-down): add the security job (audit with per-advisory acceptance + gitleaks) | PASS - 0 unaccepted high/critical, 1 accepted by id (BLOCKERS), gitleaks 155 commits no leaks |
+| 106 | 5222e33 | chore(lean-down): set bundle budgets at current + 15%, inside the section 8 ceilings | PASS - JS 61642 vs 70900, CSS 9639 vs 11100 |
+| 107 | 433d8e9 | ci(lean-down): prove the cron route in the built output, not just in a preview | PASS - build asserts 4 API routes in .vercel/output, preview health 200 / cron 401/405, local-equivalent evidence |
+| 108 | (this docs commit) | docs(lean-down): phase-6 measurement, cutover ledger, open PR 6 | PASS - final preflight 8 steps 67.8s (see below) |
+| fix | 13fb48d | fix(lean-down): scope Tailwind sources to the app, tighten the CSS budget | PASS - CSS 9639 -> 9398 gzip, captures unchanged, budget 10810 |
+
+097 details: root `vercel.json` pinned the build to the SvelteKit app before the flatten
+(`installCommand: npm ci && npm --prefix apps/web ci`, `buildCommand: npm --prefix apps/web run build`,
+`outputDirectory: apps/web/.vercel/output`), added the security headers that had been preview-only in
+Phase 5, and left the `*/15` cron block and the schema untouched. Local proof: adapter-vercel build
+green, output tree in `artifacts/phase6-097-vercel-output.txt` (115 entries: `functions/![-]/catchall.func`,
+`static/`, `config.json`). Vercel cannot build any commit of this repo while the Hobby cron limit
+rejects it (BLOCKERS entries 1 and 3), so 097 is proven locally and superseded at 098 by the root
+config: `framework: sveltekit`, `installCommand: npm ci`, same cron, same headers.
+
+098 details: tree move with `git mv` (apps/web/src -> src, static, svelte.config.js, vite.config.ts,
+tsconfig.json), legacy React deleted (src/App.jsx + 13 components/hooks/services, index.html,
+vite.config.js, vitest.config.js, the two JSX tests, public/ with its unreferenced icons sprite), apps/web
+removed entirely. `api/` stays the single backend implementation and is now reached through four
+SvelteKit routes (`src/routes/api/{health,trending,cron/ingest,admin/cover-override}/+server.ts`); the
+two Web-Response handlers are called directly, the two Node-style handlers get a 20-line req/res shim
+(`src/lib/server/node-handler.ts`). Runtime note: health/trending no longer declare `runtime: "edge"`,
+because mixed runtimes make adapter-vercel emit symlinked function bundles and this checkout cannot
+create symlinks (EPERM, no Developer Mode); they run on the app's `nodejs22.x` function, and restoring
+edge is one `export const config` per route once deployments are unblocked. `scripts/build.mjs` is
+`vite build` plus a Windows-only junction fallback for those per-route function links (no-op on Linux
+and CI). `scripts/measure.mjs` now reads `.svelte-kit/output/client`, `scripts/screenshots.mjs` captures
+the root app, eslint/.gitignore/CI point at the root toolchain. Backend tests no longer import the
+deleted `src/services/trendingApi.js`: the frontend-normalization assertions moved to
+`src/lib/trending-api.test.ts`, and a payload-level 4/4/4 source distribution test keeps the backend
+suite at 74 while the frontend suite grows to 28. Gates: typecheck 0 errors 0 warnings, frontend 28/28,
+backend 74/74, lint clean, build green, JS 61642 / CSS 9646 gzip.
+
+099 details: `node_modules` and `package-lock.json` deleted, `npm install` (1m, 304 packages) wrote a
+fresh lock, `npm ci` (21s, 304 packages) proved it installs clean. No react, react-dom, gsap,
+lucide-react, terser, @vitejs/plugin-react, @types/react, @types/react-dom, @testing-library/react or
+the React eslint plugins appear in package.json or the lock; a grep over shipped sources (src, scripts,
+backend, api) only matches the historical "React baseline" constant name in `scripts/measure.mjs`.
+Backend deps kept: @supabase/supabase-js, ioredis, zod; playwright/jsdom kept for tests and captures.
+Top-level deps at this commit: 3 runtime + 17 dev = 20. Preflight 6 steps PASSED in 68.9s.
+
+100 details: script names now match CI and preflight job names (`test-backend`, `test-frontend`), and
+the workflow header and preflight header document the final gate list: lint, typecheck, test-backend,
+test-frontend, build, bundle-budget, then e2e-smoke (104) and security (105). Nothing from the
+pre-cutover gate set was dropped: legacy lint -> lint, apps/web typecheck -> typecheck, legacy frontend
+4 tests -> superseded by test-frontend, apps/web 27 tests -> test-frontend (28), backend 74 ->
+test-backend (74), legacy build + apps/web build -> one production build, measure+budgets ->
+bundle-budget. Preflight PASSED 6 steps in 73.0s.
+
+103 details: production build served by `vite preview` with the real SvelteKit routes in front of a
+fake Supabase REST endpoint that returns the frozen demo snapshot (no page-level interception, so the
+app fetched through the actual server route). Endpoints: `/api/trending` 200 `{status:"ok",mode:"demo",
+books:11}`, `/api/health` 200 ok with the last completed run, `/api/cron/ingest` 401 without a secret
+and with a wrong bearer. Rendered at 1440x900 and 390x844: 3 boards, 12 rows, 4 cover images and 10
+poster fallbacks (three demo books given a local cover URL so both paths render), DEMO DATA banner,
+0 console errors, 0 page errors, `scrollWidth == innerWidth` at both widths. Warming state (zero rows
+from the fake REST) renders the warming banner plus three empty boards and no Book of the Week or
+convergence section; the only console entry is the browser's own 503 log for the poll. Evidence:
+`docs/phase6-demo-verification.md`, `artifacts/phase6-{demo,warming}-{1440x900,390x844}.png`.
+
+104 details: `playwright.config.ts` (chromium, projects desktop 1440x900 and mobile 390x844, trace and
+screenshot on failure, webServer = `npm run preview` on 4173) and `tests/e2e/smoke.spec.ts` (intercepts
+`/api/trending` with the frozen fixture, asserts three `role="table"` boards with their platform
+headings, 12 board rows, no horizontal overflow, and fails on any console or page error; attaches a
+full-page screenshot per project). CI job `e2e-smoke`: npm ci, `npx playwright install --with-deps
+chromium`, build, suite, `actions/upload-artifact` with `if: always()` so failures and UI PR runs keep
+`test-results/`; 15-minute timeout, no secrets, no network beyond the fixture. Local: 2 passed (18.6s,
+9.4s inside preflight). Preflight now 7 steps, PASSED in 70.7s.
+
+105 details: `scripts/security.mjs` is the gate and the CI job runs the same command. Audit: parses
+`npm audit --json`, fails on any high/critical advisory that is not accepted by GHSA id (acceptance is
+per advisory, so a new advisory in an accepted package still fails). Findings handled without --force:
+vitest 3.2.7 -> 5.1.2 (peers accept the installed vite 6.4.6 and jsdom) clears the two critical
+tinypool advisories and @vitest/mocker, frontend suite still 28/28; `overrides: { tar: ^8.1.8 }`
+clears the high transitive tar advisory coming through @vercel/nft, production build still green; one
+high stays accepted by id with its reason (@sveltejs/kit <3 form-data DoS, fix requires kit 3 + Vite 8
++ TypeScript 6, BLOCKERS entry 4). Secrets: gitleaks v8.30.1, pinned download in CI with
+`GITLEAKS_BIN`, locally PATH or `artifacts/bin`; `.gitleaks.toml` extends the default rules, excludes
+generated/vendored paths and allowlists two test-double literals. Local output: 1 accepted advisory,
+0 unaccepted, "155 commits scanned, no leaks found".
+
+106 details: budgets set to the tighter of the section 8 ceiling and current + 15%. Section 8 ceilings
+are JS <= 122880 B and CSS <= 20480 B gzip; measured 61642 and 9639, so JS 70900 and CSS 11100 (later
+10810 after the Tailwind scope fix, see 13fb48d). Rationale recorded in the commit: Phases 7 to 9 add
+detail, search and watchlist, so a 0% budget would fail on the first feature; measure.mjs keeps its own
++5% slack, which is the "fail on more than 5% regression over the phase-start budget" rule.
+
+107 details: the built output is the proof. `.vercel/output/config.json` routes
+`^/api/cron/ingest/?(?:/__data.json)?$` to `/api/cron/ingest` (plus trending, health and the admin
+route ahead of the catchall), `.vercel/output/functions/api/cron/ingest.func/.vc-config.json` declares
+`nodejs22.x` + `Nodejs` launcher + `sveltekit 2.70.4`, the server manifest lists `api/cron/ingest`, and
+`vercel.json` still declares the `*/15` schedule. `scripts/verify-vercel-output.mjs` asserts all of
+that and runs at the end of `npm run build`, so CI and Vercel fail on a build that loses the cron
+function; local run prints "vercel output OK: 4 API routes wired to real functions, server manifest
+lists them, cron */15 unchanged". Preview responses from the unchanged handlers: health 200 with
+snapshot and last run, cron 401 without a secret, 401 with a wrong bearer, 405 on PUT, trending 200
+demo/11 books. Honest caveat: on this Windows checkout the per-route function directories are junctions,
+so the handler path inside `.vc-config.json` is a Windows-absolute form that does not resolve
+(`cronHandlerResolves: false` in `artifacts/phase6-107-cron-proof.json`); Vercel and CI build on Linux,
+where the relative form resolves, and the verify step runs there. Hosted proof is impossible this phase
+(BLOCKERS entry 5). Docs: `docs/phase6-cron-health-proof.md`.
+
+108 MEASUREMENT (honest, same methods both ends; LOC = split-line count as scripts/measure.mjs counts,
+bundle = gzipSync over every shipped .js/.css of the client output):
+
+- Frontend (`src/`, all files incl. tests): 44 files, 3215 LOC. Phase 0 baseline: 21 files, 3398 LOC.
+  Delta -183 LOC (-5.4%). Production-only (no `*.test.ts`, no `lib/testing/`): 35 files, 2579 LOC
+  against the legacy production surface of about 2118 LOC, i.e. +461 (+21.8%). TARGET >=35% below
+  baseline (<=2208 LOC): MISSED, on both the total (3215) and the production measure (2579). Why:
+  the SvelteKit port carries TypeScript types for the envelope and the store, the four API route
+  delegates plus the req/res shim (`src/routes/api/*`, `src/lib/server/node-handler.ts`, ~110 LOC) that
+  did not exist as app code before, Svelte 5 markup overhead in 18 components, and 9 test files / 636
+  LOC instead of the legacy 2 test files. No formatting or test deletion was used to move the number.
+- Backend (`api/` + `backend/`): 45 files, 3757 LOC (production 30 files / 2533 LOC, tests 15 files /
+  1224 LOC). Phase 0: 30 files / 2884 LOC with ~350 test LOC, so production is 2533 vs 2534 (-1 LOC,
+  unchanged) and the growth is tests (+874 LOC, the characterization/pinning suites Phase 4 added).
+- Total code LOC: 6972 vs 6282 (+690, +11.0%), entirely from the frontend port and backend tests.
+- Dependencies: 3 runtime + 18 dev = 21 direct, against the Phase 0 count of 19 (10 prod + 9 dev).
+  Composition changed completely: react, react-dom, lucide-react, @vitejs/plugin-react, @types/react*,
+  @testing-library/react, the React eslint plugins, vite 8 + vitest 3 are gone; @sveltejs/kit, svelte,
+  svelte-check, adapter-vercel, vite-plugin-svelte, @tailwindcss/vite, @testing-library/svelte,
+  typescript and @playwright/test are in. Lockfile: one at the root, 380 resolved packages.
+- Bundle gzip: JS 61642 B vs React baseline 79829 B (-18187 B, -22.8%); CSS 9398 B vs 9562 B (-164 B,
+  -1.7%; Phase 5 measured 9223 before the root move, the 175 B delta is Tailwind scanning src/ instead
+  of apps/web/src/). Section 8 ceilings: JS 61642 / 122880 (50%), CSS 9398 / 20480 (46%). Budgets held:
+  ../../budgets.json = JS 70900 / CSS 10810, both inside their ceilings. Builds vary by a few bytes
+  between runs (hashes), so the same figures show up as 61642-61646 in different logs.
+
+Final preflight (exact step list, run after the last code commit): PASSED (8 steps) in 67.8s -
+1 lint clean; 2 typecheck 0 errors 0 warnings (`svelte-check --fail-on-warnings`); 3 test-backend 74/74;
+4 test-frontend 28/28; 5 build green incl. "vercel output OK: 4 API routes ..."; 6 bundle-budget ok
+(JS 61646 vs 70900, CSS 9398 vs 10810, +5% slack); 7 e2e-smoke 2 passed (9.4s); 8 security 1 accepted /
+0 unaccepted, gitleaks clean.
+
+Screenshots (local production preview, frozen fixture): `artifacts/phase6-after-{1440x900,390x844}.png`
+against the Phase 5 legacy captures `artifacts/phase5-legacy-{1440x900,390x844}.png`; both viewed, same
+sections, same banners, same poster fallbacks, no 390px overflow. Demo-mode state captures and endpoint
+tables are in `docs/phase6-demo-verification.md`.
