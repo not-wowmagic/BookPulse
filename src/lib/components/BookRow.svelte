@@ -68,7 +68,7 @@
             aria-label="Trending on multiple platforms"
           >
             <Icon name="layers" size={9} />
-            <span class="hidden md:inline">CROSSOVER</span>
+            <span class="hidden lg:inline">CROSSOVER</span>
           </span>
         {/if}
         {#if book.isPHAuthor}
