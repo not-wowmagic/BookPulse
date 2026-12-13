@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BookDetailHeader from "$lib/components/BookDetailHeader.svelte";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -28,16 +29,17 @@
 
 <main id="book-detail" tabindex="-1">
   {#if data.kind === "ok"}
-    <section class="bg-black section-bp" aria-label={`Book details for ${data.payload.book.title}`}>
-      <div class="container-bp">
-        <h1 class="font-heading text-3xl md:text-5xl font-bold text-white tracking-tight">
-          {data.payload.book.title}
-        </h1>
-        <p class="font-drama text-xl md:text-2xl text-white/50 mt-3">
-          by {data.payload.book.author}
-        </p>
+    <div class="bg-black">
+      <div class="container-bp pt-8">
+        <a
+          href="/"
+          class="inline-flex items-center min-h-11 px-2 font-data text-micro text-white/50 uppercase tracking-widest transition-colors hover:text-white"
+        >
+          Back to the board
+        </a>
       </div>
-    </section>
+    </div>
+    <BookDetailHeader book={data.payload.book} mode={data.payload.mode} />
   {:else if data.kind === "warming"}
     <section class="bg-black section-bp" aria-label="Snapshot warming">
       <div class="container-bp">
