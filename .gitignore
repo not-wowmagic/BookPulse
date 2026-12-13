@@ -18,6 +18,16 @@ dist
 # Local captures, probes and other generated evidence
 artifacts/
 
+# Playwright output
+test-results/
+playwright-report/
+
+# Environment files: real values stay local, the example is committed
+.env
+.env.*
+!.env.example
+*.local
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -28,8 +38,3 @@ artifacts/
 *.njsproj
 *.sln
 *.sw?
-
-# Playwright output
-test-results
-playwright-report
-

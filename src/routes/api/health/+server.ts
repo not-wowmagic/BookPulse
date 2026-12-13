@@ -8,6 +8,8 @@ export const prerender = false;
 // runtimes make adapter-vercel split the output into symlinked function
 // bundles, which cannot be built on this Windows box (EPERM symlink, no
 // Developer Mode) - so the route runs on the app's nodejs22.x function. Adding
-// `export const config = { runtime: "edge" }` back is the whole change once
-// deployments are unblocked (BLOCKERS.md).
+// `export const config = { runtime: "edge" }` back is the whole change, but it
+// should be done where a deployment can verify the split output. The handler
+// still sends `x-bookpulse-runtime: edge`, which is now historical parity and
+// not an accurate ops signal.
 export const GET = () => healthHandler();

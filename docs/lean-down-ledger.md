@@ -402,6 +402,7 @@ commit bodies say so. Same hash convention as earlier phases: filled in by the f
 | 107 | 433d8e9 | ci(lean-down): prove the cron route in the built output, not just in a preview | PASS - build asserts 4 API routes in .vercel/output, preview health 200 / cron 401/405, local-equivalent evidence |
 | 108 | (this docs commit) | docs(lean-down): phase-6 measurement, cutover ledger, open PR 6 | PASS - final preflight 8 steps 67.8s (see below) |
 | fix | 13fb48d | fix(lean-down): scope Tailwind sources to the app, tighten the CSS budget | PASS - CSS 9639 -> 9398 gzip, captures unchanged, budget 10810 |
+| fix | (sol-loop) | fix(lean-down): sol-loop round-1 (blocker text, fail-closed audit, env ignores, route tests) | PASS - typecheck 0/0, frontend 33/33, backend 74/74, security fail-closed verified |
 
 097 details: root `vercel.json` pinned the build to the SvelteKit app before the flatten
 (`installCommand: npm ci && npm --prefix apps/web ci`, `buildCommand: npm --prefix apps/web run build`,
@@ -482,7 +483,9 @@ generated/vendored paths and allowlists two test-double literals. Local output: 
 are JS <= 122880 B and CSS <= 20480 B gzip; measured 61642 and 9639, so JS 70900 and CSS 11100 (later
 10810 after the Tailwind scope fix, see 13fb48d). Rationale recorded in the commit: Phases 7 to 9 add
 detail, search and watchlist, so a 0% budget would fail on the first feature; measure.mjs keeps its own
-+5% slack, which is the "fail on more than 5% regression over the phase-start budget" rule.
++5% slack, which is the "fail on more than 5% regression over the phase-start budget" rule. The enforced
+ceiling is therefore budget * 1.05, i.e. about +20.75% over the measured bytes (JS 74445 B, CSS 11351 B),
+while the section 8 ceilings (122880 / 20480) stay the product targets a later phase must not cross.
 
 107 details: the built output is the proof. `.vercel/output/config.json` routes
 `^/api/cron/ingest/?(?:/__data.json)?$` to `/api/cron/ingest` (plus trending, health and the admin
@@ -494,7 +497,7 @@ function; local run prints "vercel output OK: 4 API routes wired to real functio
 lists them, cron */15 unchanged". Preview responses from the unchanged handlers: health 200 with
 snapshot and last run, cron 401 without a secret, 401 with a wrong bearer, 405 on PUT, trending 200
 demo/11 books. Honest caveat: on this Windows checkout the per-route function directories are junctions,
-so the handler path inside `.vc-config.json` is a Windows-absolute form that does not resolve
+so the handler path inside `.vc-config.json` is a Windows-formed relative path that does not resolve
 (`cronHandlerResolves: false` in `artifacts/phase6-107-cron-proof.json`); Vercel and CI build on Linux,
 where the relative form resolves, and the verify step runs there. Hosted proof is impossible this phase
 (BLOCKERS entry 5). Docs: `docs/phase6-cron-health-proof.md`.
@@ -502,18 +505,18 @@ where the relative form resolves, and the verify step runs there. Hosted proof i
 108 MEASUREMENT (honest, same methods both ends; LOC = split-line count as scripts/measure.mjs counts,
 bundle = gzipSync over every shipped .js/.css of the client output):
 
-- Frontend (`src/`, all files incl. tests): 44 files, 3215 LOC. Phase 0 baseline: 21 files, 3398 LOC.
-  Delta -183 LOC (-5.4%). Production-only (no `*.test.ts`, no `lib/testing/`): 35 files, 2579 LOC
-  against the legacy production surface of about 2118 LOC, i.e. +461 (+21.8%). TARGET >=35% below
-  baseline (<=2208 LOC): MISSED, on both the total (3215) and the production measure (2579). Why:
+- Frontend (`src/`, all files incl. tests): 45 files, 3322 LOC. Phase 0 baseline: 21 files, 3398 LOC.
+  Delta -76 LOC (-2.2%). Production-only (no `*.test.ts`, no `lib/testing/`): 35 files, 2582 LOC
+  against the legacy production surface of about 2118 LOC, i.e. +464 (+21.9%). TARGET >=35% below
+  baseline (<=2208 LOC): MISSED, on both the total (3322) and the production measure (2582). Why:
   the SvelteKit port carries TypeScript types for the envelope and the store, the four API route
   delegates plus the req/res shim (`src/routes/api/*`, `src/lib/server/node-handler.ts`, ~110 LOC) that
-  did not exist as app code before, Svelte 5 markup overhead in 18 components, and 9 test files / 636
+  did not exist as app code before, Svelte 5 markup overhead in 18 components, and 10 test files / 740
   LOC instead of the legacy 2 test files. No formatting or test deletion was used to move the number.
 - Backend (`api/` + `backend/`): 45 files, 3757 LOC (production 30 files / 2533 LOC, tests 15 files /
-  1224 LOC). Phase 0: 30 files / 2884 LOC with ~350 test LOC, so production is 2533 vs 2534 (-1 LOC,
+  1225 LOC). Phase 0: 30 files / 2884 LOC with ~350 test LOC, so production is 2533 vs 2534 (-1 LOC,
   unchanged) and the growth is tests (+874 LOC, the characterization/pinning suites Phase 4 added).
-- Total code LOC: 6972 vs 6282 (+690, +11.0%), entirely from the frontend port and backend tests.
+- Total code LOC: 7080 vs 6282 (+798, +12.7%), entirely from the frontend port and the added tests.
 - Dependencies: 3 runtime + 18 dev = 21 direct, against the Phase 0 count of 19 (10 prod + 9 dev).
   Composition changed completely: react, react-dom, lucide-react, @vitejs/plugin-react, @types/react*,
   @testing-library/react, the React eslint plugins, vite 8 + vitest 3 are gone; @sveltejs/kit, svelte,
@@ -527,7 +530,7 @@ bundle = gzipSync over every shipped .js/.css of the client output):
 
 Final preflight (exact step list, run after the last code commit): PASSED (8 steps) in 67.8s -
 1 lint clean; 2 typecheck 0 errors 0 warnings (`svelte-check --fail-on-warnings`); 3 test-backend 74/74;
-4 test-frontend 28/28; 5 build green incl. "vercel output OK: 4 API routes ..."; 6 bundle-budget ok
+4 test-frontend 33/33 (28 UI/fixture tests + 5 API-route delegate tests from the sol-loop fix); 5 build green incl. "vercel output OK: 4 API routes ..."; 6 bundle-budget ok
 (JS 61646 vs 70900, CSS 9398 vs 10810, +5% slack); 7 e2e-smoke 2 passed (9.4s); 8 security 1 accepted /
 0 unaccepted, gitleaks clean.
 
@@ -535,3 +538,5 @@ Screenshots (local production preview, frozen fixture): `artifacts/phase6-after-
 against the Phase 5 legacy captures `artifacts/phase5-legacy-{1440x900,390x844}.png`; both viewed, same
 sections, same banners, same poster fallbacks, no 390px overflow. Demo-mode state captures and endpoint
 tables are in `docs/phase6-demo-verification.md`.
+
+Sol-loop round 1 (session default model) CHANGES with 3 should and 6 nit findings; all nine addressed in the fix commit. S1 BLOCKERS.md Phase 6 entries were written through a PowerShell double-quoted here-string, so inline-code starting with n/v/t/a became control characters (`\n`, `\v`, `\t`, `\a`): both entries rewritten, and the file now scans with zero bytes below 0x20 outside tab/CR/LF. S2 the audit half of scripts/security.mjs could pass vacuously when `npm audit --json` exited 1 with parseable JSON (registry outage): it now fails unless the report has a vulnerabilities object and no error, verified with `npm_config_registry=http://127.0.0.1:1` -> "refusing to pass vacuously", exit 1. S3 the cutover .gitignore lost `*.local` and never ignored `.env`, while the README tells people to create one: `.env`, `.env.*`, `*.local` are ignored with `!.env.example` kept. S4 the 405 row in docs/phase6-cron-health-proof.md is now labelled as SvelteKit's method guard (routing only) and the `.vc-config.json` handler path is described as a Windows-formed relative path rather than "absolute". S5 README lists e2e-smoke/security/verify-output, drops the "once those jobs land" clause and documents the gitleaks prerequisite. S6 the cutover's only new server seam had no automated test: `src/routes/api/api-routes.test.ts` drives the four `+server` delegates directly and asserts the handler bodies and headers (cron 401 without and with a wrong bearer, admin 401, health/trending JSON + cache-control + x-bookpulse-runtime), frontend suite 28 -> 33. S7 the demo distribution test now derives from `buildDemoReadModel()` instead of re-reading the frozen fixture. S8 the ledger states the enforced ceiling (budget * 1.05, about +20.75% over today) next to the section 8 targets. S9 the route comments say the `x-bookpulse-runtime: edge` header is parity and not an ops signal, and that restoring the edge runtime belongs where the split output can be verified. No round 2 behaviour change beyond these; checks re-run before push.

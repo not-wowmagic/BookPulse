@@ -87,14 +87,15 @@ test("demo fixture: every book carries exactly the published field set", () => {
 // 4/4/4 per-platform buckets, Fourth Wing 51700 mentions and convergent) moved
 // to src/lib/trending-api.test.ts with the cutover (098): there is no JS
 // frontend module left for node --test to import, and the same fixture is
-// asserted there in the test-frontend job. The payload-level distribution that
-// produced those buckets stays pinned here, so the board counts cannot drift
-// without a backend failure.
-test("demo fixture: source distribution matches the three boards (4 per board)", () => {
-  const perSource = (source) => fixture.books.filter((b) => b.sources.includes(source)).length;
+// asserted there in the test-frontend job. This test keeps a backend-side check
+// that the pipeline output feeding those boards still distributes 4/4/4.
+test("demo fixture: pipeline output distributes 4 books per source", () => {
+  const built = buildDemoReadModel();
+  const perSource = (source) =>
+    built.payload.books.filter((book) => book.sources.includes(source)).length;
   assert.equal(perSource("tiktok"), 4);
   assert.equal(perSource("reddit"), 4);
   assert.equal(perSource("goodreads"), 4);
   // Fourth Wing is the only convergent title in the demo snapshot.
-  assert.equal(fixture.books.filter((b) => b.sources.length >= 2).length, 1);
+  assert.equal(built.payload.books.filter((book) => book.sources.length >= 2).length, 1);
 });

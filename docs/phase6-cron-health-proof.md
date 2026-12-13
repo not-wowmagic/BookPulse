@@ -31,11 +31,12 @@ section `manifest`, produced by `artifacts/phase6-107-proof.mjs`.
 
 Caveat recorded honestly: on this Windows checkout the per-route function
 directories are junctions rather than symlinks (`scripts/build.mjs`), so the
-handler path written into `.vc-config.json` is a Windows-absolute form that
-does not resolve from the alias directory (`cronHandlerResolves: false` in the
-artifact). Vercel builds on Linux and writes the relative form, where the alias
-resolves to the same bundle. The local artifact therefore proves route wiring,
-function presence and the bundled entry, not the Windows handler path string.
+handler path written into `.vc-config.json` is a Windows-formed relative path
+that does not resolve from the alias directory (`cronHandlerResolves: false` in
+the artifact). Vercel builds on Linux and writes the relative form, where the
+alias resolves to the same bundle. The local artifact therefore proves route
+wiring, function presence and the bundled entry, not the Windows handler path
+string.
 
 `npm run build` now ends with `scripts/verify-vercel-output.mjs`, which fails
 the build when any of the four API routes has no route entry, no function
@@ -56,13 +57,13 @@ in the same JSON artifact, section `endpoints`:
 | `GET /api/health` | 200 | `status:"ok"`, `snapshotAvailable:true`, `latestSnapshotUtc:"2026-08-27T00:00:00.000Z"`, `latestSnapshotPht:"Aug 27, 2026, 8:00:00 AM GMT+8"`, `latestRun.status:"completed"` with three successful sources |
 | `GET /api/cron/ingest` (no secret) | 401 | `{"error":"Unauthorized"}` |
 | `POST /api/cron/ingest` (wrong bearer) | 401 | `{"error":"Unauthorized"}` |
-| `PUT /api/cron/ingest` | 405 | `PUT method not allowed` |
+| `PUT /api/cron/ingest` | 405 | `PUT method not allowed` (SvelteKit's method guard, proves the path is routed, not that the handler ran) |
 | `GET /api/trending` | 200 | `status:"ok"`, `mode:"demo"`, 11 books |
 
-The 401 and 405 bodies come from the unchanged handler in
-`api/cron/ingest.js`, so the cron URL resolves to the real ingestion handler
-and not to a 404 or the catchall page. A full ingestion run is not part of this
-proof: it needs Supabase writes, Redis locks and source endpoints.
+The 401 bodies come from the unchanged handler in `api/cron/ingest.js`, so the
+cron URL resolves to the real ingestion handler and not to a 404 or the
+catchall page. A full ingestion run is not part of this proof: it needs Supabase
+writes, Redis locks and source endpoints.
 
 ## 3. Page check in the same run
 

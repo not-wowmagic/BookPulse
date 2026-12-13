@@ -64,14 +64,19 @@ npm run test-backend   # node --test backend/tests/*.test.js
 npm run test-frontend  # vitest run
 npm run bundle-budget  # gzip budgets for the client build
 npm run measure        # LOC / dependency / bundle report
+npm run e2e-smoke      # Playwright against the built preview (build first)
+npm run security       # npm audit gate + gitleaks (see below)
+npm run verify-output  # assert the build still routes /api/* and the cron
 npm run screenshots    # production captures against the frozen demo fixture
 npm run ingest:once    # one ingestion cycle against the configured services
 npm run preflight      # every gate above, in CI order
 ```
 
+`npm run security` scans secrets with gitleaks, which is not a dependency. CI downloads the pinned release and passes `GITLEAKS_BIN`; locally either put `gitleaks` on `PATH` or drop the binary in `artifacts/bin`.
+
 ## Quality checks
 
-`npm run preflight` runs the same set as `.github/workflows/ci.yml`: lint, typecheck, backend tests, frontend tests, production build and bundle budgets, plus `e2e-smoke` and `security` once those jobs land. It exits on the first failure.
+`npm run preflight` runs the same set as `.github/workflows/ci.yml`: lint, typecheck, backend tests, frontend tests, production build (including the build-output check for the `/api/*` routes and the cron), bundle budgets, the Playwright smoke suite, and the security scan. It exits on the first failure.
 
 ## Environment
 

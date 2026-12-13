@@ -61,6 +61,15 @@ try {
   process.exit(1);
 }
 
+// Fail closed: a registry outage still exits 1 with parseable JSON
+// ({"error": ...}), so an empty vulnerabilities map must not read as "clean".
+if (report.error || typeof report.vulnerabilities !== "object" || report.vulnerabilities === null) {
+  console.error("npm audit did not return a vulnerability report; refusing to pass vacuously:");
+  console.error(JSON.stringify(report.error ?? report, null, 2).slice(0, 2000));
+  if (audit.stderr) console.error(audit.stderr);
+  process.exit(1);
+}
+
 const blockers = [];
 const accepted = [];
 for (const [name, vulnerability] of Object.entries(report.vulnerabilities ?? {})) {

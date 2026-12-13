@@ -46,24 +46,21 @@ workaround chosen, remainder for user. Entries are appended, never rewritten.
 
 ### One accepted dependency advisory: @sveltejs/kit <3 form-data DoS (Phase 6, commit 105)
 
-- Blocker: after the cutover 
-pm audit reports one high advisory, GHSA-3r8g-jcqq-3p5j
+- Blocker: after the cutover `npm audit` reports one high advisory, GHSA-3r8g-jcqq-3p5j
   ("DoS while parsing form data from a remote functions form") plus lower-severity entries in the
-  same tree. The published fix is @sveltejs/kit 3.5.2, whose peers are ite ^8.0.12,
-  	ypescript ^6.0.0 || ^7.1.0 and @sveltejs/vite-plugin-svelte ^7.0.0 (checked with
-  
-pm view @sveltejs/kit@3.5.2 peerDependencies). Kit 2.42 through 3.1.0 is the affected range, so
+  same tree. The published fix is `@sveltejs/kit` 3.5.2, whose peers are `vite ^8.0.12`,
+  `typescript ^6.0.0 || ^7.1.0` and `@sveltejs/vite-plugin-svelte ^7.0.0` (checked with
+  `npm view @sveltejs/kit@3.5.2 peerDependencies`). Kit 2.42 through 3.1.0 is the affected range, so
   no patch release exists on the current major. Moving majors would drag Vite 8, TypeScript 6 and the
   new Svelte Vite plugin into a cutover PR that is locked to the Phase 5 toolchain.
-- Attempts: (1) 
-pm audit fix (semver-safe, no --force) left the advisory in place; (2) upgraded
-  itest 3.2.7 -> 5.1.2, whose peers accept the installed vite 6.4.6 and jsdom, which cleared the
+- Attempts: (1) `npm audit fix` (semver-safe, no `--force`) left the advisory in place; (2) upgraded
+  `vitest` 3.2.7 -> 5.1.2, whose peers accept the installed vite 6.4.6 and jsdom, which cleared the
   two criticals (tinypool RCE gadget) and the vulnerable @vitest/mocker, with the frontend suite still
-  28/28; (3) removed the transitive 	ar high that comes through @vercel/nft by pinning an npm
+  28/28; (3) removed the transitive `tar` high that comes through @vercel/nft by pinning an npm
   override to tar 8.1.8 (build, e2e and budget gates still green); (4) evaluated the kit 3 move and
   deliberately did not take it inside this phase.
-- Workaround chosen: scripts/security.mjs accepts this single advisory by id, with its reason, and
-  fails on any other high or critical advisory, so the security job stays a real gate. The vulnerable
+- Workaround chosen: `scripts/security.mjs` accepts this single advisory by id, with its reason, and
+  fails on any other high or critical advisory, so the `security` job stays a real gate. The vulnerable
   surface is form actions and remote functions, neither of which this app uses.
 - Remainder for user/lead: decide whether Phase 7 or later owns the SvelteKit 3 + Vite 8 + TypeScript 6
   toolchain move; until then the acceptance lives in the script and in this entry, not in a silenced
@@ -71,26 +68,28 @@ pm audit fix (semver-safe, no --force) left the advisory in place; (2) upgraded
 
 ### Cron route and health endpoint can only be proven locally (Phase 6, commits 098/107)
 
-- Blocker: after the cutover the app is one SvelteKit deployment whose /api/* routes are served by
-  the adapter output, and the */15 cron entry in ercel.json is unchanged, so every deployment for
-  lean-down/phase-06-cutover is rejected before the build with the same Hobby message recorded in
-  entries 1 and 3. No hosted preview, no hosted cron trigger and no hosted /api/health response can
+- Blocker: after the cutover the app is one SvelteKit deployment whose `/api/*` routes are served by
+  the adapter output, and the `*/15` cron entry in `vercel.json` is unchanged, so every deployment for
+  `lean-down/phase-06-cutover` is rejected before the build with the same Hobby message recorded in
+  entries 1 and 3. No hosted preview, no hosted cron trigger and no hosted `/api/health` response can
   exist this phase.
-- Attempts: (1) inspected the built Build Output API tree: .vercel/output/config.json routes
-  ^/api/cron/ingest/?(?:/__data.json)?\$ to /api/cron/ingest, .vercel/output/functions/api/cron/
-  ingest.func/.vc-config.json declares 
-odejs22.x + Nodejs launcher + sveltekit 2.70.4, and
-  .svelte-kit/output/server/manifest.js lists the route; (2) served the production build with
-  ite preview and called the endpoints: /api/health 200 with the snapshot and last ingest run,
-  /api/cron/ingest 401 without a secret and with a wrong bearer, 405 on PUT (handler bodies, not
-  404), /api/trending 200 mode:"demo" with 11 books; (3) confirmed ercel.json still carries
-  {"path":"/api/cron/ingest","schedule":"*/15 * * * *"} (diff of the cron block against
-  lean-down/phase-05-sveltekit is empty) and changed no Vercel or Supabase project setting.
+- Attempts: (1) inspected the built Build Output API tree: `.vercel/output/config.json` routes
+  `^/api/cron/ingest/?(?:/__data.json)?$` to `/api/cron/ingest`,
+  `.vercel/output/functions/api/cron/ingest.func/.vc-config.json` declares `nodejs22.x` + `Nodejs`
+  launcher + `sveltekit 2.70.4`, and `.svelte-kit/output/server/manifest.js` lists the route;
+  (2) served the production build with `vite preview` and called the endpoints: `/api/health` 200 with
+  the snapshot and last ingest run, `/api/cron/ingest` 401 without a secret and with a wrong bearer,
+  405 on `PUT` (SvelteKit method guard, routing only), `/api/trending` 200 `mode:"demo"` with 11 books;
+  (3) confirmed `vercel.json` still carries `{"path":"/api/cron/ingest","schedule":"*/15 * * * *"}`
+  (diff of the cron block against `lean-down/phase-05-sveltekit` is empty) and changed no Vercel or
+  Supabase project setting.
 - Workaround chosen: local-equivalent evidence only, recorded in
-  docs/phase6-cron-health-proof.md with the machine-readable artifact
-  rtifacts/phase6-107-cron-proof.json (manifest section plus endpoint responses plus page check).
-  The hosted deployment attempt happens through the repo's git integration on push; its rejected
-  deployment id is recorded in docs/lean-down-ledger.md with the PR proof.
+  `docs/phase6-cron-health-proof.md` with the machine-readable artifact
+  `artifacts/phase6-107-cron-proof.json` (manifest section plus endpoint responses plus page check).
+  `npm run build` now also fails when the built output loses any of the four API routes or the cron,
+  so the Linux CI build asserts the manifest on every push. The hosted deployment attempt happens
+  through the repo's git integration on push; its rejected deployment id is recorded in
+  `docs/lean-down-ledger.md` with the PR proof.
 - Remainder for user/lead: the same three options as entry 1 (upgrade the plan, move the cron off
   Vercel, or accept a daily schedule). Until one is chosen, "preview builds clean" and "cron fires"
   cannot be demonstrated on Vercel for this branch or any other.
