@@ -1,5 +1,7 @@
 <script lang="ts">
   import { browser } from "$app/environment";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import Hero from "$lib/components/Hero.svelte";
   import BookOfTheWeek from "$lib/components/BookOfTheWeek.svelte";
   import ConvergenceDetector from "$lib/components/ConvergenceDetector.svelte";
@@ -10,8 +12,29 @@
   import SectionBoundary from "$lib/components/SectionBoundary.svelte";
   import SectionSkeleton from "$lib/components/SectionSkeleton.svelte";
   import { createBookData } from "$lib/book-data.svelte";
+  import {
+    parseBoardFilters,
+    serializeBoardFilters,
+    type BoardFilters,
+  } from "$lib/board-filters";
 
   const data = createBookData();
+
+  // Home board filters are URL state (?q=&sort=&src=&genre=): shareable,
+  // reload-safe, and untouched by the 60s poll, which only replaces book data.
+  // Debounced search replaces the current history entry; discrete toggles
+  // push a new one. Unrelated params ride along via serialize's base.
+  const boardFilters = $derived(parseBoardFilters(page.url.searchParams));
+
+  function updateBoardFilters(next: BoardFilters, mode: "replace" | "push") {
+    const query = serializeBoardFilters(next, page.url.searchParams);
+    const target = `${page.url.pathname}${query ? `?${query}` : ""}${page.url.hash}`;
+    void goto(target, {
+      replaceState: mode === "replace",
+      keepFocus: true,
+      noScroll: true,
+    });
+  }
 
   // Poll only in the browser: SSR/prerender never opens the 60s interval.
   $effect(() => {
@@ -53,6 +76,8 @@
       error={data.error}
       activeVibeFilter={data.activeVibeFilter}
       setActiveVibeFilter={data.setActiveVibeFilter}
+      filters={boardFilters}
+      onSearchChange={(q) => updateBoardFilters({ ...boardFilters, q }, "replace")}
     />
   </SectionBoundary>
 

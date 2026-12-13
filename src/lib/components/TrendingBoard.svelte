@@ -2,8 +2,15 @@
   import PlatformBoard from "./PlatformBoard.svelte";
   import Reveal from "$lib/components/Reveal.svelte";
   import VibeFilterBar from "./VibeFilterBar.svelte";
-  import { PLATFORM_ORDER, type PlatformKey } from "$lib/platform-config";
+  import BoardFilterBar from "./BoardFilterBar.svelte";
+  import type { PlatformKey } from "$lib/platform-config";
   import type { TrendingBook } from "$lib/trending-types";
+  import {
+    applyBoardFilters,
+    DEFAULT_BOARD_FILTERS,
+    visiblePlatforms,
+    type BoardFilters,
+  } from "$lib/board-filters";
 
   let {
     booktokph,
@@ -14,6 +21,8 @@
     error,
     activeVibeFilter,
     setActiveVibeFilter,
+    filters = DEFAULT_BOARD_FILTERS,
+    onSearchChange,
   }: {
     booktokph: TrendingBook[];
     phbookclub: TrendingBook[];
@@ -23,6 +32,8 @@
     error: string | null;
     activeVibeFilter: string;
     setActiveVibeFilter: (filter: string) => void;
+    filters?: BoardFilters;
+    onSearchChange?: (q: string) => void;
   } = $props();
 
   const boards = $derived<Record<PlatformKey, TrendingBook[]>>({
@@ -30,6 +41,10 @@
     phbookclub,
     goodreads,
   });
+  // URL board filters compose on top of the vibe-filtered board lists the
+  // store already narrowed: q/genre/src plus the chosen sort order.
+  const appliedBoards = $derived(applyBoardFilters(boards, filters));
+  const visible = $derived(visiblePlatforms(filters));
 </script>
 
 <section
@@ -91,9 +106,11 @@
 
     <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} />
 
+    <BoardFilterBar {filters} {onSearchChange} />
+
     <div class="flex flex-col gap-16 mt-10">
-        {#each PLATFORM_ORDER as platformKey (platformKey)}
-          <PlatformBoard {platformKey} books={boards[platformKey]} />
+        {#each visible as platformKey (platformKey)}
+          <PlatformBoard {platformKey} books={appliedBoards[platformKey]} />
         {/each}
     </div>
   </div>

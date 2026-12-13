@@ -715,3 +715,24 @@ Sol-loop round 1 (session default model) CHANGES with 2 shoulds and 2 nits; all 
 
 PR 9 proof: https://github.com/not-wowmagic/BookPulse/pull/24 (base `lean-down/phase-08-detail-api`, head `lean-down/phase-09-detail-ui`). Repo CI green on both runs at head 0040850: push 49065292827 and pull_request 49065310556, each with all eight jobs passing (lint, typecheck, test-backend, test-frontend, build, bundle-budget, e2e-smoke, security). Vercel fails as documented and not for any new reason: deployment dpl_3rp1dXHABosnFsqKEjA3EGRLNJXj is ERROR (Vercel MCP `get_deployment`) with "Hobby accounts are limited to daily cron jobs. This cron expression (*/15 * * * *) would run more than once per day", and `git diff 9f1ace8..0040850 -- vercel.json` is empty, so the rejection is the inherited Hobby cron limit (BLOCKERS entries 1/3/5) and no preview URL exists. Babysit note: `pr-wait` is blank/broken on this Windows checkout (known fcntl issue from earlier phases), so CI was verified with `gh pr checks --watch` per job instead. PR opened unmerged per phase instructions.
 
+## PR 10 (Phase 10, commits 137-144)
+
+Base: `lean-down/phase-09-detail-ui` <- `lean-down/phase-10-search`. Search/sort/filter with URL state on home only. No backend/api, detail-route, cron or Vercel change. Hash convention: filled in the following commit.
+
+Frozen URL contract (home route only; prerender stays true, filtering is client-side over the fetched envelope):
+
+| Param | Values | Default | Serialization |
+|---|---|---|---|
+| `q` | free text, trimmed/collapsed, angle brackets stripped by existing `sanitize()` | absent (no search) | `q=<encoded>`, omitted when blank |
+| `sort` | `board` \| `score` \| `mentions` \| `momentum` \| `recent` (unknown degrades to `board`) | `board` (legacy per-board score order) | omitted when `board` |
+| `src` | comma list and/or repeated param of `booktokph` \| `phbookclub` \| `goodreads` (aliases `tiktok`, `reddit` accepted), canonical platform order, deduped | absent = all three boards | `src=a,b` (literal commas), omitted when all/none selected |
+| `genre` | one exact genre label present in the feed (matching normalized; an unknown label matches nothing and names itself in the empty state) | absent | `genre=<encoded>`, omitted when unset |
+
+Unrelated params are preserved exactly once; managed params never duplicate. Debounced search uses `goto(..., { replaceState: true, keepFocus: true, noScroll: true })`; discrete toggles push state, so back/forward walks filter changes. The existing multi-source (vibe) toggle stays component state in the store (no locked URL param for it in this phase) and composes underneath the URL filters, since the store narrows the three board lists before `applyBoardFilters` runs. Fan-out declined (same rationale as PR 9): one writer, sequential file slices, lead-integrated. Antislop during mode (session instruction; no questions possible): Brutalist Signal direction from AGENTS.md, ENERGY 2 / RHYTHM 1 / MOTION 1; Signal red stays the single accent (active chip state and focus only), every control is a native element with a visible label and a 44px minimum target, hover changes color/border only (no layout shift), no em dashes in added copy.
+
+| # | Hash | Commit | Gate |
+|---|------|--------|------|
+| 137 | — | feat(lean-down): search input with debounced URL state ?q= (137) | PASS — board-filters + search + board tests light (see below) |
+
+137 details: pure module `src/lib/board-filters.ts` freezes the whole contract up front (parse/serialize round-trip, normalized search, genre equality, all five sorts, src canonicalization, composition) with TDD red first (17 tests). Search UI (`BoardFilterBar`) holds a local draft, debounces 250ms through the page's replace-state `goto`, shows a 44px clear button only while text is present, and re-syncs only on external URL changes (back/forward/clear-all), so a 60s poll can neither reset typing nor scroll. `TrendingBoard` now applies `applyBoardFilters` and renders only visible platforms; `PlatformBoard` no longer sorts internally (its legacy comparator lives in `sortBoardBooks` as the `board`/`score` order, so the default is byte-identical in ordering). Purpose (R-31): search sits directly above the boards it narrows, in the board section's dark surface, so its scope reads without a sentence of explanation.
+
