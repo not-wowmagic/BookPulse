@@ -46,7 +46,9 @@
       ? "border-signal bg-signal/10 text-white hover:bg-signal/20"
       : "border-white/15 text-white/70 hover:border-signal/60 hover:text-white",
   );
-  const sizeClass = $derived(variant === "icon" ? "min-w-11 px-2" : "px-3");
+  // Labelled variant reserves the wider "Bookmark" width so the "Saved"
+  // state never shifts surrounding layout (sol-loop round-1 S3).
+  const sizeClass = $derived(variant === "icon" ? "min-w-11 px-2" : "min-w-[6.75rem] px-3");
 </script>
 
 <button

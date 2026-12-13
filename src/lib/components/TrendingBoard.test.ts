@@ -276,6 +276,14 @@ describe("TrendingBoard", () => {
     expect(screen.getAllByText("No books match the current filter.")).toHaveLength(1);
   });
 
+  it("fix (sol-loop S1): without fullFeed, platform counts match board lengths (convergent titles not double-counted)", () => {
+    renderBoard();
+    const tiktok = screen.getByRole("button", { name: "Show only BookTokPH" });
+    expect(tiktok.textContent).toContain(`(${normalized.booktokph.length})`);
+    const goodreads = screen.getByRole("button", { name: "Show only Goodreads" });
+    expect(goodreads.textContent).toContain(`(${normalized.goodreads.length})`);
+  });
+
   // 149: watchlist seeding goes through the real localStorage key, then a
   // forced rehydrate, exactly as a reload would read it.
   function seedWatchlist(keys: string[]) {

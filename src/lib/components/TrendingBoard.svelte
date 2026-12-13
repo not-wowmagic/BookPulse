@@ -75,11 +75,20 @@
   const savedKeys = $derived(new Set(watchlist.entries.map((entry) => entry.canonicalKey)));
   const watchHydrated = $derived(watchlist.hydrated);
   const watchCount = $derived(watchlist.count);
-  const feedBooks = $derived(
-    fullFeed && fullFeed.length > 0
-      ? fullFeed
-      : [...boards.booktokph, ...boards.phbookclub, ...boards.goodreads],
-  );
+  // Deduped by canonicalKey: the no-fullFeed fallback concatenates the three
+  // board lists, where a convergent title legitimately appears twice.
+  const feedBooks = $derived.by<TrendingBook[]>(() => {
+    const source =
+      fullFeed && fullFeed.length > 0
+        ? fullFeed
+        : [...boards.booktokph, ...boards.phbookclub, ...boards.goodreads];
+    const seen = new Set<string>();
+    return source.filter((book) => {
+      if (seen.has(book.canonicalKey)) return false;
+      seen.add(book.canonicalKey);
+      return true;
+    });
+  });
   const savedInFeedCount = $derived(watchlistPresentInFeed(feedBooks, savedKeys).length);
   const missingWatchCount = $derived(Math.max(0, watchCount - savedInFeedCount));
   // URL board filters compose on top of the vibe-filtered board lists the

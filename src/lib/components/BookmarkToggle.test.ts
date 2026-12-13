@@ -39,6 +39,8 @@ describe("BookmarkToggle (146)", () => {
     expect(button.getAttribute("aria-pressed")).toBe("false");
     expect(button.textContent).toContain("Bookmark");
     expect(button.className).toContain("min-h-11");
+    // Labelled slot reserves the "Bookmark" width so "Saved" cannot shift layout.
+    expect(button.className).toContain("min-w-[6.75rem]");
     await fireEvent.click(button);
     const pressed = screen.getByRole("button", { name: "Remove bookmark for Trese" });
     expect(pressed.getAttribute("aria-pressed")).toBe("true");
