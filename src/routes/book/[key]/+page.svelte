@@ -1,5 +1,6 @@
 <script lang="ts">
   import BookDetailHeader from "$lib/components/BookDetailHeader.svelte";
+  import BookScoreBlock from "$lib/components/BookScoreBlock.svelte";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -40,6 +41,7 @@
       </div>
     </div>
     <BookDetailHeader book={data.payload.book} mode={data.payload.mode} />
+    <BookScoreBlock book={data.payload.book} />
   {:else if data.kind === "warming"}
     <section class="bg-black section-bp" aria-label="Snapshot warming">
       <div class="container-bp">
