@@ -73,6 +73,20 @@ describe("TrendingBoard", () => {
     expect(screen.getByRole("status").textContent).toContain("Trending API returned 500");
   });
 
+  it("154: stale banner appends the poll error so an offline reader sees the cause", () => {
+    renderBoard({ status: "stale", mode: "production", error: "Failed to fetch" });
+    expect(screen.getByRole("status").textContent).toContain(
+      "Showing the latest known-good snapshot while fresh data is unavailable. (Failed to fetch)",
+    );
+  });
+
+  it("154: warming banner matches the API wording, with no first-snapshot claim", () => {
+    renderBoard({ status: "warming", mode: "production" });
+    const text = screen.getByRole("status").textContent ?? "";
+    expect(text).toContain("No published snapshot is available yet.");
+    expect(text).not.toContain("first snapshot");
+  });
+
   it("118: PH badge only on curated-author rows; Trending pill only when isTrending (fixture: none)", () => {
     renderBoard();
     const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));

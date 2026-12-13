@@ -16,7 +16,7 @@
           <span class="font-heading text-2xl md:text-3xl font-bold text-signal">Pulse</span>
         </div>
         <p class="font-data text-xs text-white/50 max-w-xs leading-loose">
-          Real-time book trend aggregator.<br />
+          Book trends, tracked per platform.<br />
           Philippines-first.<br />
           Tracking BookTokPH · r/phbookclub · Goodreads.
         </p>

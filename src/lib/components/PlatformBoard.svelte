@@ -73,7 +73,7 @@
       <div role="columnheader" class="text-right font-data text-micro text-white/50 uppercase tracking-eyebrow">
         {config.statLabel}
       </div>
-      <div role="columnheader" class="text-center font-data text-micro text-white/50 uppercase tracking-eyebrow">
+      <div role="columnheader" class="board-prev text-center font-data text-micro text-white/50 uppercase tracking-eyebrow">
         Previous
       </div>
       <div role="columnheader" class="text-right font-data text-micro text-white/50 uppercase tracking-eyebrow">

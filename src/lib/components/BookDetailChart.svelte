@@ -35,7 +35,7 @@
 
   const WIDTH = 640;
   const HEIGHT = 260;
-  const PAD = { left: 76, right: 8, top: 12, bottom: 32 };
+  const PAD = { left: 88, right: 8, top: 12, bottom: 32 };
   const plotW = WIDTH - PAD.left - PAD.right;
   const plotH = HEIGHT - PAD.top - PAD.bottom;
 
@@ -108,7 +108,7 @@
                 onclick={() => (windowDays = days)}
                 class={`inline-flex items-center min-h-11 px-4 rounded-full border font-data text-micro uppercase tracking-widest transition-colors ${
                   windowDays === days
-                    ? "border-signal bg-signal/10 text-signal"
+                    ? "border-signal bg-signal/10 text-offwhite"
                     : "border-white/15 text-white/70 hover:text-white hover:border-signal/60"
                 }`}
               >

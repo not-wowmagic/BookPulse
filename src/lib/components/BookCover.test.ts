@@ -18,6 +18,26 @@ describe("BookCover", () => {
     expect(img.getAttribute("width")).toBe("48");
     expect(img.getAttribute("height")).toBe("72");
     expect(img.getAttribute("loading")).toBe("lazy");
+    expect(img.getAttribute("decoding")).toBe("async");
+    expect(img.getAttribute("fetchpriority")).toBeNull();
     expect(img.getAttribute("referrerpolicy")).toBe("no-referrer");
+  });
+
+  it("loads eagerly with high priority only when asked (above-fold detail cover)", () => {
+    render(BookCover, {
+      props: {
+        cover: "https://covers.openlibrary.org/b/id/1-M.jpg",
+        title: "Trese",
+        author: "Budjette Tan",
+        size: 180,
+        eager: true,
+      },
+    });
+    const img = screen.getByRole("img") as HTMLImageElement;
+    expect(img.getAttribute("loading")).toBe("eager");
+    expect(img.getAttribute("decoding")).toBe("async");
+    expect(img.getAttribute("fetchpriority")).toBe("high");
+    expect(img.getAttribute("width")).toBe("180");
+    expect(img.getAttribute("height")).toBe("270");
   });
 });

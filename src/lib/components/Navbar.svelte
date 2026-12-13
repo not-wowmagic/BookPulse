@@ -57,9 +57,9 @@
       <span
         class="text-xs font-data tracking-wide hidden sm:inline {scrolled
           ? 'text-white/70'
-          : 'text-midgray'}"
+          : 'text-black/70'}"
       >
-        LIVE SYNC
+        60S SYNC
       </span>
     </div>
 
@@ -69,7 +69,7 @@
       aria-label={`Watchlist, ${watchCount} saved`}
       class="flex items-center gap-1.5 min-h-11 px-2 touch-manipulation font-data text-xs tracking-wide no-underline transition-colors {scrolled
         ? 'text-white/70 hover:text-white'
-        : 'text-midgray hover:text-black'}"
+        : 'text-black/70 hover:text-black'}"
     >
       <Icon
         name="bookmark"
@@ -88,7 +88,7 @@
       id="navbar-country"
       class="flex items-center gap-1.5 text-xs font-data tracking-wide cursor-pointer bg-transparent border-none hidden md:flex min-h-11 px-2 {scrolled
         ? 'text-white/70'
-        : 'text-midgray'}"
+        : 'text-black/70'}"
     >
       <Icon name="radio" size={13} />
       <span>PH</span>

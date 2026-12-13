@@ -31,7 +31,7 @@
       >
         <div>
           <dd class="flex items-baseline whitespace-nowrap">
-            <span class="font-data text-4xl md:text-5xl font-bold text-signal tabular-nums">
+            <span class="font-data text-3xl md:text-5xl font-bold text-signal tabular-nums">
               {score}
             </span>
             <span class="font-data text-xs text-white/50 ml-1">/100</span>

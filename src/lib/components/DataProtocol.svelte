@@ -17,7 +17,7 @@
       title: "Ingestion",
       subtitle: "Set it and forget it.",
       description:
-        "Every 6 hours, BookPulse scans BookTokPH hashtags, r/phbookclub threads, and Goodreads shelves. Global data cross-referenced with Philippines-specific signals — trending posts, community upvotes, and local reading communities.",
+        "Every 15 minutes, BookPulse scans BookTokPH, r/phbookclub, and Goodreads sources. Mentions are cleaned, then merged by title and author into the latest snapshot.",
       detail: "DATA IN",
       icon: "download",
       accent: "bg-signal",
@@ -27,7 +27,7 @@
       title: "Filtering",
       subtitle: "Signal from noise.",
       description:
-        "Not every mention is a trend. Our filters strip promotional spam, bot activity, and recycled content. What remains: genuine reader enthusiasm. Books are scored by velocity — how fast they're gaining real attention, not just volume.",
+        "Mentions are cleaned of control characters and markup, empty records are dropped, and duplicate titles merge into one entry. Books are scored by recent mention volume, how many sources carry them, and a recency band.",
       detail: "PROCESS",
       icon: "filter",
       accent: "bg-black",
@@ -37,7 +37,7 @@
       title: "Display",
       subtitle: "Clean. Ad-free. Yours.",
       description:
-        "No affiliate links. No sponsored placements. No algorithmic manipulation. BookPulse renders a clean, brutally honest view of what the Filipino reading community is actually excited about — updated automatically, consumed instantly.",
+        "No affiliate links. No sponsored placements. Rankings follow the published trend score, one board per platform, refreshed by the automatic snapshot cycle.",
       detail: "DATA OUT",
       icon: "layout-dashboard",
       accent: "bg-signal",
@@ -48,7 +48,7 @@
 <section id="data-protocol" class="bg-paper section-bp" aria-label="How BookPulse processes trend data">
   <div class="container-bp">
     <div class="mb-16">
-      <p class="font-data text-xs text-signal uppercase mb-4 tracking-eyebrow" aria-hidden="true">
+      <p class="font-data text-xs text-signal-ink uppercase mb-4 tracking-eyebrow" aria-hidden="true">
         // Data Protocol
       </p>
       <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">
@@ -58,8 +58,8 @@
         </span>
       </h2>
       <p class="font-data text-xs text-black/70 mt-8 max-w-xl leading-relaxed tracking-[0.05em]">
-        Three automated steps. Zero manual intervention. BookPulse runs in the background so you never
-        miss a trend.
+        Three steps, mostly automated. BookPulse republishes only when every source reports; a partial
+        run keeps the previous snapshot instead of showing half a ranking.
       </p>
     </div>
 
@@ -90,7 +90,7 @@
 
               <div class="flex-1">
                 <h3 class="text-2xl md:text-3xl font-bold tracking-tight mb-3">{card.title}</h3>
-                <p class="font-drama text-lg md:text-xl text-signal mb-6">{card.subtitle}</p>
+                <p class="font-drama text-lg md:text-xl text-signal-ink mb-6">{card.subtitle}</p>
                 <p class="text-sm md:text-base text-black/60 leading-relaxed max-w-2xl">
                   {card.description}
                 </p>

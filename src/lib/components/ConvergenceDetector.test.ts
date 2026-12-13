@@ -18,7 +18,7 @@ describe("ConvergenceDetector", () => {
     render(ConvergenceDetector, { props: { fullFeed: normalized.books } });
     expect(screen.getByRole("region", { name: "Cross-platform convergence" })).toBeTruthy();
     expect(screen.getByText("Cross-Platform Convergence")).toBeTruthy();
-    expect(screen.getByText("Books trending on 2+ platforms simultaneously")).toBeTruthy();
+    expect(screen.getByText("Books on 2+ platforms in the current snapshot")).toBeTruthy();
     // Fourth Wing is the only convergent book in the frozen fixture; its title
     // shows in the card heading and again in the cover-fallback poster.
     expect(screen.getAllByText(/Fourth Wing/).length).toBeGreaterThan(0);

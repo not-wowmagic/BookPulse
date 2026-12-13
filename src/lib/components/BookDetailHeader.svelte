@@ -35,7 +35,7 @@
     <Reveal y={24} duration={600} rootMargin="0px 0px -10% 0px">
       <div class="flex flex-col md:flex-row items-center md:items-start gap-8 md:gap-12">
         <div class="flex-shrink-0">
-          <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={180} />
+          <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={180} eager />
         </div>
 
         <div class="flex-1 min-w-0 text-center md:text-left">
@@ -56,7 +56,7 @@
             {/if}
             {#if book.isTrending}
               <span
-                class="inline-flex items-center gap-1.5 bg-signal/10 text-signal rounded-full border border-signal/20 font-data text-micro px-3 py-1 uppercase tracking-widest"
+                class="inline-flex items-center gap-1.5 bg-signal/10 text-offwhite rounded-full border border-signal/20 font-data text-micro px-3 py-1 uppercase tracking-widest"
               >
                 <Icon name="zap" size={10} fill="currentColor" />
                 Trending

@@ -118,3 +118,24 @@ workaround chosen, remainder for user. Entries are appended, never rewritten.
   `upsertBooks` now always sends `genre` and `is_ph_author`, so a deploy-before-migration
   order fails every cron ingest against the old schema (previous snapshot preserved, runs
   marked failed) until 109 lands. Sequence: migration first, then deploy, then backfill.
+
+## Final state at Phase 12 close (commit 161, append-only)
+
+All entries above remain open by owner decision; none were code-fixable inside
+the run's law. Declared open items with the owner action each needs:
+
+1. Vercel Hobby cron limit blocks every deployment/preview (entries 1, 3, 5;
+   same root cause). Owner: upgrade the plan, move the cron off Vercel, or
+   accept a daily schedule. Until then repo CI is the only hosted gate.
+2. Frontend `sanitize` display copy diverges from the backend ingest
+   sanitizer (Phase 4 entry; roles re-proven at 155). Owner: schedule a
+   deliberate unification phase if display semantics should change.
+3. Accepted `@sveltejs/kit <3` advisory GHSA-3R8G-JCQQ-3P5J (Phase 6 entry).
+   Owner: decide the SvelteKit 3 + Vite 8 + TypeScript 6 toolchain move.
+4. Phase 7 backfill unrun, no credentials in the run checkout (Phase 7 entry).
+   Owner sequence: apply migration 202608270002, deploy, then run
+   `node backend/scripts/backfillPhAuthors.js` with production credentials.
+
+No new blockers were opened in Phases 9-12; Phase 12's own findings (tablet
+board clipping, contrast, fabricated copy surfaces) were fixed in-branch
+(151-fix to 154, 160) and are recorded in `docs/lean-down-ledger.md`.
