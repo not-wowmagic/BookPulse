@@ -44,7 +44,7 @@ export default defineConfig([
   },
   {
     // page.evaluate callbacks run in the browser; window/document are globals there.
-    files: ['scripts/screenshots.mjs'],
+    files: ['scripts/screenshots.mjs', 'scripts/screenshots-detail.mjs'],
     languageOptions: {
       globals: { window: 'readonly', document: 'readonly' },
     },

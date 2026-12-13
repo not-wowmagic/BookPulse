@@ -6,13 +6,16 @@
   // same visual language as the legacy section ErrorBoundary, no invented copy:
   // the heading and message come from the error itself.
   const isNotFound = $derived(page.status === 404);
+  // The layout skip link targets #book-detail on /book/ routes and
+  // #trending-board elsewhere (sol-loop S2); this main is that target here.
+  const mainId = $derived(page.url.pathname.startsWith("/book/") ? "book-detail" : "trending-board");
 </script>
 
 <svelte:head>
   <title>{page.status} — BookPulse</title>
 </svelte:head>
 
-<main class="min-h-screen bg-black flex items-center justify-center section-bp">
+<main id={mainId} tabindex="-1" class="min-h-screen bg-black flex items-center justify-center section-bp">
   <div class="container-bp">
     <div
       class="flex flex-col items-center justify-center text-center bg-surface border border-white/[0.07] rounded-card px-8 py-16"

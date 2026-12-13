@@ -334,6 +334,35 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── PH Author Badge ──────────────────────────────── */
 
+/* BookRow press (134): the stretched title link covers the row via ::after;
+   its focus ring must outline the row, not just the title text. */
+.book-row-press:focus-visible::after {
+  outline: 2px solid var(--color-signal);
+  outline-offset: -2px;
+}
+
+/* Book of the Week press (sol-loop S1/S3): the link fills the overflow-hidden
+   card, so the ring must sit inside the card edge; hover feedback recolors
+   the wrapper border (the link itself has none). */
+.book-of-week-card__link:focus-visible {
+  outline-offset: -2px;
+}
+.book-of-week-card:has(.book-of-week-card__link:hover) {
+  border-color: color-mix(in srgb, var(--color-signal) 40%, transparent);
+}
+
+/* Detail chart axes (131/135 fix): SVG text scales with the viewBox, so at
+   phone widths the 11-unit labels would render near 4px. Bump the label
+   size in user units at small widths and thin alternate day labels at
+   420px and below so the axis stays readable at 320px. */
+@media (max-width: 767px) {
+  .chart-axis-text { font-size: 17px; }
+}
+@media (max-width: 420px) {
+  .chart-axis-text { font-size: 23px; }
+  .chart-x-odd { display: none; }
+}
+
 /* ── Momentum Tags ─────────────────────────────────── */
 
 .momentum-tag {

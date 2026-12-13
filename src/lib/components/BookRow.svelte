@@ -4,6 +4,7 @@
   import type { TrendingBook } from "$lib/trending-types";
   import { sanitize } from "$lib/sanitize";
   import { spreadTimelineParts } from "$lib/spread-timeline";
+  import { bookHref } from "$lib/book-detail-types";
   import type { PlatformConfig } from "$lib/platform-config";
 
   let { book, rank, config }: { book: TrendingBook; rank: number; config: PlatformConfig } = $props();
@@ -32,7 +33,7 @@
 </script>
 
 <div
-  class="book-row-single book-grid-v2 group border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200 px-5 py-5 md:px-8 md:py-6"
+  class="book-row-single book-grid-v2 group relative border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200 px-5 py-5 md:px-8 md:py-6"
   role="row"
   aria-label={`Rank ${rank}: ${safeTitle} by ${safeAuthor}, score ${score}`}
 >
@@ -49,7 +50,16 @@
         <p
           class="font-heading font-semibold text-white text-base md:text-lg group-hover:text-signal transition-colors duration-200 truncate leading-tight"
         >
-          {safeTitle}
+          <!-- Stretched-link press semantics (134): the ::after covers the whole
+               row, so the row itself is the link target for touch, keyboard
+               (Enter), and new-tab. Retailer links below sit above it (z-10). -->
+          <a
+            href={bookHref(book.canonicalKey)}
+            aria-label={`View details for ${safeTitle} by ${safeAuthor}`}
+            class="book-row-press after:absolute after:inset-0 after:content-['']"
+          >
+            {safeTitle}
+          </a>
         </p>
         {#if book.isConvergent}
           <span
@@ -79,7 +89,7 @@
       {/if}
       {#if buyLinks.length > 0}
         <div
-          class="flex flex-wrap items-center gap-2 mt-2"
+          class="relative z-10 flex flex-wrap items-center gap-2 mt-2"
           role="group"
           aria-label={`Search for ${safeTitle} by ${safeAuthor} on Shopee, Lazada, or Fully Booked`}
         >

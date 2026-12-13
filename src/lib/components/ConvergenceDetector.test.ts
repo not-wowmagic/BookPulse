@@ -28,6 +28,15 @@ describe("ConvergenceDetector", () => {
     expect(screen.getByText("Goodreads")).toBeTruthy();
   });
 
+  it("134: each convergence card is one real link to its book detail page", () => {
+    render(ConvergenceDetector, { props: { fullFeed: normalized.books } });
+    const links = screen.getAllByRole("link", { name: /View details for Fourth Wing by Rebecca Yarros/ });
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toBe("/book/fourth%20wing%3A%3Arebecca%20yarros");
+    // No nested interactive traps inside the card link.
+    expect(links[0].querySelectorAll("a, button")).toHaveLength(0);
+  });
+
   it("caps the grid at six cards, sorted by platform count then score", () => {
     const many = Array.from({ length: 8 }, (_, index) => ({
       ...normalized.books[0],

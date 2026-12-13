@@ -4,6 +4,8 @@
   import Reveal from "$lib/components/Reveal.svelte";
   import type { IconName } from "$lib/components/icon-paths";
   import type { TrendingBook } from "$lib/trending-types";
+  import { bookHref } from "$lib/book-detail-types";
+  import { sanitize } from "$lib/sanitize";
 
   const SOURCE_ICONS: Record<string, IconName> = {
     TikTok: "hash",
@@ -63,8 +65,14 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {#each convergentBooks as book, i (book.id)}
+          {@const safeGenre = sanitize(book.genre)}
           <Reveal y={30} duration={600} delay={i * 80} rootMargin="0px 0px -15% 0px" class="h-full">
-            <article class="convergence-card group h-full">
+            <!-- Whole card is the detail link (134). -->
+            <a
+              href={bookHref(book.canonicalKey)}
+              aria-label={`View details for ${book.title} by ${book.author}`}
+              class="convergence-card group block h-full"
+            >
               <div class="flex items-start gap-4 mb-4">
                 <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
                 <div class="min-w-0 flex-1">
@@ -74,7 +82,9 @@
                     {book.title}
                   </p>
                   <p class="font-data text-micro text-white/50 truncate mt-1">{book.author}</p>
-                  <p class="font-data text-micro text-white/50 mt-0.5">{book.genre}</p>
+                  {#if safeGenre}
+                    <p class="font-data text-micro text-white/50 mt-0.5">{safeGenre}</p>
+                  {/if}
                 </div>
               </div>
 
@@ -101,7 +111,7 @@
                   {book.platformCount} PLATFORMS
                 </span>
               </div>
-            </article>
+            </a>
           </Reveal>
         {/each}
       </div>
