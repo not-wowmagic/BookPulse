@@ -9,6 +9,7 @@ const fixture = loadDemoFixture() as TrendingEnvelope;
 // Keep this list identical to TrendingBookPayload in trending-types.ts.
 const PAYLOAD_BOOK_FIELDS = [
   "author",
+  "buySearchUrls",
   "canonicalKey",
   "coverStatus",
   "coverUrl",

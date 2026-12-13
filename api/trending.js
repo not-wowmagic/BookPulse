@@ -1,5 +1,6 @@
 import { getEdgeEnv } from "../backend/config/env.js";
 import { toPhtDisplay } from "../backend/core/time.js";
+import { buildBuySearchUrls } from "../backend/core/buySearchUrls.js";
 import { deriveVibe } from "../backend/core/vibe.js";
 import { getTrendingReadModel } from "../backend/edge/readModel.js";
 
@@ -40,8 +41,13 @@ export function buildTrendingResponse(readModel, env, now = new Date()) {
       successfulSources: payload.successfulSources,
       sourceFailures: payload.sourceFailures,
       // Read-edge derivations (Phase 7): vibe from the persisted genre
-      // (115, unknown -> null). The stored payload is not mutated.
-      books: payload.books.map((book) => ({ ...book, vibe: deriveVibe(book.genre) })),
+      // (115, unknown -> null) and buy search URLs from title+author
+      // (116). The stored payload is not mutated.
+      books: payload.books.map((book) => ({
+        ...book,
+        vibe: deriveVibe(book.genre),
+        buySearchUrls: buildBuySearchUrls(book),
+      })),
     },
   };
 }

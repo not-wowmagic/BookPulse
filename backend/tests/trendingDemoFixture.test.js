@@ -30,7 +30,7 @@ const ALL_SOURCES = ["tiktok", "reddit", "goodreads"];
 
 // Independent literal of the published per-book field set.
 const PUBLISHED_BOOK_KEYS = [
-  "author", "canonicalKey", "coverStatus", "coverUrl", "firstSeenBySource", "genre", "isPHAuthor", "isTrending", "lastSeenAtUtc", "mentions24h",
+  "author", "buySearchUrls", "canonicalKey", "coverStatus", "coverUrl", "firstSeenBySource", "genre", "isPHAuthor", "isTrending", "lastSeenAtUtc", "mentions24h",
   "metadata", "previousRank", "previousTrendScore", "publishedYear", "rank",
   "rankChange", "scoreChange", "sourceCount", "sources", "title", "trendScore", "vibe",
 ].sort();

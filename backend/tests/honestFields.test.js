@@ -10,6 +10,7 @@ import { deriveIsTrending } from "../core/trendingFlag.js";
 import { earliestCapturesBySource, firstSeenBySourceFor, mergeEarliestCaptures } from "../core/firstSeen.js";
 import { deriveVibe } from "../core/vibe.js";
 import { buildTrendingResponse } from "../../api/trending.js";
+import { buildBuySearchUrls } from "../core/buySearchUrls.js";
 
 // Phase 7 honest-fields contract tests (109-117). One seam per field:
 // present when a real source produced it, null/false when it did not.
@@ -194,4 +195,23 @@ test("115 vibe: explicit map, case-insensitive, unknown/absent -> null; read edg
   assert.equal(response.body.books[1].vibe, null);
   assert.equal(response.body.books[2].vibe, null);
   assert.equal(book.vibe, undefined, "stored payload book not mutated");
+});
+
+test("116 buySearchUrls: stable retailer order, encoded query, real search hosts, never '#'", () => {
+  const urls = buildBuySearchUrls({ title: "Trese & Friends", author: "Budjette Tan" });
+  assert.deepEqual(Object.keys(urls), ["shopee", "lazada", "fullyBooked"]);
+  assert.equal(urls.shopee, "https://shopee.ph/search?keyword=Trese%20%26%20Friends%20Budjette%20Tan");
+  assert.equal(urls.lazada, "https://www.lazada.com.ph/catalog/?q=Trese%20%26%20Friends%20Budjette%20Tan");
+  assert.equal(urls.fullyBooked, "https://www.fullybookedonline.com/search?q=Trese%20%26%20Friends%20Budjette%20Tan");
+  for (const url of Object.values(urls)) {
+    assert.ok(url.startsWith("https://"));
+    assert.notEqual(url, "#");
+    assert.ok(!url.includes("#"));
+  }
+  // Always present when title/author exist, even with no genre (read edge).
+  const env = { BOOKPULSE_MODE: "demo", PHT_TIMEZONE: "Asia/Manila", SWR_FRESH_SECONDS: 3600 };
+  const readModel = { payload: { generatedAtUtc: "2026-08-27T00:00:00.000Z", requiredSources: [], successfulSources: [], sourceFailures: {}, books: [{ canonicalKey: "k", title: "Trese", author: "Budjette Tan", genre: null }] } };
+  const response = buildTrendingResponse(readModel, env, new Date("2026-08-27T01:00:00.000Z"));
+  assert.equal(response.body.books[0].buySearchUrls.shopee, "https://shopee.ph/search?keyword=Trese%20Budjette%20Tan");
+  assert.equal(readModel.payload.books[0].buySearchUrls, undefined, "stored payload book not mutated");
 });

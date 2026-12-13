@@ -18,6 +18,8 @@ export interface TrendingBookPayload {
   firstSeenBySource: Record<string, string> | null;
   /** Phase 7: read-edge vibe derived from genre; null when unmapped. */
   vibe: string | null;
+  /** Phase 7: read-edge retailer search URLs derived from title+author. */
+  buySearchUrls: { shopee: string; lazada: string; fullyBooked: string };
   mentions24h: number;
   trendScore: number;
   sourceCount: number;

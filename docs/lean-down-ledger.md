@@ -579,7 +579,8 @@ Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replac
 | 112 | a5bd116 | feat(lean-down): read model publishes genre + isPHAuthor (fixture contract change) | PASS — 26/26 incl. amended fixture deep-equal via heavy gate (see below) |
 | 113 | 6333809 | feat(lean-down): derive isTrending (score>=80 and scoreChange>0) | PASS — 11/11 incl. boundary tests (see below; heavy stdout lost, direct node) |
 | 114 | ad06702 | feat(lean-down): firstSeenBySource from source_mentions earliest capture | PASS — 29/29 + ingest publish assertion (see below) |
-| 115 | pending | feat(lean-down): read-edge vibe from explicit genre map | PASS — 15/15 incl. read-edge no-mutation test (see below) |
+| 115 | 1ad4480 | feat(lean-down): read-edge vibe from explicit genre map | PASS — 15/15 incl. read-edge no-mutation test (see below) |
+| 116 | pending | feat(lean-down): read-edge buySearchUrls for Shopee/Lazada/Fully Booked search | PASS — 14/14 incl. encoding/order/no-# tests (see below) |
 
 109 details: `supabase/migrations/202608270002_phase7_honest_fields.sql` adds `books.is_ph_author boolean not null default false` and `books.genre text` (null default) plus `idx_source_mentions_key_source_captured` for the 114 earliest-capture read. Reverse is documented in the migration header (drop both columns and the index); the up migration contains no drop. No DB was contacted (no credentials in this checkout).
 
@@ -594,4 +595,6 @@ Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replac
 114 details: `backend/core/firstSeen.js` shapes earliest-capture-per-source from `source_mentions` rows (invalid rows ignored); `getFirstSeenBySource` queries history (109 index supports it); ingest merges history with the just-written mention rows earliest-wins and publishes `firstSeenBySource` (null when a book has no captures). The read path stays snapshot-only (no per-request DB query). Tests: pure shaping at 0/1/2+ sources, repository query shape, ingest publish carries a firstSeen entry per book source; fixture regenerated additively. Fake-Supabase harnesses gained `.in`/`.order` (additive test-double change).
 
 115 details: `backend/core/vibe.js` holds the explicit normalized genre-to-vibe map (22 keys: fantasy/sci-fi/romance/thriller/mystery/horror/historical/adventure/young-adult families); unmapped or absent genres give null. `buildTrendingResponse` (api/trending.js) applies it at the read edge over a spread copy, so the stored payload is never mutated and older snapshots without `genre` serve `vibe: null`. Fixture regenerated additively (`vibe: null` on all demo books, genre stub is null). Frontend payload type gains required `vibe: string | null`.
+
+116 details: `backend/core/buySearchUrls.js` builds stable-ordered `{shopee, lazada, fullyBooked}` search URLs (`shopee.ph/search?keyword=`, `lazada.com.ph/catalog/?q=`, `fullybookedonline.com/search?q=`) from whitespace-collapsed title + author via `encodeURIComponent`; no affiliate params, no `#` anywhere. Applied at the same read edge as vibe in `buildTrendingResponse` (present whenever title/author exist, genre-independent). Fixture regenerated additively. Frontend payload type gains required `buySearchUrls`.
 
