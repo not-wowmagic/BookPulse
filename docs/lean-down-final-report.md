@@ -95,7 +95,7 @@ findings per PR, from the ledger:
 | 9 | 2 | Round 1 CHANGES: 2 shoulds (clipped card focus ring, dead skip target on 404) + 2 nits. | APPROVE |
 | 10 | 2 | Blocker: debounced echo eating trailing space; should: debounce resurrecting cleared search. Plus post-approval contrast fix. | APPROVE |
 | 11 | 2 | APPROVE with 4 nits (feed dedupe counts, toggle min-width; store-surface trim declined). | APPROVE |
-| 12 | 2 | Round 1 CHANGES: VelocityMap unqualified superlative (blocker), empty-state scope (should), probe comment + index naming (nits). Round 2 pending at report write; fixes land with 160. | see ledger 160 |
+| 12 | 2 | Round 1 CHANGES: VelocityMap unqualified superlative (blocker), empty-state scope (should), probe comment + index naming (nits). Round 2: S1-S4 all resolved. | APPROVE |
 
 Declined items across the run are recorded in the ledger with evidence (PR 8
 demo divergence by design, PR 11 locked store API surface); none were agreed
