@@ -341,6 +341,18 @@ h1, h2, h3, h4, h5, h6 {
   outline-offset: -2px;
 }
 
+/* Detail chart axes (131/135 fix): SVG text scales with the viewBox, so at
+   phone widths the 11-unit labels would render near 4px. Bump the label
+   size in user units at small widths and thin alternate day labels at
+   420px and below so the axis stays readable at 320px. */
+@media (max-width: 767px) {
+  .chart-axis-text { font-size: 17px; }
+}
+@media (max-width: 420px) {
+  .chart-axis-text { font-size: 23px; }
+  .chart-x-odd { display: none; }
+}
+
 /* ── Momentum Tags ─────────────────────────────────── */
 
 .momentum-tag {

@@ -175,6 +175,7 @@
                   stroke-dasharray="2,5"
                 />
                 <text
+                  class="chart-axis-text"
                   x={PAD.left - 8}
                   y={tick.y + 4}
                   fill="var(--color-offwhite)"
@@ -202,6 +203,7 @@
               {/each}
               {#if dateIndex % labelStep === 0 || dateIndex === shaped.dates.length - 1}
                 <text
+                  class={`chart-axis-text chart-x-${dateIndex % 2 === 0 ? "even" : "odd"}`}
                   x={PAD.left + ((dateIndex + 0.5) * plotW) / shaped.dates.length}
                   y={HEIGHT - 10}
                   fill="var(--color-offwhite)"

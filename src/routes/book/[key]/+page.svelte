@@ -34,7 +34,7 @@
 <main id="book-detail" tabindex="-1">
   {#if data.kind === "ok"}
     <div class="bg-black">
-      <div class="container-bp pt-8">
+      <div class="container-bp pt-28 md:pt-24">
         <a
           href="/"
           class="inline-flex items-center min-h-11 px-2 font-data text-micro text-white/50 uppercase tracking-widest transition-colors hover:text-white"

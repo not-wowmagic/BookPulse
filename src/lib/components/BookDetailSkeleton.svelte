@@ -7,7 +7,7 @@
 </script>
 
 <main id="book-detail" tabindex="-1" aria-busy="true">
-  <section class="bg-black section-bp" aria-label="Loading book details">
+  <section class="bg-black section-bp !pt-28 md:!pt-24" aria-label="Loading book details">
     <div class="container-bp">
       <div class="flex flex-col md:flex-row items-center md:items-start gap-8 md:gap-12">
         <div

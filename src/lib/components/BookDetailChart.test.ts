@@ -24,6 +24,10 @@ describe("BookDetailChart", () => {
     expect(screen.getAllByText("BookTokPH").length).toBeGreaterThan(0);
     expect(screen.getAllByText("r/phbookclub").length).toBeGreaterThan(0);
     expect(screen.getByRole("img").getAttribute("aria-label")).toContain("Trese");
+    // Axis labels carry the small-screen scale/thinning hooks (app.css).
+    expect(container.querySelectorAll(".chart-axis-text").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".chart-x-odd").length).toBe(3);
+    expect(container.querySelectorAll(".chart-x-even").length).toBe(4);
   });
 
   it("131: the 30-day toggle slices the fetched series without refetching", async () => {
