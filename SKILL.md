@@ -1,17 +1,17 @@
 ---
 name: BookPulse Cinematic Engine
-description: Senior Creative Technologist skill for building high-fidelity, cinematic web applications with GSAP 3, React 19, and brutalist design systems.
+description: Senior Creative Technologist skill for building high-fidelity, cinematic web applications with SvelteKit 5, CSS-driven motion, and brutalist design systems.
 ---
 
 # BookPulse Cinematic Engine
 
 ## Expertise
 
-- **GSAP 3**: ScrollTrigger pin/scrub animations, SplitText character-level reveals, stagger sequences with custom easing, timeline orchestration, morphSVG for data visualizations.
-- **React 19**: Concurrent rendering patterns, useEffect-driven data polling, component composition for cinematic UI, ref-based GSAP integration with useGSAP cleanup.
+- **Svelte 5 (runes)**: `$state`/`$derived`/`$effect` data flows, actions for DOM behaviour, component composition for cinematic UI, cleanup through effect return functions.
+- **CSS motion**: IntersectionObserver-armed entrance reveals (`use:reveal` in `src/lib/reveal-action.ts`), CSS transitions with weighted cubic-beziers, keyframes for one-shot effects, reduced-motion gates.
 - **Cinematic UI Patterns**: Full-bleed hero sections with gradient overlays, floating navbar islands, scroll-triggered stacking cards, monospace telemetry feeds, noise texture overlays, weighted scroll physics.
 
-## Design System — Brutalist Signal (Preset C)
+## Design System - Brutalist Signal (Preset C)
 
 ### Palette
 | Token         | Hex       | Usage                          |
@@ -36,16 +36,16 @@ description: Senior Creative Technologist skill for building high-fidelity, cine
 - Noise overlay: `0.05` opacity, fixed position, pointer-events none
 
 ### Animation Rules
-- Default ease: `power3.out`
+- Default ease: `power3.out` (`cubic-bezier(.215, .61, .355, 1)`)
 - Scroll-triggered reveals: `power2.inOut`
 - Stagger delay: `0.08s` per element
 - Duration range: `0.6s` (micro) to `1.4s` (hero)
 - No bounce easing. No elastic. Every motion must feel weighted and intentional.
 
 ## Platforms Tracked
-1. **BookTokPH** — TikTok Philippines book community
-2. **r/phbookclub** — Reddit Philippines book club
-3. **Goodreads** — Global reading community
+1. **BookTokPH** - TikTok Philippines book community
+2. **r/phbookclub** - Reddit Philippines book club
+3. **Goodreads** - Global reading community
 
 ## Brand
 - **Name**: BookPulse
