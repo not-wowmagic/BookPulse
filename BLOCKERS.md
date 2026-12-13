@@ -88,8 +88,11 @@ workaround chosen, remainder for user. Entries are appended, never rewritten.
   `artifacts/phase6-107-cron-proof.json` (manifest section plus endpoint responses plus page check).
   `npm run build` now also fails when the built output loses any of the four API routes or the cron,
   so the Linux CI build asserts the manifest on every push. The hosted deployment attempt happens
-  through the repo's git integration on push; its rejected deployment id is recorded in
-  `docs/lean-down-ledger.md` with the PR proof.
+  through the repo's git integration on push: branch head e41aea1 produced deployments
+  dpl_AveBdwnRva9NSh9rkRcES6s7n5hi and dpl_74MFnp1CdausEJUJrPCXYe6kMcfu, both ERROR before any build
+  step with the Hobby message above. `git diff 85bf3e3..e41aea1 -- vercel.json` adds only
+  framework/installCommand/headers, so the rejection is inherited from the cron entry, not introduced
+  by this phase.
 - Remainder for user/lead: the same three options as entry 1 (upgrade the plan, move the cron off
   Vercel, or accept a daily schedule). Until one is chosen, "preview builds clean" and "cron fires"
   cannot be demonstrated on Vercel for this branch or any other.

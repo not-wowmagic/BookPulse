@@ -547,3 +547,18 @@ tables are in `docs/phase6-demo-verification.md`.
 Sol-loop round 1 (session default model) CHANGES with 3 should and 6 nit findings; all nine addressed in the fix commit. S1 BLOCKERS.md Phase 6 entries were written through a PowerShell double-quoted here-string, so inline-code starting with n/v/t/a became control characters (`\n`, `\v`, `\t`, `\a`): both entries rewritten, and the file now scans with zero bytes below 0x20 outside tab/CR/LF. S2 the audit half of scripts/security.mjs could pass vacuously when `npm audit --json` exited 1 with parseable JSON (registry outage): it now fails unless the report has a vulnerabilities object and no error, verified with `npm_config_registry=http://127.0.0.1:1` -> "refusing to pass vacuously", exit 1. S3 the cutover .gitignore lost `*.local` and never ignored `.env`, while the README tells people to create one: `.env`, `.env.*`, `*.local` are ignored with `!.env.example` kept. S4 the 405 row in docs/phase6-cron-health-proof.md is now labelled as SvelteKit's method guard (routing only) and the `.vc-config.json` handler path is described as a Windows-formed relative path rather than "absolute". S5 README lists e2e-smoke/security/verify-output, drops the "once those jobs land" clause and documents the gitleaks prerequisite. S6 the cutover's only new server seam had no automated test: `src/routes/api/api-routes.test.ts` drives the four `+server` delegates directly and asserts the handler bodies and headers (cron 401 without and with a wrong bearer, admin 401, health/trending JSON + cache-control + x-bookpulse-runtime), frontend suite 28 -> 33. S7 the demo distribution test now derives from `buildDemoReadModel()` instead of re-reading the frozen fixture. S8 the ledger states the enforced ceiling (budget * 1.05, about +20.75% over today) next to the section 8 targets. S9 the route comments say the `x-bookpulse-runtime: edge` header is parity and not an ops signal, and that restoring the edge runtime belongs where the split output can be verified. No round 2 behaviour change beyond these; checks re-run before push.
 
 
+PR 6 proof: https://github.com/not-wowmagic/BookPulse/pull/21 (base `lean-down/phase-05-sveltekit`, head
+`lean-down/phase-06-cutover`). Repo CI green on both runs at head e41aea1: push 49050390170 and
+pull_request 49050400663, each with all eight jobs passing (lint, typecheck, test-backend,
+test-frontend, build, bundle-budget, e2e-smoke, security). The e2e-smoke job uploaded its
+`test-results/` artifact on the same run, which is the reviewable visual evidence for this PR. Vercel
+fails as documented and not for any new reason: deployments dpl_AveBdwnRva9NSh9rkRcES6s7n5hi and
+dpl_74MFnp1CdausEJUJrPCXYe6kMcfu for e41aea1 are ERROR before any build step with "Hobby accounts are
+limited to daily cron jobs. This cron expression (*/15 * * * *) would run more than once per day",
+and `git diff 85bf3e3..e41aea1 -- vercel.json` shows only framework/installCommand/headers added around
+the unchanged cron block, so no preview URL exists (BLOCKERS entry 5). Pre-push preflight at that exact
+head: PASSED (8 steps) in 93.4s - lint clean, typecheck 0/0, backend 74/74, frontend 34/34, build with
+"vercel output OK: 4 API routes ...", budgets JS 61637 / CSS 9398, e2e 2/2, security 1 accepted /
+0 unaccepted + gitleaks clean. Sol-loop: 3 rounds on the session default model (round 1 CHANGES with 3
+should + 6 nit, round 2 APPROVE with 2 nit, round 3 APPROVE), all findings fixed in 942b694, 2e5d618
+and e41aea1. PR opened unmerged per phase instructions.

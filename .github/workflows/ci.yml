@@ -107,7 +107,7 @@ jobs:
       - run: npm run build
       # Intercepted /api/trending fixture: no Supabase, Redis or cron secret.
       - run: npm run e2e-smoke
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: e2e-smoke-${{ github.run_id }}-${{ github.run_attempt }}
@@ -137,3 +137,4 @@ jobs:
       # npm audit --audit-level=high semantics, with per-advisory acceptance
       # recorded in scripts/security.mjs, plus the gitleaks scan.
       - run: npm run security
+
