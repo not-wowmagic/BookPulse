@@ -215,3 +215,49 @@ test("116 buySearchUrls: stable retailer order, encoded query, real search hosts
   assert.equal(response.body.books[0].buySearchUrls.shopee, "https://shopee.ph/search?keyword=Trese%20Budjette%20Tan");
   assert.equal(readModel.payload.books[0].buySearchUrls, undefined, "stored payload book not mutated");
 });
+
+// 117 contract matrix: through publish normalization + the read edge,
+// each Phase 7 field is present when its source produced it and
+// null/false when it did not.
+test("117 contract matrix: every honest field present-when-real, null/false-when-not", () => {
+  const env = { BOOKPULSE_MODE: "demo", PHT_TIMEZONE: "Asia/Manila", SWR_FRESH_SECONDS: 3600 };
+  const raw = (over) => ({
+    canonicalKey: "k", title: "Trese", author: "Budjette Tan", coverUrl: null, publishedYear: null,
+    mentions24h: 10, trendScore: 90, sourceCount: 2, sources: ["reddit", "tiktok"],
+    lastSeenAtUtc: "2026-08-27T00:00:00.000Z", metadata: {}, rank: 1,
+    previousTrendScore: 80, scoreChange: 10, previousRank: 3, rankChange: 2, ...over,
+  });
+  const serve = (books) => buildTrendingResponse(
+    { payload: { generatedAtUtc: "2026-08-27T00:00:00.000Z", requiredSources: [], successfulSources: [], sourceFailures: {}, books } },
+    env,
+    new Date("2026-08-27T01:00:00.000Z"),
+  ).body.books;
+
+  // Present-when-real: genre persisted, PH author curated, trending rule met,
+  // two first-seen sources, vibe mapped, buy URLs derived.
+  const [real] = serve([normalizeBookForReadModel(raw({
+    genre: "Fantasy fiction",
+    isPHAuthor: true,
+    firstSeenBySource: { reddit: "2026-08-20T00:00:00.000Z", tiktok: "2026-08-25T00:00:00.000Z" },
+  }))]);
+  assert.equal(real.genre, "Fantasy fiction");
+  assert.equal(real.vibe, "Fantasy");
+  assert.equal(real.isPHAuthor, true);
+  assert.equal(real.isTrending, true);
+  assert.deepEqual(real.firstSeenBySource, { reddit: "2026-08-20T00:00:00.000Z", tiktok: "2026-08-25T00:00:00.000Z" });
+  assert.equal(real.buySearchUrls.shopee, "https://shopee.ph/search?keyword=Trese%20Budjette%20Tan");
+  assert.equal(real.buySearchUrls.lazada, "https://www.lazada.com.ph/catalog/?q=Trese%20Budjette%20Tan");
+  assert.equal(real.buySearchUrls.fullyBooked, "https://www.fullybookedonline.com/search?q=Trese%20Budjette%20Tan");
+
+  // Null-when-not: no subject, unmapped vibe, non-curated author, flat
+  // score change, no captures. Buy URLs stay (title+author always exist).
+  const [absent] = serve([normalizeBookForReadModel(raw({
+    canonicalKey: "k2", genre: null, isPHAuthor: false, scoreChange: 0, firstSeenBySource: null,
+  }))]);
+  assert.equal(absent.genre, null);
+  assert.equal(absent.vibe, null);
+  assert.equal(absent.isPHAuthor, false);
+  assert.equal(absent.isTrending, false);
+  assert.equal(absent.firstSeenBySource, null);
+  assert.ok(absent.buySearchUrls.shopee.startsWith("https://shopee.ph/search?keyword="));
+});

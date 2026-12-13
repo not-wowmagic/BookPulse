@@ -69,6 +69,13 @@ describe("frozen trending fixture parses losslessly", () => {
       expect(book.previousTrendScore).toBe(source.previousTrendScore);
       expect(book.previousRank).toBe(source.previousRank);
       expect(book.rankChange).toBe(source.rankChange);
+      // Phase 7 honest fields parse losslessly too.
+      expect(book.genre).toBe(source.genre);
+      expect(book.isPHAuthor).toBe(source.isPHAuthor);
+      expect(book.isTrending).toBe(source.isTrending);
+      expect(book.firstSeenBySource).toEqual(source.firstSeenBySource);
+      expect(book.vibe).toBe(source.vibe);
+      expect(book.buySearchUrls).toEqual(source.buySearchUrls);
       expect(book.metadata).toEqual(source.metadata);
       expect(book.sources).toEqual(source.sources.map((entry) => DISPLAY_SOURCES[entry]));
     });
