@@ -1,5 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap");
-@import "tailwindcss";
+/* Sources are the app's own files. Without source(none) Tailwind 4 scans the
+   whole git tree from the repo root, so ledger/docs prose mentioning class
+   names would add utilities to the shipped CSS. */
+@import "tailwindcss" source(none);
+@source "./";
 
 /* Heading face (Space Grotesk 700, latin) is self-hosted so the <link rel=preload>
    in app.html lands on the exact file the browser uses; display=swap avoids CLS. */
