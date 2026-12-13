@@ -49,7 +49,7 @@
               <div class="w-8 h-8 bg-signal rounded-icon flex items-center justify-center">
                 <Icon name="crown" size={16} class="text-white" />
               </div>
-              <span class="font-data text-micro text-signal uppercase tracking-[0.25em] font-bold">
+              <span class="font-data text-micro text-offwhite uppercase tracking-[0.25em] font-bold">
                 Book of the Week
               </span>
             </div>

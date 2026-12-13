@@ -29,7 +29,7 @@
   const score = $derived(Number(book.trendScore) || 0);
   const delta = $derived(book.scoreChange);
   const scoreColor = $derived(
-    score >= 85 ? "text-signal" : score >= 70 ? "text-white/50 md:text-white" : "text-white/50 md:text-white/40",
+    score >= 85 ? "text-signal-bright" : score >= 70 ? "text-white/50 md:text-white" : "text-white/50 md:text-white/40",
   );
 </script>
 
@@ -49,7 +49,7 @@
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-1.5 md:gap-2">
         <p
-          class="font-heading font-semibold text-white text-base md:text-lg group-hover:text-signal transition-colors duration-200 truncate leading-tight"
+          class="font-heading font-semibold text-white text-base md:text-lg group-hover:text-signal-bright transition-colors duration-200 truncate leading-tight"
         >
           <!-- Stretched-link press semantics (134): the ::after covers the whole
                row, so the row itself is the link target for touch, keyboard
@@ -159,7 +159,7 @@
   <div class="hidden md:flex items-center justify-end gap-2" role="cell">
     {#if book.isTrending}
       <div
-        class="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20 px-3 py-1.5"
+        class="inline-flex items-center gap-2 bg-signal/10 text-offwhite rounded-full border border-signal/20 px-3 py-1.5"
       >
         <Icon name="zap" size={10} fill="currentColor" />
         <span class="font-data text-micro font-bold uppercase tracking-widest">Trending</span>

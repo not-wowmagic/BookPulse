@@ -108,7 +108,7 @@
                 onclick={() => (windowDays = days)}
                 class={`inline-flex items-center min-h-11 px-4 rounded-full border font-data text-micro uppercase tracking-widest transition-colors ${
                   windowDays === days
-                    ? "border-signal bg-signal/10 text-signal"
+                    ? "border-signal bg-signal/10 text-offwhite"
                     : "border-white/15 text-white/70 hover:text-white hover:border-signal/60"
                 }`}
               >

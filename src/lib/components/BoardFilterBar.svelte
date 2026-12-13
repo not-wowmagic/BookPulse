@@ -141,7 +141,7 @@
           autocomplete="off"
           spellcheck="false"
           oninput={handleInput}
-          class="min-h-11 min-w-0 flex-1 rounded-tag border border-white/15 bg-surface-2 px-3 font-data text-sm text-white placeholder:text-white/40"
+          class="min-h-11 min-w-0 flex-1 rounded-tag border border-white/15 bg-surface-2 px-3 font-data text-sm text-white placeholder:text-white/60"
         />
         {#if draft.length > 0}
           <button

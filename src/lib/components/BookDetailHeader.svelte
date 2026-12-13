@@ -56,7 +56,7 @@
             {/if}
             {#if book.isTrending}
               <span
-                class="inline-flex items-center gap-1.5 bg-signal/10 text-signal rounded-full border border-signal/20 font-data text-micro px-3 py-1 uppercase tracking-widest"
+                class="inline-flex items-center gap-1.5 bg-signal/10 text-offwhite rounded-full border border-signal/20 font-data text-micro px-3 py-1 uppercase tracking-widest"
               >
                 <Icon name="zap" size={10} fill="currentColor" />
                 Trending

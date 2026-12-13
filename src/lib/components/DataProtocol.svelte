@@ -48,7 +48,7 @@
 <section id="data-protocol" class="bg-paper section-bp" aria-label="How BookPulse processes trend data">
   <div class="container-bp">
     <div class="mb-16">
-      <p class="font-data text-xs text-signal uppercase mb-4 tracking-eyebrow" aria-hidden="true">
+      <p class="font-data text-xs text-signal-ink uppercase mb-4 tracking-eyebrow" aria-hidden="true">
         // Data Protocol
       </p>
       <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">
@@ -90,7 +90,7 @@
 
               <div class="flex-1">
                 <h3 class="text-2xl md:text-3xl font-bold tracking-tight mb-3">{card.title}</h3>
-                <p class="font-drama text-lg md:text-xl text-signal mb-6">{card.subtitle}</p>
+                <p class="font-drama text-lg md:text-xl text-signal-ink mb-6">{card.subtitle}</p>
                 <p class="text-sm md:text-base text-black/60 leading-relaxed max-w-2xl">
                   {card.description}
                 </p>

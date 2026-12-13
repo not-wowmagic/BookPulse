@@ -171,7 +171,7 @@
         class="mb-8 rounded-card border border-signal/30 bg-signal/10 px-5 py-4 font-data text-xs text-white/70"
         role="status"
       >
-        {#if mode === "demo"}<strong class="mr-2 text-signal">DEMO DATA</strong>{/if}
+        {#if mode === "demo"}<strong class="mr-2 text-offwhite">DEMO DATA</strong>{/if}
         {#if status === "loading"}Loading the latest published snapshot…{/if}
         {#if status === "warming"}The pipeline has not published its first snapshot yet.{/if}
         {#if status === "stale"}Showing the latest known-good snapshot while fresh data is unavailable.{/if}

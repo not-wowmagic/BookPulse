@@ -27,6 +27,12 @@
   --color-black: #111111;
   --color-midgray: #6B6B6B;
   --color-signal-dark: #C4301F;
+  /* Small-text signal variants (152): --color-signal-ink carries small text on
+     light surfaces (5.18:1 on paper, 6.56:1 on white); --color-signal-bright
+     carries small text on dark surfaces (5.08:1 on surface). The base signal
+     stays the brand color for large text, fills, and borders. */
+  --color-signal-ink: #B42318;
+  --color-signal-bright: #F04A3A;
   --color-surface: #131313;
   --color-surface-2: #151515;
   --color-up: #4ade80;
@@ -66,7 +72,7 @@ body {
 }
 
 ::selection {
-  background-color: var(--color-signal);
+  background-color: var(--color-signal-dark);
   color: var(--color-offwhite);
 }
 
@@ -219,8 +225,15 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-offwhite) 20%, transparent);
 }
 
+/* Stops deepen to signal-dark based tones (152): off-white poster titles at
+   10-11px need 4.5:1; the old signal stop measured 3.77:1, these measure
+   4.98:1 or better at both ends. */
 .neo-brutalist-poster--signal {
-  background: linear-gradient(160deg, var(--color-signal) 0%, var(--color-signal-dark) 100%);
+  background: linear-gradient(
+    160deg,
+    var(--color-signal-dark) 0%,
+    color-mix(in srgb, var(--color-signal-dark) 65%, var(--color-black)) 100%
+  );
 }
 
 .neo-brutalist-poster--void {
@@ -330,7 +343,9 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--color-signal) 10%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-signal) 25%, transparent);
-    color: var(--color-signal);
+    /* Off-white text (152): signal on this tint measured 4.03-4.11:1; the
+       signal border and tint carry the accent, text passes at 15:1+. */
+    color: var(--color-offwhite);
     font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: 0.12em;

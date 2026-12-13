@@ -53,7 +53,7 @@
 <section id="features" class="section-bp bg-paper">
   <div class="container-bp">
     <div class="mb-10 md:mb-14">
-      <p class="font-data text-xs text-signal tracking-widest uppercase mb-3">// Trend Artifacts</p>
+      <p class="font-data text-xs text-signal-ink tracking-widest uppercase mb-3">// Trend Artifacts</p>
       <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none">
         Three lenses on<span class="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-1"
           >what Filipinos read.</span

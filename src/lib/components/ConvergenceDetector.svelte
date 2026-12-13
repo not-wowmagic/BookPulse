@@ -81,7 +81,7 @@
                 <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
                 <div class="min-w-0 flex-1">
                   <p
-                    class="font-heading font-bold text-white text-base group-hover:text-signal transition-colors truncate leading-tight"
+                    class="font-heading font-bold text-white text-base group-hover:text-signal-bright transition-colors truncate leading-tight"
                   >
                     {book.title}
                   </p>
