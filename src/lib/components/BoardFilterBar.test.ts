@@ -203,6 +203,39 @@ describe("BoardFilterBar search (137)", () => {
     expect(select.value).toBe("Fantasy fiction");
   });
 
+  it("147/149: watchlist pill shows saved count, pressed state follows ?watch=, clicks report the next state", async () => {
+    const onToggleWatch = vi.fn<(watch: boolean) => void>();
+    const idle = render(BoardFilterBar, {
+      props: {
+        filters: { ...DEFAULT_BOARD_FILTERS, watch: false },
+        onToggleWatch,
+        watchCount: 0,
+      },
+    });
+    const offButton = screen.getByRole("button", { name: "Show only your watchlist, 0 saved" });
+    expect(offButton.getAttribute("aria-pressed")).toBe("false");
+    expect(offButton.textContent).toContain("Watchlist only");
+    expect(offButton.textContent).toContain("(0)");
+    expect(offButton.className).toContain("min-h-11");
+    await fireEvent.click(offButton);
+    expect(onToggleWatch).toHaveBeenCalledWith(true);
+    idle.unmount();
+
+    render(BoardFilterBar, {
+      props: {
+        filters: { ...DEFAULT_BOARD_FILTERS, watch: true },
+        onToggleWatch,
+        watchCount: 3,
+      },
+    });
+    const onButton = screen.getByRole("button", { name: "Show all titles, 3 saved" });
+    expect(onButton.getAttribute("aria-pressed")).toBe("true");
+    expect(onButton.textContent).toContain("(3)");
+    expect(screen.getByText("Bookmark a title to save it here. Saved titles stay on this device.")).toBeTruthy();
+    await fireEvent.click(onButton);
+    expect(onToggleWatch).toHaveBeenLastCalledWith(false);
+  });
+
   it("input and clear button are at least 44px targets", () => {
     renderBar({ q: "x" });
     const input = screen.getByLabelText("Search title or author");

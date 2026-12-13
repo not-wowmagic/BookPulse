@@ -4,6 +4,7 @@ import TrendingBoard from "./TrendingBoard.svelte";
 import { normalizeTrendingResponse } from "$lib/trending-api";
 import { loadDemoFixture } from "$lib/testing/fixture";
 import { DEFAULT_BOARD_FILTERS, type BoardFilters } from "$lib/board-filters";
+import { watchlist } from "$lib/watchlist.svelte";
 
 const normalized = normalizeTrendingResponse(loadDemoFixture());
 
@@ -11,6 +12,7 @@ type BoardProps = {
   booktokph: typeof normalized.booktokph;
   phbookclub: typeof normalized.phbookclub;
   goodreads: typeof normalized.goodreads;
+  fullFeed?: typeof normalized.books;
   status: string;
   mode: string;
   error: string | null;
@@ -272,5 +274,136 @@ describe("TrendingBoard", () => {
     // Fourth Wing is the only convergent book, on BookTokPH and Goodreads.
     expect(rows).toHaveLength(2);
     expect(screen.getAllByText("No books match the current filter.")).toHaveLength(1);
+  });
+
+  // 149: watchlist seeding goes through the real localStorage key, then a
+  // forced rehydrate, exactly as a reload would read it.
+  function seedWatchlist(keys: string[]) {
+    localStorage.setItem(
+      "bp-watchlist-v1",
+      JSON.stringify({
+        version: 1,
+        entries: keys.map((canonicalKey, i) => ({
+          canonicalKey,
+          addedAt: `2026-12-0${i + 1}T00:00:00.000Z`,
+        })),
+      }),
+    );
+    watchlist.hydrate(true);
+  }
+
+  function clearWatchlist() {
+    localStorage.removeItem("bp-watchlist-v1");
+    watchlist.hydrate(true);
+  }
+
+  it("149: ?watch=1 shows only saved rows, ordered by trend score within the set", () => {
+    // Saved in reverse score order on purpose: Babel (24) before Trese (25)
+    // in storage, but the watch view must order by trend score.
+    seedWatchlist(["babel::r f kuang", "trese::budjette tan"]);
+    try {
+      renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, watch: true } });
+      const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+      // Trese and Babel sit only on r/phbookclub: one row each there, and the
+      // other visible boards render their per-board empty cards.
+      expect(rows).toHaveLength(2);
+      expect(rows[0].getAttribute("aria-label")).toContain("Trese");
+      expect(rows[1].getAttribute("aria-label")).toContain("Babel");
+      expect(screen.getByText("Showing 2 of 11 titles.")).toBeTruthy();
+      // Both saved rows carry a pressed bookmark toggle.
+      const toggles = screen.getAllByRole("button", { name: /bookmark for/i });
+      expect(toggles).toHaveLength(2);
+      expect(toggles.every((t) => t.getAttribute("aria-pressed") === "true")).toBe(true);
+    } finally {
+      clearWatchlist();
+    }
+  });
+
+  it("149: removing a bookmark inside the watch view removes its row live", async () => {
+    seedWatchlist(["trese::budjette tan"]);
+    try {
+      renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, watch: true } });
+      await fireEvent.click(screen.getByRole("button", { name: "Remove bookmark for Trese" }));
+      expect(watchlist.has("trese::budjette tan")).toBe(false);
+      expect(screen.getByText("Your watchlist is empty.")).toBeTruthy();
+    } finally {
+      clearWatchlist();
+    }
+  });
+
+  it("149: saved books absent from the feed stay counted, named, and row-less", () => {
+    seedWatchlist(["trese::budjette tan", "ghost::nobody"]);
+    try {
+      renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, watch: true } });
+      const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+      expect(rows).toHaveLength(1);
+      expect(rows[0].getAttribute("aria-label")).toContain("Trese");
+      expect(screen.getByText("1 bookmarked title is not in the current feed.")).toBeTruthy();
+      // The watch pill keeps the full saved count (2), including the absent one.
+      expect(screen.getByRole("button", { name: /Show all titles, 2 saved/ })).toBeTruthy();
+    } finally {
+      clearWatchlist();
+    }
+  });
+
+  it("149: watch view with nothing saved shows the dedicated empty panel, and clear-all works", async () => {
+    clearWatchlist();
+    let cleared = 0;
+    renderBoard({
+      filters: { ...DEFAULT_BOARD_FILTERS, watch: true },
+      onClearFilters: () => {
+        cleared += 1;
+      },
+    });
+    expect(screen.getByText("Your watchlist is empty.")).toBeTruthy();
+    expect(screen.getByText(/Bookmark a title with its Bookmark button/)).toBeTruthy();
+    const buttons = screen.getAllByRole("button", { name: "Clear all filters" });
+    await fireEvent.click(buttons.at(-1) as HTMLElement);
+    expect(cleared).toBe(1);
+  });
+
+  it("149: watch view with saved titles but none in the feed says so honestly", () => {
+    seedWatchlist(["ghost::nobody", "phantom::someone"]);
+    try {
+      renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, watch: true } });
+      expect(screen.getByText("None of your bookmarked titles are in the current feed.")).toBeTruthy();
+      expect(screen.getByText(/Your watchlist still holds 2 saved titles\./)).toBeTruthy();
+      const rows = screen.queryAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+      expect(rows).toHaveLength(0);
+    } finally {
+      clearWatchlist();
+    }
+  });
+
+  it("149: genre options and platform counts derive from the full feed, not the watch-narrowed lists", () => {
+    seedWatchlist(["fourth wing::rebecca yarros"]);
+    try {
+      const genreFeed = normalized.books.map((book) => ({
+        ...book,
+        genre: book.canonicalKey === "fourth wing::rebecca yarros" ? "Fantasy fiction" : "Thriller fiction",
+      }));
+      renderBoard({
+        // Boards handed in are the already watch-narrowed lists a caller
+        // could pass; derivations must still read the full feed.
+        booktokph: normalized.booktokph.filter((b) => b.canonicalKey === "fourth wing::rebecca yarros"),
+        phbookclub: [],
+        goodreads: [],
+        fullFeed: genreFeed,
+        filters: { ...DEFAULT_BOARD_FILTERS, watch: true },
+      });
+      const genreSelect = screen.getByLabelText("Genre") as HTMLSelectElement;
+      expect([...genreSelect.options].map((o) => o.textContent)).toEqual([
+        "All genres",
+        "Fantasy fiction",
+        "Thriller fiction",
+      ]);
+      const tiktokChip = screen.getByRole("button", { name: "Show only BookTokPH" });
+      expect(tiktokChip.textContent).toContain(`(${normalized.booktokph.length})`);
+      const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+      // fullFeed boards were narrowed before render, so only the fed row shows.
+      expect(rows).toHaveLength(1);
+    } finally {
+      clearWatchlist();
+    }
   });
 });

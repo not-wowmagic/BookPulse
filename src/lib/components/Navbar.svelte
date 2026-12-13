@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { browser } from "$app/environment";
   import Icon from "$lib/components/Icon.svelte";
   import Reveal from "$lib/components/Reveal.svelte";
   import { watchlist } from "$lib/watchlist.svelte";
@@ -10,7 +10,8 @@
   // cross-tab writes update it without a reload).
   const watchCount = $derived(watchlist.count);
 
-  onMount(() => {
+  $effect(() => {
+    if (!browser) return;
     watchlist.hydrate();
   });
 

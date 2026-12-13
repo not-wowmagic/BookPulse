@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { browser } from "$app/environment";
   import Icon from "$lib/components/Icon.svelte";
   import { watchlist, type WatchlistStore } from "$lib/watchlist.svelte";
   import { sanitize } from "$lib/sanitize";
@@ -28,7 +28,8 @@
   const saved = $derived(store.has(canonicalKey));
   const label = $derived(saved ? `Remove bookmark for ${safeTitle}` : `Bookmark ${safeTitle}`);
 
-  onMount(() => {
+  $effect(() => {
+    if (!browser) return;
     store.hydrate();
   });
 

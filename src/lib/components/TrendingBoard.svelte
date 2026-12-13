@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { browser } from "$app/environment";
   import PlatformBoard from "./PlatformBoard.svelte";
   import Reveal from "$lib/components/Reveal.svelte";
   import VibeFilterBar from "./VibeFilterBar.svelte";
@@ -59,7 +59,8 @@
     onClearFilters?: () => void;
   } = $props();
 
-  onMount(() => {
+  $effect(() => {
+    if (!browser) return;
     watchlist.hydrate();
   });
 

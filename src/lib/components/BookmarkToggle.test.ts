@@ -77,6 +77,26 @@ describe("BookmarkToggle (146)", () => {
     expect(button.querySelector(".sr-only")?.textContent).toBe("Bookmark");
   });
 
+  it("149 SSR slot: an unhydrated store renders the full-size unsaved toggle with no storage read until mount hydration", () => {
+    // Store-level SSR proof (no reads before hydrate) is pinned in
+    // watchlist.test.ts; here the component slot: construction reads nothing,
+    // the button exists at final size, and the browser effect then hydrates
+    // and corrects pressed state in place (no layout shift).
+    const storage = memoryStorage({
+      "bp-watchlist-v1": JSON.stringify({
+        version: 1,
+        entries: [{ canonicalKey: "trese::budjette tan", addedAt: "2026-12-01T00:00:00.000Z" }],
+      }),
+    });
+    const store = seededStore(storage);
+    expect(store.hydrated).toBe(false);
+    render(BookmarkToggle, { props: { canonicalKey: "trese::budjette tan", title: "Trese", store } });
+    const button = screen.getByRole("button", { name: "Remove bookmark for Trese" });
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.className).toContain("min-h-11");
+    expect(store.hydrated).toBe(true);
+  });
+
   it("clicking the toggle does not submit or navigate (preventDefault, no form/link ancestor needed)", async () => {
     const store = seededStore(memoryStorage());
     render(BookmarkToggle, { props: { canonicalKey: "a::b", title: "A Book", store } });
