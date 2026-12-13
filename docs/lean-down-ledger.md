@@ -505,18 +505,18 @@ where the relative form resolves, and the verify step runs there. Hosted proof i
 108 MEASUREMENT (honest, same methods both ends; LOC = split-line count as scripts/measure.mjs counts,
 bundle = gzipSync over every shipped .js/.css of the client output):
 
-- Frontend (`src/`, all files incl. tests): 45 files, 3322 LOC. Phase 0 baseline: 21 files, 3398 LOC.
-  Delta -76 LOC (-2.2%). Production-only (no `*.test.ts`, no `lib/testing/`): 35 files, 2582 LOC
+- Frontend (`src/`, all files incl. tests): 45 files, 3338 LOC. Phase 0 baseline: 21 files, 3398 LOC.
+  Delta -60 LOC (-1.8%). Production-only (no `*.test.ts`, no `lib/testing/`): 35 files, 2582 LOC
   against the legacy production surface of about 2118 LOC, i.e. +464 (+21.9%). TARGET >=35% below
-  baseline (<=2208 LOC): MISSED, on both the total (3322) and the production measure (2582). Why:
+  baseline (<=2208 LOC): MISSED, on both the total (3338) and the production measure (2582). Why:
   the SvelteKit port carries TypeScript types for the envelope and the store, the four API route
   delegates plus the req/res shim (`src/routes/api/*`, `src/lib/server/node-handler.ts`, ~110 LOC) that
-  did not exist as app code before, Svelte 5 markup overhead in 18 components, and 10 test files / 740
+  did not exist as app code before, Svelte 5 markup overhead in 18 components, and 10 test files / 756
   LOC instead of the legacy 2 test files. No formatting or test deletion was used to move the number.
 - Backend (`api/` + `backend/`): 45 files, 3757 LOC (production 30 files / 2533 LOC, tests 15 files /
   1225 LOC). Phase 0: 30 files / 2884 LOC with ~350 test LOC, so production is 2533 vs 2534 (-1 LOC,
   unchanged) and the growth is tests (+874 LOC, the characterization/pinning suites Phase 4 added).
-- Total code LOC: 7080 vs 6282 (+798, +12.7%), entirely from the frontend port and the added tests.
+- Total code LOC: 7096 vs 6282 (+814, +13.0%), entirely from the frontend port and the added tests.
 - Dependencies: 3 runtime + 18 dev = 21 direct, against the Phase 0 count of 19 (10 prod + 9 dev).
   Composition changed completely: react, react-dom, lucide-react, @vitejs/plugin-react, @types/react*,
   @testing-library/react, the React eslint plugins, vite 8 + vitest 3 are gone; @sveltejs/kit, svelte,
@@ -528,11 +528,16 @@ bundle = gzipSync over every shipped .js/.css of the client output):
   ../../budgets.json = JS 70900 / CSS 10810, both inside their ceilings. Builds vary by a few bytes
   between runs (hashes), so the same figures show up as 61642-61646 in different logs.
 
-Final preflight (exact step list, run after the last code commit): PASSED (8 steps) in 67.8s -
-1 lint clean; 2 typecheck 0 errors 0 warnings (`svelte-check --fail-on-warnings`); 3 test-backend 74/74;
-4 test-frontend 33/33 (28 UI/fixture tests + 5 API-route delegate tests from the sol-loop fix); 5 build green incl. "vercel output OK: 4 API routes ..."; 6 bundle-budget ok
-(JS 61646 vs 70900, CSS 9398 vs 10810, +5% slack); 7 e2e-smoke 2 passed (9.4s); 8 security 1 accepted /
-0 unaccepted, gitleaks clean.
+Final preflight at commit 108 (exact step list, run after the last code commit before the review):
+PASSED (8 steps) in 67.8s - 1 lint clean; 2 typecheck 0 errors 0 warnings
+(`svelte-check --fail-on-warnings`); 3 test-backend 74/74; 4 test-frontend 28/28; 5 build green incl.
+"vercel output OK: 4 API routes ..."; 6 bundle-budget ok (JS 61646 vs 70900, CSS 9398 vs 10810, +5%
+slack); 7 e2e-smoke 2 passed (9.4s); 8 security 1 accepted / 0 unaccepted, gitleaks clean.
+
+Post-fix preflight (after the sol-loop fix commit, same 8 steps): PASSED in 91.9s - lint clean,
+typecheck 0/0, backend 74/74, frontend 34/34 (28 UI/fixture tests plus 6 API-route delegate tests),
+build with the cron-route verification, budgets JS 61650 / CSS 9398, e2e 2/2, security 1 accepted /
+0 unaccepted + gitleaks clean.
 
 Screenshots (local production preview, frozen fixture): `artifacts/phase6-after-{1440x900,390x844}.png`
 against the Phase 5 legacy captures `artifacts/phase5-legacy-{1440x900,390x844}.png`; both viewed, same
@@ -540,3 +545,4 @@ sections, same banners, same poster fallbacks, no 390px overflow. Demo-mode stat
 tables are in `docs/phase6-demo-verification.md`.
 
 Sol-loop round 1 (session default model) CHANGES with 3 should and 6 nit findings; all nine addressed in the fix commit. S1 BLOCKERS.md Phase 6 entries were written through a PowerShell double-quoted here-string, so inline-code starting with n/v/t/a became control characters (`\n`, `\v`, `\t`, `\a`): both entries rewritten, and the file now scans with zero bytes below 0x20 outside tab/CR/LF. S2 the audit half of scripts/security.mjs could pass vacuously when `npm audit --json` exited 1 with parseable JSON (registry outage): it now fails unless the report has a vulnerabilities object and no error, verified with `npm_config_registry=http://127.0.0.1:1` -> "refusing to pass vacuously", exit 1. S3 the cutover .gitignore lost `*.local` and never ignored `.env`, while the README tells people to create one: `.env`, `.env.*`, `*.local` are ignored with `!.env.example` kept. S4 the 405 row in docs/phase6-cron-health-proof.md is now labelled as SvelteKit's method guard (routing only) and the `.vc-config.json` handler path is described as a Windows-formed relative path rather than "absolute". S5 README lists e2e-smoke/security/verify-output, drops the "once those jobs land" clause and documents the gitleaks prerequisite. S6 the cutover's only new server seam had no automated test: `src/routes/api/api-routes.test.ts` drives the four `+server` delegates directly and asserts the handler bodies and headers (cron 401 without and with a wrong bearer, admin 401, health/trending JSON + cache-control + x-bookpulse-runtime), frontend suite 28 -> 33. S7 the demo distribution test now derives from `buildDemoReadModel()` instead of re-reading the frozen fixture. S8 the ledger states the enforced ceiling (budget * 1.05, about +20.75% over today) next to the section 8 targets. S9 the route comments say the `x-bookpulse-runtime: edge` header is parity and not an ops signal, and that restoring the edge runtime belongs where the split output can be verified. No round 2 behaviour change beyond these; checks re-run before push.
+

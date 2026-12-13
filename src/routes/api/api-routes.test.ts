@@ -4,7 +4,7 @@ import { resetCachedEnvForTests } from "../../../backend/config/env.js";
 import { GET as healthGet } from "./health/+server";
 import { GET as trendingGet } from "./trending/+server";
 import { GET as cronGet, POST as cronPost } from "./cron/ingest/+server";
-import { GET as adminGet } from "./admin/cover-override/+server";
+import { GET as adminGet, POST as adminPost } from "./admin/cover-override/+server";
 
 // The generated handler types are route-specific; these tests drive them with a
 // minimal event, so one shared signature keeps the calls honest and typed.
@@ -14,6 +14,7 @@ const trendingRoute = trendingGet as unknown as Delegate;
 const cronGetRoute = cronGet as unknown as Delegate;
 const cronPostRoute = cronPost as unknown as Delegate;
 const adminGetRoute = adminGet as unknown as Delegate;
+const adminPostRoute = adminPost as unknown as Delegate;
 
 // The cutover's only new server seam: four +server delegates that hand the
 // unchanged api/ handlers a RequestEvent. These tests call the route modules
@@ -85,9 +86,11 @@ describe("api route delegates", () => {
     // The frozen handler still advertises its original runtime; a delegate
     // response carrying it proves the handler was entered.
     expect(response.headers.get("x-bookpulse-runtime")).toBe("edge");
-    expect(await response.json()).toEqual(
-      expect.objectContaining({ status: "error" }),
-    );
+    // The unreachable Supabase must surface as the handler's own catch branch,
+    // not as a delegate failure to build the request.
+    const body = await response.json();
+    expect(body.status).toBe("error");
+    expect(body.message).toMatch(/fetch|connect|ECONNREFUSED/i);
   });
 
   it("trending: answers with the handler's JSON and cache headers", async () => {
@@ -95,9 +98,22 @@ describe("api route delegates", () => {
     expect(response.headers.get("content-type")).toContain("application/json");
     expect(response.headers.get("cache-control")).toContain("s-maxage=30");
     expect(response.headers.get("x-bookpulse-runtime")).toBe("edge");
-    expect(await response.json()).toEqual(
-      expect.objectContaining({ status: "error" }),
+    const body = await response.json();
+    expect(body.status).toBe("error");
+    expect(body.message).toMatch(/fetch|connect|ECONNREFUSED/i);
+  });
+
+  it("admin: reads and forwards a POST body before rejecting the token", async () => {
+    const response = await adminPostRoute(
+      event(`${BASE_URL}/admin/cover-override`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ title: "Trese", coverUrl: "https://example.com/trese.jpg" }),
+      }),
     );
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "Unauthorized" });
   });
 });
+
 
