@@ -58,14 +58,18 @@ const MAX_KEY_LENGTH = 256;
 // (backend/core/hash.js): lowercase alphanumerics and single spaces per part.
 const CANONICAL_KEY_PATTERN = /^[a-z0-9]+(?: [a-z0-9]+)*::[a-z0-9]+(?: [a-z0-9]+)*$/;
 
-function json(body, status = 200) {
+// Identical to /api/trending (126): the detail reads the same snapshot
+// cadence, and derived vibe follows genre, which only changes when ingest
+// republishes -- stale-while-revalidate bounds any lag. Errors, not-found
+// and warming are never cached (health precedent: no-store).
+const PUBLIC_CACHE = "public, s-maxage=30, stale-while-revalidate=120";
+
+function json(body, status = 200, cacheControl = "no-store") {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      // Cache policy for successful responses lands in commit 126; errors
-      // and not-found are never cached.
-      "cache-control": "no-store",
+      "cache-control": cacheControl,
       "x-bookpulse-runtime": "edge",
     },
   });
@@ -207,7 +211,7 @@ export default async function bookHandler(request) {
         days: parsed.days,
         mode: "demo",
       });
-      return json(response.body, response.statusCode);
+      return json(response.body, response.statusCode, PUBLIC_CACHE);
     }
 
     const readModel = await getTrendingReadModel({ env });
@@ -234,7 +238,7 @@ export default async function bookHandler(request) {
       days: parsed.days,
       mode: env.BOOKPULSE_MODE,
     });
-    return json(response.body, response.statusCode);
+    return json(response.body, response.statusCode, PUBLIC_CACHE);
   } catch (error) {
     return json(errorBody("internal_error", error.message), 500);
   }

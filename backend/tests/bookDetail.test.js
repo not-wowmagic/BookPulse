@@ -151,6 +151,8 @@ test("125 handler demo mode: fixture book, deterministic ramp series anchored on
   try {
     const first = await bookHandler(new Request("http://x/api/book?key=trese::budjette%20tan&days=7"));
     assert.equal(first.status, 200);
+    // 126: successful detail responses cache exactly like /api/trending.
+    assert.equal(first.headers.get("cache-control"), "public, s-maxage=30, stale-while-revalidate=120");
     const body = await first.json();
     assert.equal(body.status, "ok");
     assert.equal(body.mode, "demo");
@@ -179,6 +181,7 @@ test("125 handler demo mode: unknown key -> 404 book_not_found stable shape; mal
   try {
     const missing = await bookHandler(new Request("http://x/api/book?key=nope::nobody"));
     assert.equal(missing.status, 404);
+    assert.equal(missing.headers.get("cache-control"), "no-store");
     const body = await missing.json();
     assert.deepEqual(Object.keys(body).sort(), ["code", "message", "status"]);
     assert.equal(body.status, "error");
@@ -187,6 +190,7 @@ test("125 handler demo mode: unknown key -> 404 book_not_found stable shape; mal
 
     const malformed = await bookHandler(new Request("http://x/api/book"));
     assert.equal(malformed.status, 400);
+    assert.equal(malformed.headers.get("cache-control"), "no-store");
     assert.equal((await malformed.json()).code, "invalid_request");
   } finally {
     clearEnv();

@@ -109,6 +109,7 @@ describe("api route delegates", () => {
     const response = await bookRoute(event(`${BASE_URL}/book?key=trese::budjette%20tan&days=7`));
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("application/json");
+    expect(response.headers.get("cache-control")).toContain("s-maxage=30");
     expect(response.headers.get("x-bookpulse-runtime")).toBe("edge");
     const body = await response.json();
     expect(body.status).toBe("ok");
@@ -127,6 +128,7 @@ describe("api route delegates", () => {
   it("book: unknown key -> 404 book_not_found, missing/malformed key -> 400 invalid_request", async () => {
     const unknown = await bookRoute(event(`${BASE_URL}/book?key=nope::nobody`));
     expect(unknown.status).toBe(404);
+    expect(unknown.headers.get("cache-control")).toBe("no-store");
     expect(await unknown.json()).toMatchObject({ status: "error", code: "book_not_found" });
 
     const missing = await bookRoute(event(`${BASE_URL}/book`));
