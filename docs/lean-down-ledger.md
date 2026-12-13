@@ -732,7 +732,10 @@ Unrelated params are preserved exactly once; managed params never duplicate. Deb
 
 | # | Hash | Commit | Gate |
 |---|------|--------|------|
-| 137 | — | feat(lean-down): search input with debounced URL state ?q= (137) | PASS — board-filters + search + board tests light (see below) |
+| 137 | b00d1b7 | feat(lean-down): search input with debounced URL state ?q= (137) | PASS — board-filters + search + board tests light (see below) |
+| 138 | — | feat(lean-down): sort control score/mentions/momentum/recent via ?sort= (138) | PASS — sort select test + board-filters sort matrix (see below) |
 
 137 details: pure module `src/lib/board-filters.ts` freezes the whole contract up front (parse/serialize round-trip, normalized search, genre equality, all five sorts, src canonicalization, composition) with TDD red first (17 tests). Search UI (`BoardFilterBar`) holds a local draft, debounces 250ms through the page's replace-state `goto`, shows a 44px clear button only while text is present, and re-syncs only on external URL changes (back/forward/clear-all), so a 60s poll can neither reset typing nor scroll. `TrendingBoard` now applies `applyBoardFilters` and renders only visible platforms; `PlatformBoard` no longer sorts internally (its legacy comparator lives in `sortBoardBooks` as the `board`/`score` order, so the default is byte-identical in ordering). Purpose (R-31): search sits directly above the boards it narrows, in the board section's dark surface, so its scope reads without a sentence of explanation.
+
+138 details: native select (`Sort boards by`, 44px, chevron is decorative `aria-hidden` via Icon) with the five locked orders; changing it pushes URL state. Momentum sorts by `scoreChange` descending with nulls last; recently seen by `lastSeenAtUtc` descending with unparseable dates last; both fall back to legacy score, then stable feed order, so ties never shuffle between polls of the same snapshot. The pure sort matrix (mentions/momentum/recent/score, stability under reversed input, no input mutation) landed with the module in 137 and is pinned there; 138 adds the control test.
 

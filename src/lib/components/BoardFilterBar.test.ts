@@ -3,14 +3,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import BoardFilterBar from "./BoardFilterBar.svelte";
 import { DEFAULT_BOARD_FILTERS, type BoardFilters } from "$lib/board-filters";
 
-function renderBar(overrides: Partial<BoardFilters> = {}, onSearchChange = vi.fn()) {
+function renderBar(
+  overrides: Partial<BoardFilters> = {},
+  callbacks: {
+    onSearchChange?: (q: string) => void;
+    onSortChange?: (sort: string) => void;
+  } = {},
+) {
+  const onSearchChange = vi.fn<(q: string) => void>(callbacks.onSearchChange);
+  const onSortChange = vi.fn<(sort: string) => void>(callbacks.onSortChange);
   const view = render(BoardFilterBar, {
     props: {
       filters: { ...DEFAULT_BOARD_FILTERS, ...overrides },
       onSearchChange,
+      onSortChange,
     },
   });
-  return { ...view, onSearchChange };
+  return { ...view, onSearchChange, onSortChange };
 }
 
 afterEach(() => {
@@ -49,6 +58,23 @@ describe("BoardFilterBar search (137)", () => {
     expect(onSearchChange).toHaveBeenCalledTimes(1);
     const input = screen.getByLabelText("Search title or author") as HTMLInputElement;
     expect(input.value).toBe("");
+  });
+
+  it("138: sort select lists the five orders, reflects the URL sort, and reports changes", async () => {
+    const { onSortChange } = renderBar({ sort: "mentions" });
+    const select = screen.getByLabelText("Sort boards by") as HTMLSelectElement;
+    expect(select.value).toBe("mentions");
+    expect([...select.options].map((o) => o.value)).toEqual([
+      "board",
+      "score",
+      "mentions",
+      "momentum",
+      "recent",
+    ]);
+    expect(select.className).toContain("min-h-11");
+    await fireEvent.change(select, { target: { value: "momentum" } });
+    expect(onSortChange).toHaveBeenCalledTimes(1);
+    expect(onSortChange).toHaveBeenCalledWith("momentum");
   });
 
   it("input and clear button are at least 44px targets", () => {

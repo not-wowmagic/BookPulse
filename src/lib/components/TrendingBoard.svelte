@@ -10,6 +10,7 @@
     DEFAULT_BOARD_FILTERS,
     visiblePlatforms,
     type BoardFilters,
+    type BoardSort,
   } from "$lib/board-filters";
 
   let {
@@ -23,6 +24,7 @@
     setActiveVibeFilter,
     filters = DEFAULT_BOARD_FILTERS,
     onSearchChange,
+    onSortChange,
   }: {
     booktokph: TrendingBook[];
     phbookclub: TrendingBook[];
@@ -34,6 +36,7 @@
     setActiveVibeFilter: (filter: string) => void;
     filters?: BoardFilters;
     onSearchChange?: (q: string) => void;
+    onSortChange?: (sort: BoardSort) => void;
   } = $props();
 
   const boards = $derived<Record<PlatformKey, TrendingBook[]>>({
@@ -106,7 +109,7 @@
 
     <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} />
 
-    <BoardFilterBar {filters} {onSearchChange} />
+    <BoardFilterBar {filters} {onSearchChange} {onSortChange} />
 
     <div class="flex flex-col gap-16 mt-10">
         {#each visible as platformKey (platformKey)}

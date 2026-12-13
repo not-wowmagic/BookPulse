@@ -78,6 +78,7 @@
       setActiveVibeFilter={data.setActiveVibeFilter}
       filters={boardFilters}
       onSearchChange={(q) => updateBoardFilters({ ...boardFilters, q }, "replace")}
+      onSortChange={(sort) => updateBoardFilters({ ...boardFilters, sort }, "push")}
     />
   </SectionBoundary>
 

@@ -1,13 +1,18 @@
 <script lang="ts">
-  import type { BoardFilters } from "$lib/board-filters";
+  import Icon from "$lib/components/Icon.svelte";
+  import { sortLabel, type BoardFilters, type BoardSort } from "$lib/board-filters";
 
   let {
     filters,
     onSearchChange,
+    onSortChange,
   }: {
     filters: BoardFilters;
     onSearchChange?: (q: string) => void;
+    onSortChange?: (sort: BoardSort) => void;
   } = $props();
+
+  const SORT_OPTIONS: BoardSort[] = ["board", "score", "mentions", "momentum", "recent"];
 
   const SEARCH_DEBOUNCE_MS = 250;
 
@@ -85,6 +90,32 @@
             Clear
           </button>
         {/if}
+      </div>
+    </div>
+
+    <div class="min-w-0">
+      <label
+        for="board-sort"
+        class="font-data text-micro text-white/60 uppercase tracking-eyebrow block mb-2"
+      >
+        Sort boards by
+      </label>
+      <div class="relative">
+        <select
+          id="board-sort"
+          value={filters.sort}
+          onchange={(event) => onSortChange?.((event.currentTarget as HTMLSelectElement).value as BoardSort)}
+          class="min-h-11 w-full appearance-none rounded-tag border border-white/15 bg-surface-2 pl-3 pr-10 font-data text-sm text-white"
+        >
+          {#each SORT_OPTIONS as sort (sort)}
+            <option value={sort}>{sortLabel(sort)}</option>
+          {/each}
+        </select>
+        <Icon
+          name="chevron-down"
+          size={16}
+          class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/60"
+        />
       </div>
     </div>
   </div>
