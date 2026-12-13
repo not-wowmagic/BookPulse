@@ -402,7 +402,10 @@ commit bodies say so. Same hash convention as earlier phases: filled in by the f
 | 107 | 433d8e9 | ci(lean-down): prove the cron route in the built output, not just in a preview | PASS - build asserts 4 API routes in .vercel/output, preview health 200 / cron 401/405, local-equivalent evidence |
 | 108 | (this docs commit) | docs(lean-down): phase-6 measurement, cutover ledger, open PR 6 | PASS - final preflight 8 steps 67.8s (see below) |
 | fix | 13fb48d | fix(lean-down): scope Tailwind sources to the app, tighten the CSS budget | PASS - CSS 9639 -> 9398 gzip, captures unchanged, budget 10810 |
-| fix | (sol-loop) | fix(lean-down): sol-loop round-1 (blocker text, fail-closed audit, env ignores, route tests) | PASS - typecheck 0/0, frontend 33/33, backend 74/74, security fail-closed verified |
+| fix | 942b694 | fix(lean-down): sol-loop round-1 (blocker text, fail-closed audit, env ignores, route tests) | PASS - typecheck 0/0, frontend 33/33, backend 74/74, security fail-closed verified |
+| fix | 2e5d618 | fix(lean-down): sol-loop round-2 nits (ledger record, delegate test depth) | PASS - typecheck 0/0, frontend 34/34, backend 74/74 |
+| fix | e41aea1 | docs(lean-down): reconcile the backend LOC total in the phase ledger | PASS - numbers reconcile with measure.mjs |
+| fix | cd8338c | docs(lean-down): record PR 6, CI runs and the inherited Vercel rejection | PASS - docs + artifact action bump; CI green on the same eight jobs |
 
 097 details: root `vercel.json` pinned the build to the SvelteKit app before the flatten
 (`installCommand: npm ci && npm --prefix apps/web ci`, `buildCommand: npm --prefix apps/web run build`,
@@ -561,4 +564,6 @@ head: PASSED (8 steps) in 93.4s - lint clean, typecheck 0/0, backend 74/74, fron
 "vercel output OK: 4 API routes ...", budgets JS 61637 / CSS 9398, e2e 2/2, security 1 accepted /
 0 unaccepted + gitleaks clean. Sol-loop: 3 rounds on the session default model (round 1 CHANGES with 3
 should + 6 nit, round 2 APPROVE with 2 nit, round 3 APPROVE), all findings fixed in 942b694, 2e5d618
-and e41aea1. PR opened unmerged per phase instructions.
+and e41aea1. The PR head after the docs commits is cd8338c, where the same eight jobs are green again on
+push 49050592465 and pull_request 49050596125. PR opened unmerged per phase instructions.
+
