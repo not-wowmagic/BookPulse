@@ -20,6 +20,9 @@ function fakeSupabase(previousPayload) {
         },
         select() { return this; },
         eq() { return this; },
+        in() { return this; },
+        order() { return this; },
+        range() { return this; },
         async single() {
           if (this.table === "ingest_runs" && this.op === "update") writes.finalized.push(this.row);
           return { data: this.table === "ingest_runs" ? { id: "run-1" } : { key: "trending:latest" }, error: null };
@@ -128,6 +131,11 @@ test("complete coverage publishes the new snapshot", async () => {
   assert.equal(writes.published[0].key, "trending:latest");
   assert.equal(writes.published[0].payload.books.length, 3);
   assert.deepEqual(writes.published[0].payload.successfulSources, ["tiktok", "reddit", "goodreads"]);
+  // 114: every published book carries firstSeenBySource for its source.
+  for (const book of writes.published[0].payload.books) {
+    assert.ok(book.firstSeenBySource, `firstSeenBySource for ${book.canonicalKey}`);
+    assert.deepEqual(Object.keys(book.firstSeenBySource), book.sources);
+  }
 });
 
 test("all sources failing publishes nothing and reports zero books", async () => {

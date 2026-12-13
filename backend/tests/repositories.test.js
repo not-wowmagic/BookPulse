@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   finalizeIngestRun,
+  getFirstSeenBySource,
   getPublishedTrendingReadModel,
   insertSourceMentions,
   publishTrendingReadModel,
@@ -33,6 +34,9 @@ function fakeSupabase(result) {
         upsert(row, opts) { calls.push(["upsert", row, opts]); return q; },
         select(cols, opts) { calls.push(["select", cols, opts]); return q; },
         eq(k, v) { calls.push(["eq", k, v]); return q; },
+        in(k, v) { calls.push(["in", k, v]); return q; },
+        order(k, opts) { calls.push(["order", k, opts]); return q; },
+        range(from, to) { calls.push(["range", from, to]); return q; },
         single: async () => { calls.push(["single"]); return result; },
         maybeSingle: async () => { calls.push(["maybeSingle"]); return result; },
         then(onF, onR) { return Promise.resolve(result).then(onF, onR); },
@@ -65,7 +69,7 @@ test("startIngestRun formats supabase errors with operation prefix", async () =>
 test("upsertBooks maps camelCase to snake_case rows, conflict on canonical_key, no single", async () => {
   const supabase = fakeSupabase(ok([{ canonical_key: "a::b" }]));
   const out = await upsertBooks(supabase, [{
-    canonicalKey: "a::b", title: "T", author: "A", coverUrl: "https://x/c.jpg", publishedYear: 2020,
+    canonicalKey: "a::b", title: "T", author: "A", coverUrl: "https://x/c.jpg", publishedYear: 2020, genre: "Fantasy fiction", isPHAuthor: true,
     mentions24h: 5, trendScore: 42, sourceCount: 2, metadata: { m: 1 }, updatedAtUtc: "2026-04-05T00:00:00.000Z",
   }]);
   assert.equal(out.length, 1);
@@ -73,7 +77,7 @@ test("upsertBooks maps camelCase to snake_case rows, conflict on canonical_key, 
   assert.equal(q.table, "books");
   assert.deepEqual(q.calls[0][2], { onConflict: "canonical_key", ignoreDuplicates: false });
   assert.deepEqual(q.calls[0][1], [{
-    canonical_key: "a::b", title: "T", author: "A", cover_url: "https://x/c.jpg", published_year: 2020,
+    canonical_key: "a::b", title: "T", author: "A", cover_url: "https://x/c.jpg", published_year: 2020, genre: "Fantasy fiction", is_ph_author: true,
     latest_mentions_24h: 5, trend_score: 42, source_count: 2, metadata: { m: 1 }, updated_at: "2026-04-05T00:00:00.000Z",
   }]);
   assert.deepEqual(q.calls[1], ["select", "canonical_key, trend_score, updated_at", undefined]);
@@ -124,6 +128,24 @@ test("finalizeIngestRun updates by id and returns the single row", async () => {
     failed_sources: {}, error_count: 0, notes: null,
   }]);
   assert.deepEqual(q.calls[1], ["eq", "id", "run-1"]);
+});
+
+test("getFirstSeenBySource queries earliest captures per canonical key and source (114)", async () => {
+  const supabase = fakeSupabase(ok([
+    { canonical_key: "a::b", source: "reddit", captured_at: "2026-01-03T00:00:00.000Z" },
+    { canonical_key: "a::b", source: "reddit", captured_at: "2026-01-01T00:00:00.000Z" },
+    { canonical_key: "a::b", source: "tiktok", captured_at: "2026-01-02T00:00:00.000Z" },
+  ]));
+  const out = await getFirstSeenBySource(supabase, ["a::b"]);
+  assert.deepEqual(out.get("a::b"), { reddit: "2026-01-01T00:00:00.000Z", tiktok: "2026-01-02T00:00:00.000Z" });
+  const [q] = supabase.queries;
+  assert.equal(q.table, "source_mentions");
+  assert.deepEqual(q.calls[0], ["select", "canonical_key, source, captured_at", undefined]);
+  assert.deepEqual(q.calls[1], ["in", "canonical_key", ["a::b"]]);
+  assert.deepEqual(q.calls[2], ["order", "captured_at", { ascending: true }]);
+  assert.deepEqual(q.calls[3], ["order", "id", { ascending: true }]);
+  assert.deepEqual(q.calls[4], ["range", 0, 999]);
+  assert.deepEqual(await getFirstSeenBySource(supabase, []), new Map());
 });
 
 test("error fallback differs by repo: trending defaults, metadata interpolates undefined", async () => {

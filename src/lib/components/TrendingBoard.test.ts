@@ -67,6 +67,118 @@ describe("TrendingBoard", () => {
     expect(screen.getByRole("status").textContent).toContain("Trending API returned 500");
   });
 
+  it("118: PH badge only on curated-author rows; Trending pill only when isTrending (fixture: none)", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    // Trese + Some People Need Killing are curated PH authors in the fixture.
+    const phRows = rows.filter((row) => row.textContent?.includes("Filipino author"));
+    expect(phRows).toHaveLength(2);
+    expect(phRows.every((row) => /Trese|Some People Need Killing/.test(row.getAttribute("aria-label") ?? ""))).toBe(true);
+    // Every fixture book is isTrending:false (scoreChange null), so all pills read Steady.
+    expect(rows.filter((row) => /Steady/.test(row.textContent ?? ""))).toHaveLength(12);
+    expect(rows.filter((row) => /\bTrending\b/.test(row.textContent ?? ""))).toHaveLength(0);
+  });
+
+  it("118: synthetic isTrending + isPHAuthor book shows badges; absent fields hide them", () => {
+    const synthetic = normalizeTrendingResponse({
+      status: "ok",
+      mode: "production",
+      books: [
+        {
+          canonicalKey: "trese::budjette tan", title: "Trese", author: "Budjette Tan", coverUrl: null,
+          coverStatus: "missing", publishedYear: null, genre: null, vibe: null, isPHAuthor: true,
+          isTrending: true, firstSeenBySource: null, buySearchUrls: { shopee: "https://shopee.ph/search?keyword=Trese%20Budjette%20Tan", lazada: "https://www.lazada.com.ph/catalog/?q=Trese%20Budjette%20Tan", fullyBooked: "https://www.fullybookedonline.com/search?q=Trese%20Budjette%20Tan" },
+          mentions24h: 10, trendScore: 90, sourceCount: 1, sources: ["reddit"], lastSeenAtUtc: "2026-08-27T00:00:00.000Z",
+          metadata: { sourceBreakdown: { reddit: 10 } }, rank: 1, previousTrendScore: 80, scoreChange: 10, previousRank: null, rankChange: null,
+        },
+        {
+          canonicalKey: "quiet::someone", title: "Quiet Book", author: "Someone Else", coverUrl: null,
+          coverStatus: "missing", publishedYear: null, genre: null, vibe: null, isPHAuthor: false,
+          isTrending: false, firstSeenBySource: null, buySearchUrls: { shopee: "https://shopee.ph/search?keyword=Quiet%20Book%20Someone%20Else", lazada: "https://www.lazada.com.ph/catalog/?q=Quiet%20Book%20Someone%20Else", fullyBooked: "https://www.fullybookedonline.com/search?q=Quiet%20Book%20Someone%20Else" },
+          mentions24h: 5, trendScore: 40, sourceCount: 1, sources: ["reddit"], lastSeenAtUtc: "2026-08-27T00:00:00.000Z",
+          metadata: { sourceBreakdown: { reddit: 5 } }, rank: 2, previousTrendScore: 40, scoreChange: 0, previousRank: null, rankChange: null,
+        },
+      ],
+    } as never);
+    renderBoard({ booktokph: [], phbookclub: synthetic.phbookclub, goodreads: [] });
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(2);
+    const [trendingRow, steadyRow] = rows;
+    expect(trendingRow.textContent).toContain("Filipino author");
+    expect(trendingRow.textContent).toContain("Trending");
+    expect(trendingRow.textContent).not.toContain("Steady");
+    expect(steadyRow.textContent).not.toContain("Filipino author");
+    expect(steadyRow.textContent).toContain("Steady");
+    expect(steadyRow.textContent).not.toContain("Trending");
+  });
+
+  it("119: no dangling genre/vibe separators on fixture rows; present values render with separators", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    // Fixture genre/vibe are all null: author lines must not end in a bare separator.
+    for (const row of rows) {
+      expect(row.textContent).not.toMatch(/[A-Za-z] ·\s*(CROSSOVER|TRENDING|STEADY|—|\d)/);
+      const label = row.getAttribute("aria-label") ?? "";
+      const author = / by (.+), score/.exec(label)?.[1] ?? "";
+      expect(row.textContent).not.toContain(`${author} ·`);
+    }
+    const synthetic = normalizeTrendingResponse({
+      status: "ok",
+      mode: "production",
+      books: [{
+        canonicalKey: "trese::budjette tan", title: "Trese", author: "Budjette Tan", coverUrl: null,
+        coverStatus: "missing", publishedYear: null, genre: "Fantasy fiction", vibe: "Fantasy", isPHAuthor: false,
+        isTrending: false, firstSeenBySource: null, buySearchUrls: { shopee: "https://shopee.ph/search?keyword=Trese%20Budjette%20Tan", lazada: "https://www.lazada.com.ph/catalog/?q=Trese%20Budjette%20Tan", fullyBooked: "https://www.fullybookedonline.com/search?q=Trese%20Budjette%20Tan" },
+        mentions24h: 10, trendScore: 25, sourceCount: 1, sources: ["reddit"], lastSeenAtUtc: "2026-08-27T00:00:00.000Z",
+        metadata: { sourceBreakdown: { reddit: 10 } }, rank: 1, previousTrendScore: null, scoreChange: null, previousRank: null, rankChange: null,
+      }],
+    } as never);
+    renderBoard({ booktokph: [], phbookclub: synthetic.phbookclub, goodreads: [] });
+    const row = screen
+      .getAllByRole("row")
+      .filter((r) => (r.getAttribute("aria-label") ?? "").includes("Trese"))
+      .at(-1);
+    expect(row?.textContent).toContain("Budjette Tan · Fantasy fiction · Fantasy");
+  });
+
+  it("120: Spread timeline only on multi-source rows (Fourth Wing, Day 0 both), hidden on single-source rows", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    const spreadRows = rows.filter((row) => row.textContent?.includes("Spread:"));
+    // Fourth Wing sits on BookTokPH + Goodreads with two first-seen sources.
+    expect(spreadRows).toHaveLength(2);
+    for (const row of spreadRows) {
+      expect(row.textContent).toContain("TikTok Day 0");
+      expect(row.textContent).toContain("Goodreads Day 0");
+    }
+    const trese = rows.find((row) => (row.getAttribute("aria-label") ?? "").includes("Trese"));
+    expect(trese?.textContent).not.toContain("Spread:");
+  });
+
+  it("121: buy links per row come only from buySearchUrls (https search, _blank, noopener, 44px targets, no '#')", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(12);
+    for (const row of rows) {
+      const links = [...row.querySelectorAll("a")];
+      expect(links).toHaveLength(3);
+      for (const link of links) {
+        const href = link.getAttribute("href") ?? "";
+        expect(href.startsWith("https://"), href).toBe(true);
+        expect(href).not.toBe("#");
+        expect(link.getAttribute("target")).toBe("_blank");
+        expect(link.getAttribute("rel") ?? "").toContain("noopener");
+        expect(link.className).toContain("min-h-11");
+      }
+      expect(links.map((l) => l.textContent?.trim())).toEqual(["Shopee", "Lazada", "Fully Booked"]);
+    }
+    const treseRow = rows.find((row) => (row.getAttribute("aria-label") ?? "").includes("Trese"));
+    const hrefs = [...(treseRow?.querySelectorAll("a") ?? [])].map((l) => l.getAttribute("href"));
+    expect(hrefs).toContain("https://shopee.ph/search?keyword=Trese%20Budjette%20Tan");
+    expect(hrefs).toContain("https://www.lazada.com.ph/catalog/?q=Trese%20Budjette%20Tan");
+    expect(hrefs).toContain("https://www.fullybookedonline.com/search?q=Trese%20Budjette%20Tan");
+  });
+
   it("filters every board to convergent books when the filter is active", () => {
     renderBoard({
       activeVibeFilter: "convergent",

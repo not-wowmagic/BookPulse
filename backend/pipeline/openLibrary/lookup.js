@@ -133,6 +133,33 @@ function isbnArraysFrom(entity) {
   ];
 }
 
+/** First usable subject string, trimmed and whitespace-collapsed; null when absent. */
+export function normalizeGenreSubject(value) {
+  const raw = typeof value === "string" ? value : value?.name;
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().replace(/\s+/g, " ");
+  return normalized.length > 0 ? normalized : null;
+}
+
+/**
+ * Genre for a book (Phase 7, 111): the first OpenLibrary subject on the
+ * search doc, falling back to the work payload subjects. Null when
+ * neither source returns a subject; never synthesized.
+ */
+export function extractGenre(doc, workPayload = null) {
+  const docSubjects = Array.isArray(doc?.subject) ? doc.subject : [];
+  for (const subject of docSubjects) {
+    const genre = normalizeGenreSubject(subject);
+    if (genre) return genre;
+  }
+  const workSubjects = Array.isArray(workPayload?.subjects) ? workPayload.subjects : [];
+  for (const subject of workSubjects) {
+    const genre = normalizeGenreSubject(subject);
+    if (genre) return genre;
+  }
+  return null;
+}
+
 export function extractIsbnsFromSearchDoc(doc) {
   return doc?.isbn ? validIsbns(doc.isbn) : [];
 }
@@ -161,7 +188,7 @@ export async function runOpenLibrarySearchQueries({ title, author, env, fetchImp
 
   for (const query of queryCandidates) {
     const payload = await fetchOpenLibraryJson(
-      `/search.json?q=${encodeURIComponent(query)}&limit=8&fields=key,title,author_name,cover_i,first_publish_year,isbn`,
+      `/search.json?q=${encodeURIComponent(query)}&limit=8&fields=key,title,author_name,cover_i,first_publish_year,isbn,subject`,
       env,
       fetchImpl
     );

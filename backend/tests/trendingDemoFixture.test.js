@@ -5,11 +5,16 @@ import { buildTrendingResponse } from "../../api/trending.js";
 import { DEMO_SOURCE_BOOKS } from "../data/demoSourceBooks.js";
 import { sanitizeExternalBookRecord } from "../security/sanitize.js";
 import { scoreBooks } from "../core/trendScorer.js";
-import { addSnapshotMovement, mergeSourceRecords, normalizeBookForReadModel } from "../pipeline/ingestRun.js";
+import { isPhilippineAuthor } from "../data/phAuthors.js";
+import { earliestCapturesBySource } from "../core/firstSeen.js";
+import { addSnapshotMovement, buildMentionRows, mergeSourceRecords, normalizeBookForReadModel } from "../pipeline/ingestRun.js";
 
 // Frozen demo-mode /api/trending response (see docs/lean-down-ledger.md 005).
 // Books are the 11 unique titles from backend/data/demoSourceBooks.js merged
 // across sources, in the published read-model shape (ingestRun.js:125-145).
+// Phase 7 (112) deliberately amends this fixture as a contract change:
+// additive genre/isPHAuthor fields only, every 005 value unchanged. A v2
+// side-fixture was rejected so there stays one frozen response.
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/trendingDemoResponse.json", import.meta.url), "utf8"));
 
 const ENV = {
@@ -25,9 +30,9 @@ const ALL_SOURCES = ["tiktok", "reddit", "goodreads"];
 
 // Independent literal of the published per-book field set.
 const PUBLISHED_BOOK_KEYS = [
-  "author", "canonicalKey", "coverStatus", "coverUrl", "lastSeenAtUtc", "mentions24h",
+  "author", "buySearchUrls", "canonicalKey", "coverStatus", "coverUrl", "firstSeenBySource", "genre", "isPHAuthor", "isTrending", "lastSeenAtUtc", "mentions24h",
   "metadata", "previousRank", "previousTrendScore", "publishedYear", "rank",
-  "rankChange", "scoreChange", "sourceCount", "sources", "title", "trendScore",
+  "rankChange", "scoreChange", "sourceCount", "sources", "title", "trendScore", "vibe",
 ].sort();
 
 // Builds the demo read model through the real pipeline seams (sanitize →
@@ -45,7 +50,11 @@ function buildDemoReadModel() {
     })),
   }));
   const merged = mergeSourceRecords(entries);
-  const enriched = merged.map((b) => ({ ...b, coverUrl: null, publishedYear: null }));
+  const firstSeen = earliestCapturesBySource(buildMentionRows("demo-run", entries));
+  // Enrichment stub mirrors ingest: no OpenLibrary subject (genre null),
+  // isPHAuthor from the curated list (110) exactly as ingestRun sets it;
+  // firstSeenBySource from the demo mention rows (114).
+  const enriched = merged.map((b) => ({ ...b, coverUrl: null, publishedYear: null, genre: null, isPHAuthor: isPhilippineAuthor(b.author), firstSeenBySource: firstSeen.get(b.canonicalKey) || null }));
   const scored = addSnapshotMovement(
     scoreBooks(enriched, { nowUtc: new Date(GENERATED_AT_UTC) }),
     null,

@@ -1,13 +1,17 @@
 import { mapWithConcurrency } from "../core/concurrency.js";
 import { canonicalBookKey } from "../core/hash.js";
 import { scoreBooks } from "../core/trendScorer.js";
+import { deriveIsTrending } from "../core/trendingFlag.js";
 import { utcNowIso } from "../core/time.js";
+import { isPhilippineAuthor } from "../data/phAuthors.js";
 import { resolveOpenLibraryMetadata } from "./openLibrary.js";
 import { fetchTikTokSource } from "./sourceAdapters/tiktok.js";
 import { fetchRedditSource } from "./sourceAdapters/reddit.js";
 import { fetchGoodreadsSource } from "./sourceAdapters/goodreads.js";
+import { earliestCapturesBySource, mergeEarliestCaptures } from "../core/firstSeen.js";
 import {
   finalizeIngestRun,
+  getFirstSeenBySource,
   getPublishedTrendingReadModel,
   insertSourceMentions,
   publishTrendingReadModel,
@@ -114,6 +118,10 @@ export function normalizeBookForReadModel(book) {
     coverUrl: book.coverUrl,
     coverStatus: book.coverUrl ? "verified" : "missing",
     publishedYear: book.publishedYear,
+    genre: book.genre ?? null,
+    isPHAuthor: Boolean(book.isPHAuthor),
+    isTrending: deriveIsTrending(book),
+    firstSeenBySource: book.firstSeenBySource ?? null,
     mentions24h: book.mentions24h,
     trendScore: book.trendScore,
     sourceCount: book.sourceCount,
@@ -195,6 +203,8 @@ export async function runIngestion({
         author: metadata.foundAuthor || book.author,
         coverUrl: metadata.coverUrl,
         publishedYear: metadata.publishedYear,
+        genre: metadata.genre ?? null,
+        isPHAuthor: isPhilippineAuthor(metadata.foundAuthor || book.author),
         metadata: {
           ...book.metadata,
           openLibraryCacheStatus: metadata.cacheStatus,
@@ -215,7 +225,20 @@ export async function runIngestion({
     }));
 
     await upsertBooks(supabase, scored);
-    await insertSourceMentions(supabase, buildMentionRows(runId, successEntries));
+    const mentionRows = buildMentionRows(runId, successEntries);
+    await insertSourceMentions(supabase, mentionRows);
+
+    // firstSeenBySource (114): earliest source_mentions capture per
+    // source, from history merged with the rows just written.
+    const historicalFirstSeen = await getFirstSeenBySource(
+      supabase,
+      scored.map((book) => book.canonicalKey).filter(Boolean),
+    );
+    const firstSeen = mergeEarliestCaptures(historicalFirstSeen, earliestCapturesBySource(mentionRows));
+    const scoredWithFirstSeen = scored.map((book) => ({
+      ...book,
+      firstSeenBySource: firstSeen.get(book.canonicalKey) || null,
+    }));
 
     if (sourceCoverageComplete && scored.length > 0) {
       const generatedAtUtc = utcNowIso();
@@ -224,7 +247,7 @@ export async function runIngestion({
         requiredSources,
         successfulSources,
         sourceFailures: failedSources,
-        books: scored.map(normalizeBookForReadModel),
+        books: scoredWithFirstSeen.map(normalizeBookForReadModel),
       });
 
       logger(`Published read model with ${scored.length} books`);
