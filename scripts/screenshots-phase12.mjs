@@ -328,6 +328,8 @@ try {
   if (browser) await browser.close().catch(() => {});
   if (fakeRest) fakeRest.close();
 }
-writeFileSync(join(root, "artifacts", "phase12-index.json"), JSON.stringify(index, null, 2));
+const indexName =
+  label === "phase12" ? "phase12-index.json" : `phase12-index-${label.replace(/^phase12-/, "")}.json`;
+writeFileSync(join(root, "artifacts", indexName), JSON.stringify(index, null, 2));
 console.log(`index: ${index.length} captures, all within viewport width`);
 process.exit(0);

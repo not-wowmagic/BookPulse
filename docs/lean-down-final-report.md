@@ -55,16 +55,16 @@ same per-file gzip method.
 
 | Metric | Phase 0 baseline | Final | §8 target | Status |
 |---|---|---|---|---|
-| JS gzip, total shipped | 126503 B | 80302 B | budget 83000, ceiling 122880 | PASS |
-| JS gzip, home first-load | n/a (React single graph) | 71254 B (16 files) | ≤120 KB | PASS |
+| JS gzip, total shipped | 126503 B | 80308 B | budget 83000, ceiling 122880 | PASS |
+| JS gzip, home first-load | n/a (React single graph) | 71258 B (16 files) | ≤120 KB | PASS |
 | CSS gzip (total = first-load, 1 file) | 9479 B | 10305 B | ≤20 KB, budget 10810 | PASS |
-| Frontend LOC (`src/`, incl. tests) | 3398 | 7866 (prod 4943 + tests 2923) | −35% (≤2208) | MISSED |
+| Frontend LOC (`src/`, incl. tests) | 3398 | 7924 (prod 4943 + tests 2981) | −35% (≤2208) | MISSED |
 | Backend LOC (`api/ + backend/`, incl. tests) | 2884 | 5383 (prod 3323 + tests 2060) | −25% (≤2163) | MISSED |
 | Direct deps (prod + dev) | 19 (10 + 9) | 21 (3 + 18) | fewer | MISSED (+2, toolchain swap) |
 
 The LOC misses are stated without cosmetics: the SvelteKit port plus three
 feature phases the React baseline never had (detail, search, watchlist) and
-2,923 lines of mandated frontend tests and 2,060 lines of backend tests account
+2,981 lines of mandated frontend tests and 2,060 lines of backend tests account
 for the growth. Bundle ceilings pass with headroom (first-load JS at 59% of the
 120 KB ceiling).
 
@@ -75,6 +75,31 @@ all eight jobs passing (run ids in the ledger, commit 158). The only red check
 on every PR is the Vercel deployment, rejected before build by the Hobby cron
 limit on the unchanged `*/15` ingest schedule (BLOCKERS). No preview URL exists
 for any PR; local production builds are the preview proof, per phase.
+
+## Sol-loop record (160)
+
+Every phase ran the sol-loop (read-only reviewer subagent, session default
+model, max 3 rounds; nit-only rounds closed without a further round). Closed
+findings per PR, from the ledger:
+
+| PR | Rounds | Closed (blockers / shoulds / nits) | Final verdict |
+|---|---|---|---|
+| 1 | 3 | Blocker: fixture tautology; shoulds: screenshot banner gate, measure null guard. Round 2: banner gate. Round 3 clean. | APPROVE |
+| 2 | 2 | Round 1 CHANGES: faint footer text, badge CSS layer, dead footer landmark. | APPROVE |
+| 3 | 2 | Round 1 APPROVE with 5 nits (Reveal class wipe, listitem role, delta glyph, shuffler indicators, hashes). | APPROVE |
+| 4 | 1 | APPROVE with 2 test-strengthening nits (env path pin, error-fallback split). | APPROVE |
+| 5 | 1 | APPROVE with 8 nits (warnings gate, self-hosted font, security headers in preview, parity). | APPROVE |
+| 6 | 2 | Round 1 CHANGES: 3 shoulds (control-char corruption in BLOCKERS, vacuous audit pass, .env ignores) + 6 nits (route tests, fail-closed audit). Round 2 nits. | APPROVE |
+| 7 | 3 | Blocker: firstSeen pagination cap fabricating values; should: backfill normalized match. Round 2: backfill pagination. Round 3: stable order. | APPROVE |
+| 8 | 2 | APPROVE with 4 nits (pinned now, null mentions, production handler test; demo divergence declined as designed behavior). | APPROVE |
+| 9 | 2 | Round 1 CHANGES: 2 shoulds (clipped card focus ring, dead skip target on 404) + 2 nits. | APPROVE |
+| 10 | 2 | Blocker: debounced echo eating trailing space; should: debounce resurrecting cleared search. Plus post-approval contrast fix. | APPROVE |
+| 11 | 2 | APPROVE with 4 nits (feed dedupe counts, toggle min-width; store-surface trim declined). | APPROVE |
+| 12 | 2 | Round 1 CHANGES: VelocityMap unqualified superlative (blocker), empty-state scope (should), probe comment + index naming (nits). Round 2 pending at report write; fixes land with 160. | see ledger 160 |
+
+Declined items across the run are recorded in the ledger with evidence (PR 8
+demo divergence by design, PR 11 locked store API surface); none were agreed
+to merely to close a loop.
 
 ## What is NOT done
 

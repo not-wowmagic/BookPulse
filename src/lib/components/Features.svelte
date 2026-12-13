@@ -109,7 +109,7 @@
             {/key}
           {:else}
             <p class="flex-1 font-data text-xs text-black/60 leading-relaxed">
-              No titles in the current snapshot, so there is nothing to shuffle yet.
+              No titles to show right now, so there is nothing to shuffle yet.
             </p>
           {/if}
 

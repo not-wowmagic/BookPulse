@@ -1,6 +1,6 @@
 // cls-probe.mjs - Phase 12 layout-shift probe (153).
 // Loads the built home page with the frozen fixture books given synthetic
-// cover URLs, delays every cover response by 1.5s (worst-case late paint),
+// cover URLs, delays every cover response by 2.5s (worst-case late paint),
 // scrolls the full page to trigger lazy loads, and sums PerformanceObserver
 // layout-shift values (excluding shifts flagged hadRecentInput). Writes
 // artifacts/cls-<label>.json and prints the total. A reserved-size cover

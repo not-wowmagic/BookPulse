@@ -60,11 +60,11 @@
     </div>
 
     <p class="font-data text-micro text-midgray mt-5">
-      Highest trend score in the current snapshot. Rank #{primary.rank} overall.
+      Highest BookTokPH trend score in the current snapshot. Rank #{primary.rank} overall.
     </p>
   {:else}
     <p class="flex-1 font-data text-xs text-black/60 leading-relaxed">
-      No BookTokPH titles in the current snapshot yet.
+      No BookTokPH titles to show right now.
     </p>
   {/if}
 </div>
