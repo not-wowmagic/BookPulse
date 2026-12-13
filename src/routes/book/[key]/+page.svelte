@@ -3,6 +3,7 @@
   import BookScoreBlock from "$lib/components/BookScoreBlock.svelte";
   import SourceBreakdown from "$lib/components/SourceBreakdown.svelte";
   import BookDetailChart from "$lib/components/BookDetailChart.svelte";
+  import BookDetailStatus from "$lib/components/BookDetailStatus.svelte";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -52,16 +53,8 @@
       bookTitle={data.payload.book.title}
     />
   {:else if data.kind === "warming"}
-    <section class="bg-black section-bp" aria-label="Snapshot warming">
-      <div class="container-bp">
-        <p class="font-data text-xs text-white/50" role="status">{data.message}</p>
-      </div>
-    </section>
+    <BookDetailStatus variant="warming" message={data.message} />
   {:else}
-    <section class="bg-black section-bp" aria-label="Book unavailable">
-      <div class="container-bp">
-        <p class="font-data text-xs text-white/50" role="alert">{data.message}</p>
-      </div>
-    </section>
+    <BookDetailStatus variant="error" message={data.message} />
   {/if}
 </main>
