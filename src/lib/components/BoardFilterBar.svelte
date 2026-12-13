@@ -262,7 +262,7 @@
         <button
           type="button"
           onclick={() => onClearFilters?.()}
-          class="ml-auto inline-flex min-h-11 items-center rounded-tag border border-signal/50 px-4 font-data text-xs font-bold text-signal transition-colors hover:border-signal hover:bg-signal/10"
+          class="ml-auto inline-flex min-h-11 items-center rounded-tag border border-signal px-4 font-data text-xs font-bold text-white transition-colors hover:bg-signal/10"
         >
           Clear all filters
         </button>
