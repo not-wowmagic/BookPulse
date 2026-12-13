@@ -106,6 +106,37 @@ export async function getFirstSeenBySource(supabase, canonicalKeys) {
   return earliestCapturesBySource(rows);
 }
 
+/**
+ * Captures for one book inside a time window (Phase 8, 123), oldest first
+ * with a stable (captured_at, id) order, paginated like
+ * getFirstSeenBySource so a response cap cannot truncate the window. One
+ * book per call: the detail endpoint asks for a single canonicalKey, so
+ * this stays one ranged scan (index (canonical_key, captured_at desc) from
+ * 202608270001, or the (canonical_key, source, captured_at) unique index),
+ * never an N+1 over books.
+ */
+const DAILY_SERIES_PAGE_SIZE = 1000;
+
+export async function getDailySeriesRows(supabase, canonicalKey, { fromIso, toIsoExclusive } = {}) {
+  if (!canonicalKey) return [];
+  const rows = [];
+  for (let from = 0; ; from += DAILY_SERIES_PAGE_SIZE) {
+    const response = await supabase
+      .from("source_mentions")
+      .select("source, captured_at, mentions_24h, id")
+      .eq("canonical_key", canonicalKey)
+      .gte("captured_at", fromIso)
+      .lt("captured_at", toIsoExclusive)
+      .order("captured_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + DAILY_SERIES_PAGE_SIZE - 1);
+    const page = requireData("getDailySeriesRows", response) || [];
+    rows.push(...page);
+    if (page.length < DAILY_SERIES_PAGE_SIZE) break;
+  }
+  return rows;
+}
+
 export async function getPublishedTrendingReadModel(supabase) {
   const response = await supabase
     .from("read_models")
