@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import TrendingBoard from "./TrendingBoard.svelte";
 import { normalizeTrendingResponse } from "$lib/trending-api";
@@ -17,6 +17,7 @@ type BoardProps = {
   activeVibeFilter: string;
   setActiveVibeFilter: (filter: string) => void;
   filters?: BoardFilters;
+  onClearFilters?: () => void;
 };
 
 function renderBoard(overrides: Partial<BoardProps> = {}) {
@@ -228,12 +229,36 @@ describe("TrendingBoard", () => {
     expect(screen.getByText("Showing 2 of 11 titles.")).toBeTruthy();
   });
 
-  it("141: an active genre with no matching fixture genre leaves every board empty", () => {
+  it("141/142: an active genre with no matching fixture genre shows the named empty state", () => {
     renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, genre: "Fantasy" } });
     const rows = screen.queryAllByRole("row").filter((row) => row.getAttribute("aria-label"));
     expect(rows).toHaveLength(0);
-    expect(screen.getAllByText("No books match the current filter.")).toHaveLength(3);
+    expect(screen.queryAllByText("No books match the current filter.")).toHaveLength(0);
+    expect(screen.getByText("No titles match these filters.")).toBeTruthy();
+    expect(screen.getByText(/Active filters: Genre: Fantasy\./)).toBeTruthy();
+    expect(screen.getByText("Try removing the genre.")).toBeTruthy();
     expect(screen.getByText("Showing 0 of 11 titles.")).toBeTruthy();
+  });
+
+  it("142: empty state names every active filter, suggests removing search first, and clears", async () => {
+    let cleared = 0;
+    renderBoard({
+      filters: { q: "zzzz", sort: "mentions", sources: ["booktokph"], genre: "Fantasy" },
+      onClearFilters: () => {
+        cleared += 1;
+      },
+    });
+    const active = screen.getByText(/Active filters:/);
+    expect(active.textContent).toContain('Search "zzzz"');
+    expect(active.textContent).toContain("Sort: Most mentions");
+    expect(active.textContent).toContain("BookTokPH");
+    expect(active.textContent).toContain("Genre: Fantasy");
+    expect(screen.getByText("Try removing the search.")).toBeTruthy();
+    // The panel's clear-all is the second such button (the bar's is the first).
+    const buttons = screen.getAllByRole("button", { name: "Clear all filters" });
+    expect(buttons).toHaveLength(2);
+    await fireEvent.click(buttons[1]);
+    expect(cleared).toBe(1);
   });
 
   it("filters every board to convergent books when the filter is active", () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyBoardFilters,
   boardMatches,
+  describeBoardEmptyState,
   derivedGenres,
   filterBoardBooks,
   isDefaultBoardFilters,
@@ -200,6 +201,21 @@ describe("board-filters sorting", () => {
     const sorted = sortBoardBooks(input, "score");
     expect(sorted.map((b) => b.id)).toEqual(["hi", "lo"]);
     expect(input.map((b) => b.id)).toEqual(["lo", "hi"]);
+  });
+});
+
+describe("board-filters empty state (142)", () => {
+  it("is null at the default and names filters with a removal suggestion otherwise", () => {
+    expect(describeBoardEmptyState(EMPTY)).toBeNull();
+    expect(describeBoardEmptyState({ ...EMPTY, genre: "Fantasy" })?.suggestion).toBe(
+      "Try removing the genre.",
+    );
+    expect(describeBoardEmptyState({ ...EMPTY, sources: ["goodreads"] })?.suggestion).toBe(
+      "Try removing the platform filter.",
+    );
+    const both = describeBoardEmptyState({ ...EMPTY, q: "zzzz", genre: "Fantasy" });
+    expect(both?.suggestion).toBe("Try removing the search.");
+    expect(both?.labels.map((l) => l.key)).toEqual(["q", "genre"]);
   });
 });
 

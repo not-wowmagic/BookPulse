@@ -267,6 +267,31 @@ export function sortLabel(sort: BoardSort): string {
   return SORT_LABELS[sort] ?? SORT_LABELS.board;
 }
 
+export interface BoardEmptyState {
+  labels: ActiveFilterLabel[];
+  /** One concrete next step: removing this filter can only widen the result set. */
+  suggestion: string;
+}
+
+/**
+ * Empty-state copy inputs for a fully filtered-out board section. Sort is
+ * named when active but never suggested for removal (sorting cannot empty a
+ * board); the suggestion targets the first result-changing filter present.
+ */
+export function describeBoardEmptyState(filters: BoardFilters): BoardEmptyState | null {
+  const labels = describeActiveBoardFilters(filters);
+  if (labels.length === 0) return null;
+  const keys = new Set(labels.map((label) => label.key));
+  const suggestion = keys.has("q")
+    ? "Try removing the search."
+    : keys.has("genre")
+      ? "Try removing the genre."
+      : keys.has("sources")
+        ? "Try removing the platform filter."
+        : "Try clearing the filters.";
+  return { labels, suggestion };
+}
+
 /** Human names for the active (non-default) filters, in URL-param order. */
 export function describeActiveBoardFilters(filters: BoardFilters): ActiveFilterLabel[] {
   const labels: ActiveFilterLabel[] = [];

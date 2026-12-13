@@ -9,6 +9,8 @@
     applyBoardFilters,
     DEFAULT_BOARD_FILTERS,
     derivedGenres,
+    describeBoardEmptyState,
+    isDefaultBoardFilters,
     visiblePlatforms,
     type BoardFilters,
     type BoardSort,
@@ -69,6 +71,14 @@
   );
   const shownCount = $derived(
     new Set(visible.flatMap((key) => appliedBoards[key]).map((b) => b.canonicalKey)).size,
+  );
+  // Fully filtered-out state (142): only when the feed handed us books, URL
+  // filters are active, and every visible board came back empty. Loading and
+  // error states keep their existing board cards instead.
+  const emptyState = $derived(
+    totalCount > 0 && !isDefaultBoardFilters(filters) && shownCount === 0
+      ? describeBoardEmptyState(filters)
+      : null,
   );
   const platformCounts = $derived<Partial<Record<PlatformKey, number>>>({
     booktokph: boards.booktokph.length,
@@ -138,10 +148,27 @@
 
     <BoardFilterBar {filters} {platformCounts} {genres} {shownCount} {totalCount} {onSearchChange} {onSortChange} {onToggleSource} {onGenreChange} {onClearFilters} />
 
-    <div class="flex flex-col gap-16 mt-10">
-        {#each visible as platformKey (platformKey)}
-          <PlatformBoard {platformKey} books={appliedBoards[platformKey]} />
-        {/each}
-    </div>
+    {#if emptyState}
+      <div class="mt-10 rounded-card border border-white/[0.07] bg-surface px-5 py-10 md:px-8">
+        <h3 class="font-heading text-xl font-bold text-white">No titles match these filters.</h3>
+        <p class="font-data text-sm text-white/60 mt-3 leading-relaxed">
+          Active filters: {emptyState.labels.map((label) => label.label).join("; ")}.
+        </p>
+        <p class="font-data text-sm text-white/60 mt-2 leading-relaxed">{emptyState.suggestion}</p>
+        <button
+          type="button"
+          onclick={() => onClearFilters?.()}
+          class="mt-5 inline-flex min-h-11 items-center rounded-tag border border-signal/50 px-4 font-data text-xs font-bold text-signal transition-colors hover:border-signal hover:bg-signal/10"
+        >
+          Clear all filters
+        </button>
+      </div>
+    {:else}
+      <div class="flex flex-col gap-16 mt-10">
+          {#each visible as platformKey (platformKey)}
+            <PlatformBoard {platformKey} books={appliedBoards[platformKey]} />
+          {/each}
+      </div>
+    {/if}
   </div>
 </section>
