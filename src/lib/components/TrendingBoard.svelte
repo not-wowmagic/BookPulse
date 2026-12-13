@@ -8,6 +8,7 @@
   import {
     applyBoardFilters,
     DEFAULT_BOARD_FILTERS,
+    derivedGenres,
     visiblePlatforms,
     type BoardFilters,
     type BoardSort,
@@ -26,6 +27,7 @@
     onSearchChange,
     onSortChange,
     onToggleSource,
+    onGenreChange,
   }: {
     booktokph: TrendingBook[];
     phbookclub: TrendingBook[];
@@ -39,6 +41,7 @@
     onSearchChange?: (q: string) => void;
     onSortChange?: (sort: BoardSort) => void;
     onToggleSource?: (key: PlatformKey) => void;
+    onGenreChange?: (genre: string | null) => void;
   } = $props();
 
   const boards = $derived<Record<PlatformKey, TrendingBook[]>>({
@@ -52,6 +55,11 @@
   const visible = $derived(visiblePlatforms(filters));
   // Chip counts read the lists as handed to this section (post vibe-filter,
   // pre URL filters) so they describe what each board currently holds.
+  // Genre options come from the books this section received (the feed after
+  // the store's vibe narrowing); the frozen demo fixture carries none.
+  const genres = $derived(
+    derivedGenres([...boards.booktokph, ...boards.phbookclub, ...boards.goodreads]),
+  );
   const platformCounts = $derived<Partial<Record<PlatformKey, number>>>({
     booktokph: boards.booktokph.length,
     phbookclub: boards.phbookclub.length,
@@ -118,7 +126,7 @@
 
     <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} />
 
-    <BoardFilterBar {filters} {platformCounts} {onSearchChange} {onSortChange} {onToggleSource} />
+    <BoardFilterBar {filters} {platformCounts} {genres} {onSearchChange} {onSortChange} {onToggleSource} {onGenreChange} />
 
     <div class="flex flex-col gap-16 mt-10">
         {#each visible as platformKey (platformKey)}

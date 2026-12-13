@@ -82,6 +82,7 @@
       onSortChange={(sort) => updateBoardFilters({ ...boardFilters, sort }, "push")}
       onToggleSource={(key) =>
         updateBoardFilters({ ...boardFilters, sources: toggleBoardSource(boardFilters.sources, key) }, "push")}
+      onGenreChange={(genre) => updateBoardFilters({ ...boardFilters, genre }, "push")}
     />
   </SectionBoundary>
 

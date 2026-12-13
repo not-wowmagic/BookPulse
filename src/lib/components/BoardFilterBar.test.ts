@@ -9,21 +9,26 @@ function renderBar(
     onSearchChange?: (q: string) => void;
     onSortChange?: (sort: string) => void;
     onToggleSource?: (key: string) => void;
+    onGenreChange?: (genre: string | null) => void;
   } = {},
+  genres: string[] = [],
 ) {
   const onSearchChange = vi.fn<(q: string) => void>(callbacks.onSearchChange);
   const onSortChange = vi.fn<(sort: string) => void>(callbacks.onSortChange);
   const onToggleSource = vi.fn<(key: string) => void>(callbacks.onToggleSource);
+  const onGenreChange = vi.fn<(genre: string | null) => void>(callbacks.onGenreChange);
   const view = render(BoardFilterBar, {
     props: {
       filters: { ...DEFAULT_BOARD_FILTERS, ...overrides },
       platformCounts: { booktokph: 4, phbookclub: 4, goodreads: 4 },
+      genres,
       onSearchChange,
       onSortChange,
       onToggleSource,
+      onGenreChange,
     },
   });
-  return { ...view, onSearchChange, onSortChange, onToggleSource };
+  return { ...view, onSearchChange, onSortChange, onToggleSource, onGenreChange };
 }
 
 afterEach(() => {
@@ -95,6 +100,24 @@ describe("BoardFilterBar search (137)", () => {
     await fireEvent.click(goodreads);
     expect(onToggleSource).toHaveBeenCalledWith("goodreads");
     expect(reddit).toBeTruthy();
+  });
+
+  it("140: genre select is hidden without feed genres, lists derived genres, reports null for all", async () => {
+    const hidden = renderBar();
+    expect(screen.queryByLabelText("Genre")).toBeNull();
+    hidden.unmount();
+
+    const { onGenreChange } = renderBar({ genre: "Fantasy fiction" }, {}, [
+      "Fantasy fiction",
+      "Romance",
+    ]);
+    const select = screen.getByLabelText("Genre") as HTMLSelectElement;
+    expect(select.value).toBe("Fantasy fiction");
+    expect([...select.options].map((o) => o.value)).toEqual(["", "Fantasy fiction", "Romance"]);
+    await fireEvent.change(select, { target: { value: "Romance" } });
+    expect(onGenreChange).toHaveBeenCalledWith("Romance");
+    await fireEvent.change(select, { target: { value: "" } });
+    expect(onGenreChange).toHaveBeenCalledWith(null);
   });
 
   it("input and clear button are at least 44px targets", () => {

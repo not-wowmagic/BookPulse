@@ -6,16 +6,27 @@
   let {
     filters,
     platformCounts = {},
+    genres = [],
     onSearchChange,
     onSortChange,
     onToggleSource,
+    onGenreChange,
   }: {
     filters: BoardFilters;
     platformCounts?: Partial<Record<PlatformKey, number>>;
+    genres?: string[];
     onSearchChange?: (q: string) => void;
     onSortChange?: (sort: BoardSort) => void;
     onToggleSource?: (key: PlatformKey) => void;
+    onGenreChange?: (genre: string | null) => void;
   } = $props();
+
+  // The genre filter exists only when the feed carries real genres (plus the
+  // URL-supplied label while it is active, so it stays clearable).
+  const showGenre = $derived(genres.length > 0 || filters.genre !== null);
+  const genreOptions = $derived(
+    filters.genre && !genres.includes(filters.genre) ? [...genres, filters.genre] : genres,
+  );
 
   const SORT_OPTIONS: BoardSort[] = ["board", "score", "mentions", "momentum", "recent"];
 
@@ -123,6 +134,38 @@
         />
       </div>
     </div>
+
+    {#if showGenre}
+      <div class="min-w-0">
+        <label
+          for="board-genre"
+          class="font-data text-micro text-white/60 uppercase tracking-eyebrow block mb-2"
+        >
+          Genre
+        </label>
+        <div class="relative">
+          <select
+            id="board-genre"
+            value={filters.genre ?? ""}
+            onchange={(event) => {
+              const value = (event.currentTarget as HTMLSelectElement).value;
+              onGenreChange?.(value.length > 0 ? value : null);
+            }}
+            class="min-h-11 w-full appearance-none rounded-tag border border-white/15 bg-surface-2 pl-3 pr-10 font-data text-sm text-white"
+          >
+            <option value="">All genres</option>
+            {#each genreOptions as genre (genre)}
+              <option value={genre}>{genre}</option>
+            {/each}
+          </select>
+          <Icon
+            name="chevron-down"
+            size={16}
+            class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/60"
+          />
+        </div>
+      </div>
+    {/if}
   </div>
 
   <div class="mt-5">
