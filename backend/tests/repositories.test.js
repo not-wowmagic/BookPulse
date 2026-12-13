@@ -65,7 +65,7 @@ test("startIngestRun formats supabase errors with operation prefix", async () =>
 test("upsertBooks maps camelCase to snake_case rows, conflict on canonical_key, no single", async () => {
   const supabase = fakeSupabase(ok([{ canonical_key: "a::b" }]));
   const out = await upsertBooks(supabase, [{
-    canonicalKey: "a::b", title: "T", author: "A", coverUrl: "https://x/c.jpg", publishedYear: 2020,
+    canonicalKey: "a::b", title: "T", author: "A", coverUrl: "https://x/c.jpg", publishedYear: 2020, genre: "Fantasy fiction",
     mentions24h: 5, trendScore: 42, sourceCount: 2, metadata: { m: 1 }, updatedAtUtc: "2026-04-05T00:00:00.000Z",
   }]);
   assert.equal(out.length, 1);
@@ -73,7 +73,7 @@ test("upsertBooks maps camelCase to snake_case rows, conflict on canonical_key, 
   assert.equal(q.table, "books");
   assert.deepEqual(q.calls[0][2], { onConflict: "canonical_key", ignoreDuplicates: false });
   assert.deepEqual(q.calls[0][1], [{
-    canonical_key: "a::b", title: "T", author: "A", cover_url: "https://x/c.jpg", published_year: 2020,
+    canonical_key: "a::b", title: "T", author: "A", cover_url: "https://x/c.jpg", published_year: 2020, genre: "Fantasy fiction",
     latest_mentions_24h: 5, trend_score: 42, source_count: 2, metadata: { m: 1 }, updated_at: "2026-04-05T00:00:00.000Z",
   }]);
   assert.deepEqual(q.calls[1], ["select", "canonical_key, trend_score, updated_at", undefined]);

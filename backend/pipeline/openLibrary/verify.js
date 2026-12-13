@@ -8,6 +8,7 @@ import {
   coverByIsbnUrl,
   extractIsbnsFromEditions,
   extractIsbnsFromSearchDoc,
+  extractGenre,
   extractIsbnsFromWork,
   extractWorkId,
   fetchEditionsByWorkId,
@@ -191,6 +192,7 @@ export async function tripleCheckVerification({ title, author, env, fetchImpl })
     foundAuthor: author || "Unknown",
     verifiedTitle: title,
     publishedYear: null,
+    genre: null,
     authorSimilarity: best?.authorScore || 0,
     verificationSource: "unresolved",
   };
@@ -209,11 +211,12 @@ export async function tripleCheckVerification({ title, author, env, fetchImpl })
   const workId = extractWorkId(best.doc.key);
   const needsSecondarySearch = best.authorScore < env.AUTHOR_SIMILARITY_THRESHOLD;
 
-  const resolvedWith = (coverUrl, verificationSource, verifiedTitle, details = {}) => ({
+  const resolvedWith = (coverUrl, verificationSource, verifiedTitle, details = {}, workPayload = null) => ({
     coverUrl,
     foundAuthor: best.doc.author_name?.[0] || author || "Unknown",
     verifiedTitle: verifiedTitle || best.doc.title || title,
     publishedYear: best.doc.first_publish_year || null,
+    genre: extractGenre(best.doc, workPayload),
     authorSimilarity: best.authorScore,
     verificationSource,
     details: { workId, needsSecondarySearch, ...details },
@@ -227,7 +230,7 @@ export async function tripleCheckVerification({ title, author, env, fetchImpl })
   const workPayload = await fetchWorkById(workId, env, fetchImpl);
   const workCoverUrl = coverByIdUrl(workPayload?.covers?.[0]);
   if (workCoverUrl && await isImageResolvable(workCoverUrl, env, fetchImpl)) {
-    return resolvedWith(workCoverUrl, "openlibrary-work-cover", workPayload?.title);
+    return resolvedWith(workCoverUrl, "openlibrary-work-cover", workPayload?.title, {}, workPayload);
   }
 
   const editionsPayload = await fetchEditionsByWorkId(workId, env, fetchImpl);
@@ -240,7 +243,7 @@ export async function tripleCheckVerification({ title, author, env, fetchImpl })
   for (const isbn of isbnCandidates) {
     const isbnCoverUrl = coverByIsbnUrl(isbn);
     if (isbnCoverUrl && await isImageResolvable(isbnCoverUrl, env, fetchImpl)) {
-      return resolvedWith(isbnCoverUrl, "openlibrary-isbn", workPayload?.title, { isbn });
+      return resolvedWith(isbnCoverUrl, "openlibrary-isbn", workPayload?.title, { isbn }, workPayload);
     }
   }
 
@@ -249,6 +252,7 @@ export async function tripleCheckVerification({ title, author, env, fetchImpl })
     return {
       ...googleFallback,
       publishedYear: best.doc.first_publish_year || null,
+      genre: extractGenre(best.doc, workPayload),
       details: {
         workId,
         needsSecondarySearch,
@@ -261,6 +265,7 @@ export async function tripleCheckVerification({ title, author, env, fetchImpl })
     return {
       ...firecrawlFallback,
       publishedYear: best.doc.first_publish_year || null,
+      genre: extractGenre(best.doc, workPayload),
       details: {
         workId,
         needsSecondarySearch,
@@ -273,6 +278,7 @@ export async function tripleCheckVerification({ title, author, env, fetchImpl })
     foundAuthor: best.doc.author_name?.[0] || author || "Unknown",
     verifiedTitle: best.doc.title || title,
     publishedYear: best.doc.first_publish_year || null,
+    genre: extractGenre(best.doc, workPayload),
     authorSimilarity: best.authorScore,
     details: {
       workId,

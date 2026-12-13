@@ -195,6 +195,7 @@ export async function runIngestion({
         author: metadata.foundAuthor || book.author,
         coverUrl: metadata.coverUrl,
         publishedYear: metadata.publishedYear,
+        genre: metadata.genre ?? null,
         metadata: {
           ...book.metadata,
           openLibraryCacheStatus: metadata.cacheStatus,

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PH_AUTHOR_ENTRIES, isPhilippineAuthor, normalizeAuthorName } from "../data/phAuthors.js";
 import { buildBackfillPlan, runBackfill } from "../scripts/backfillPhAuthors.js";
+import { extractGenre, normalizeGenreSubject } from "../pipeline/openLibrary/lookup.js";
+import { resolveOpenLibraryMetadata } from "../pipeline/openLibrary.js";
 
 // Phase 7 honest-fields contract tests (109-117). One seam per field:
 // present when a real source produced it, null/false when it did not.
@@ -57,4 +59,57 @@ test("110 backfill: plan flags only curated names; dry-run/no-creds contacts no 
   assert.equal(result.dryRun, true);
   assert.equal(result.updated, 0);
   assert.ok(result.planned.includes("Budjette Tan"));
+});
+
+test("111 genre extraction: first subject normalized, work-subject fallback, null when absent", () => {
+  assert.equal(normalizeGenreSubject("  Fantasy   fiction "), "Fantasy fiction");
+  assert.equal(normalizeGenreSubject(""), null);
+  assert.equal(normalizeGenreSubject(null), null);
+  assert.equal(extractGenre({ subject: ["", "Romance fiction"] }), "Romance fiction");
+  assert.equal(extractGenre({ subject: ["Fantasy fiction"] }, { subjects: [{ name: "Other" }] }), "Fantasy fiction");
+  assert.equal(extractGenre({}, { subjects: [{ name: "Historical fiction" }] }), "Historical fiction");
+  assert.equal(extractGenre({}), null);
+  assert.equal(extractGenre({ subject: [] }, { subjects: [] }), null);
+  assert.equal(extractGenre(null), null);
+});
+
+const OL_ENV = {
+  OPEN_LIBRARY_BASE_URL: "https://openlibrary.test",
+  OPEN_LIBRARY_TIMEOUT_MS: 1000,
+  OPENLIBRARY_MIN_CALL_INTERVAL_MS: 1,
+  AUTHOR_SIMILARITY_THRESHOLD: 85,
+  SWR_FRESH_SECONDS: 3600,
+  SWR_STALE_SECONDS: 86400,
+  METADATA_FAILURE_THRESHOLD: 3,
+  PHT_TIMEZONE: "Asia/Manila",
+  GOOGLE_BOOKS_BASE_URL: "https://googleapis.test/books/v1",
+  FIRECRAWL_SEARCH_ENDPOINT: "https://firecrawl.test/search",
+  FIRECRAWL_SCRAPE_ENDPOINT: "https://firecrawl.test/scrape",
+  SOURCE_TIMEOUT_MS: 1000,
+  SOURCE_RETRY_ATTEMPTS: 0,
+};
+
+test("111 resolve: search asks for subject; doc without subject resolves genre null", async () => {
+  const calls = [];
+  const jsonResponse = (body) => ({
+    ok: true, status: 200,
+    headers: { get: () => "application/json" },
+    json: async () => body, text: async () => JSON.stringify(body),
+  });
+  const fetchImpl = async (url, options = {}) => {
+    calls.push(String(url));
+    const u = String(url);
+    if (u.includes("covers.openlibrary.org")) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}), text: async () => "" };
+    if (u.includes("/search.json")) {
+      return jsonResponse({ docs: [{ key: "/works/OL1W", title: "No Subject Book", author_name: ["A U Thor"], cover_i: 7, first_publish_year: 2020, isbn: [] }] });
+    }
+    if (u.includes("/works/")) return jsonResponse({});
+    throw new Error(`unexpected url ${u} ${options.method}`);
+  };
+  const cache = { async getJson() { return null; }, async setJson() {} };
+  const out = await resolveOpenLibraryMetadata({
+    title: "No Subject Book", author: "A U Thor", canonicalKey: "k::a", env: OL_ENV, cache, supabase: null, logger: () => {}, fetchImpl,
+  });
+  assert.equal(out.genre, null);
+  assert.ok(calls.some((u) => u.includes("fields=") && u.includes("subject")), "search fields include subject");
 });

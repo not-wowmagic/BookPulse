@@ -21,7 +21,7 @@ const ENV = {
   SOURCE_RETRY_ATTEMPTS: 0,
 };
 const KEY = "fourth-wing::rebecca-yarros";
-const DOC = { key: "/works/OL123W", title: "Fourth Wing", author_name: ["Rebecca Yarros"], cover_i: 12345, first_publish_year: 2023, isbn: ["9781649374042"] };
+const DOC = { key: "/works/OL123W", title: "Fourth Wing", author_name: ["Rebecca Yarros"], cover_i: 12345, first_publish_year: 2023, isbn: ["9781649374042"], subject: ["Fantasy fiction", "Dragons"] };
 const CACHED = { coverUrl: "https://covers.openlibrary.org/b/id/1-L.jpg?default=false", foundAuthor: "Rebecca Yarros", publishedYear: 2023, verifiedTitle: "Fourth Wing", verificationSource: "openlibrary-search", authorSimilarity: 100, attemptCount: 1, requiresManualOverride: false };
 
 function makeCache(seed = {}) {
@@ -83,6 +83,7 @@ test("miss resolves via openlibrary-search cover_i over HEAD", async () => {
   assert.equal(out.verifiedTitle, "Fourth Wing");
   assert.equal(out.foundAuthor, "Rebecca Yarros");
   assert.equal(out.publishedYear, 2023);
+  assert.equal(out.genre, "Fantasy fiction");
   assert.equal(out.attemptCount, 1);
   assert.equal(out.requiresManualOverride, false);
   assert.ok(calls.some((c) => c.url.includes("/search.json?q=") && c.url.includes("limit=8")));
@@ -135,7 +136,7 @@ test("fetch failure with no cache returns the unavailable shape", async () => {
   const { fetchImpl } = scriptedFetch({ throwOnSearch: true });
   const out = await resolve({ cache: makeCache(), fetchImpl });
   assert.deepEqual(out, {
-    coverUrl: null, foundAuthor: "Rebecca Yarros", publishedYear: null, verifiedTitle: "Fourth Wing",
+    coverUrl: null, foundAuthor: "Rebecca Yarros", publishedYear: null, genre: null, verifiedTitle: "Fourth Wing",
     verificationSource: "error", authorSimilarity: 0, attemptCount: 1, requiresManualOverride: false, cacheStatus: "unavailable",
   });
 });
