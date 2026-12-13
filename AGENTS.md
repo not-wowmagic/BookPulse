@@ -26,11 +26,11 @@ npm run preflight        # every gate, in CI order
 One app at the repository root. SvelteKit 2, Svelte 5 runes, TypeScript strict, Tailwind CSS 4.
 
 - `src/routes/` - routes. `+page.svelte` composes the page; `+layout.svelte` holds the shell (noise overlay, skip link, navbar); `+error.svelte` is the route boundary; `+layout.ts` prerenders the page.
-- `src/routes/api/` - server routes for `/api/trending`, `/api/health`, `/api/cron/ingest`, `/api/admin/cover-override`. Each one imports the unchanged handler from `api/`; no endpoint logic lives here.
+- `src/routes/api/` - server routes for `/api/trending`, `/api/book`, `/api/health`, `/api/cron/ingest`, `/api/admin/cover-override`. Each one imports the unchanged handler from `api/`; no endpoint logic lives here.
 - `src/lib/components/` - Navbar, Hero, TrendingBoard (+ PlatformBoard, BookRow, VibeFilterBar), BookOfTheWeek, ConvergenceDetector, Features, DataProtocol, Footer, BookCover, Icon, Reveal, SectionBoundary, SectionSkeleton, VelocityMap.
 - `src/lib/` - `book-data.svelte.ts` (60s polling store), `trending-api.ts` (envelope normalization), `trending-types.ts`, `platform-config.ts`, `reveal-action.ts`, `sanitize.ts`, `server/node-handler.ts`.
 - `src/app.css` - global styles: Tailwind theme tokens, noise overlay, typography, layout rules.
-- `api/` - Node ESM handlers for the four endpoints. `backend/` - pipeline, repositories, gateways, env, security. `scripts/` - build, measure, screenshots, preflight. `docs/` - ledgers and audit notes.
+- `api/` - Node ESM handlers for the five endpoints. `backend/` - pipeline, repositories, gateways, env, security. `scripts/` - build, measure, screenshots, preflight. `docs/` - ledgers and audit notes.
 
 The page is prerendered; the browser polls the read model and keeps the last good snapshot on failure. `api/` and `backend/` never import from `src/`.
 
@@ -40,7 +40,7 @@ The page is prerendered; the browser polls the read model and keeps the last goo
 - **Google Books API**: `googleapis.com/books/v1/volumes?q={query}` - fallback covers (queued with 300ms throttle)
 - **Book Data**: real trending titles sourced from BookTokPH hashtags, r/phbookclub threads, and Goodreads Philippines shelves
 - **Trending Board**: three platform sections, each with platform-specific stats (Mentions/Discussions/Reviews)
-- **Read model**: `GET /api/trending` returns `status` (`ok` / `stale` / `warming`), `mode` (`demo` / `production`), per-source coverage and the book payload; `GET /api/health` reports the snapshot and last ingest run
+- **Read model**: `GET /api/trending` returns `status` (`ok` / `stale` / `warming`), `mode` (`demo` / `production`), per-source coverage and the book payload; `GET /api/book?key=<canonicalKey>&days=<7..30>` returns one book (same fields plus read-edge `vibe`/`buySearchUrls`), its dense daily per-source series and snapshot `sourceBreakdown` (frozen contract in `api/book.js`; Phase 8); `GET /api/health` reports the snapshot and last ingest run
 - **Cron**: `/api/cron/ingest` every 15 minutes (`vercel.json`), shared-secret protected; the cadence is a product decision, do not change it casually
 - **Demo mode**: `BOOKPULSE_MODE=demo` with `ALLOW_DEMO_SOURCES=true` serves `backend/data/demoSourceBooks.js`; the frozen response used by tests and screenshots is `backend/tests/fixtures/trendingDemoResponse.json`
 

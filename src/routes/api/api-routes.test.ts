@@ -3,6 +3,7 @@ import type { RequestEvent } from "@sveltejs/kit";
 import { resetCachedEnvForTests } from "../../../backend/config/env.js";
 import { GET as healthGet } from "./health/+server";
 import { GET as trendingGet } from "./trending/+server";
+import { GET as bookGet } from "./book/+server";
 import { GET as cronGet, POST as cronPost } from "./cron/ingest/+server";
 import { GET as adminGet, POST as adminPost } from "./admin/cover-override/+server";
 
@@ -11,12 +12,13 @@ import { GET as adminGet, POST as adminPost } from "./admin/cover-override/+serv
 type Delegate = (event: RequestEvent) => Response | Promise<Response>;
 const healthRoute = healthGet as unknown as Delegate;
 const trendingRoute = trendingGet as unknown as Delegate;
+const bookRoute = bookGet as unknown as Delegate;
 const cronGetRoute = cronGet as unknown as Delegate;
 const cronPostRoute = cronPost as unknown as Delegate;
 const adminGetRoute = adminGet as unknown as Delegate;
 const adminPostRoute = adminPost as unknown as Delegate;
 
-// The cutover's only new server seam: four +server delegates that hand the
+// The cutover's only new server seam: five +server delegates that hand the
 // unchanged api/ handlers a RequestEvent. These tests call the route modules
 // directly, so a broken shim fails here instead of in production.
 const ENV_KEYS = [
@@ -101,6 +103,41 @@ describe("api route delegates", () => {
     const body = await response.json();
     expect(body.status).toBe("error");
     expect(body.message).toMatch(/fetch|connect|ECONNREFUSED/i);
+  });
+
+  it("book: serves the fixture book with series in demo mode (Phase 8, 124/125)", async () => {
+    const response = await bookRoute(event(`${BASE_URL}/book?key=trese::budjette%20tan&days=7`));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    expect(response.headers.get("cache-control")).toContain("s-maxage=30");
+    expect(response.headers.get("x-bookpulse-runtime")).toBe("edge");
+    const body = await response.json();
+    expect(body.status).toBe("ok");
+    expect(body.mode).toBe("demo");
+    expect(body.key).toBe("trese::budjette tan");
+    expect(body.book.title).toBe("Trese");
+    expect(body.book.isPHAuthor).toBe(true);
+    expect(body.book.buySearchUrls.shopee).toContain("shopee.ph/search?keyword=");
+    expect(body.seriesStatus).toBe("ok");
+    expect(body.seriesDays).toBe(7);
+    expect(body.series).toHaveLength(7);
+    expect(body.series.at(-1)).toMatchObject({ source: "reddit", mentions24h: 1550 });
+    expect(body.sourceBreakdown).toEqual({ reddit: 1550 });
+  });
+
+  it("book: unknown key -> 404 book_not_found, missing/malformed key -> 400 invalid_request", async () => {
+    const unknown = await bookRoute(event(`${BASE_URL}/book?key=nope::nobody`));
+    expect(unknown.status).toBe(404);
+    expect(unknown.headers.get("cache-control")).toBe("no-store");
+    expect(await unknown.json()).toMatchObject({ status: "error", code: "book_not_found" });
+
+    const missing = await bookRoute(event(`${BASE_URL}/book`));
+    expect(missing.status).toBe(400);
+    expect(await missing.json()).toMatchObject({ status: "error", code: "invalid_request" });
+
+    const malformed = await bookRoute(event(`${BASE_URL}/book?key=BAD%20KEY`));
+    expect(malformed.status).toBe(400);
+    expect(await malformed.json()).toMatchObject({ status: "error", code: "invalid_request" });
   });
 
   it("admin: reads and forwards a POST body before rejecting the token", async () => {
