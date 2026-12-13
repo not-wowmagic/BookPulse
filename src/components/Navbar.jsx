@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Radio, ChevronDown } from "lucide-react";
 import gsap from "gsap";
-import ThemeToggle from "./ThemeToggle";
 
-export default function Navbar({ isDarkMode, setIsDarkMode }) {
+export default function Navbar() {
   const navRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -76,14 +75,6 @@ export default function Navbar({ isDarkMode, setIsDarkMode }) {
             LIVE SYNC
           </span>
         </div>
-
-        {/* Divider */}
-        <div
-          className={`w-px h-5 hidden md:block ${scrolled ? "bg-white/20" : "bg-black/15"}`}
-        />
-
-        {/* Theme Toggle */}
-        <ThemeToggle isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
 
         {/* Divider */}
         <div

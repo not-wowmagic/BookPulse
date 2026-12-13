@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, memo } from "react";
+import { useEffect, useRef, memo } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  Hash, MessageCircle, BookOpen, Zap, ArrowUp, ArrowDown,
-  Star, TrendingUp, TrendingDown, Layers, ExternalLink,
-  ChevronDown, ChevronUp,
+  Hash, MessageCircle, BookOpen, Zap, ArrowUp,
+  TrendingUp, TrendingDown, Layers,
 } from "lucide-react";
 import BookCover from "./BookCover";
 import VibeFilterBar from "./VibeFilterBar";
@@ -45,13 +44,6 @@ const PLATFORM_CONFIG = {
   },
 };
 
-const PLATFORM_LABELS = {
-  TikTok: "BookTokPH",
-  Reddit: "r/phbookclub",
-  Goodreads: "Goodreads",
-  NYT: "NYT",
-};
-
 /* Sanitize text to prevent XSS from any future external data source */
 function sanitize(str) {
   if (typeof str !== "string") return "";
@@ -65,64 +57,10 @@ function sanitize(str) {
 }
 
 /* ═══════════════════════════════════════════════════════
-   SpreadTimeline — Expandable "How Did It Spread?" row
-   ═══════════════════════════════════════════════════════ */
-
-function SpreadTimeline({ timeline }) {
-  if (!timeline || timeline.length < 2) return null;
-
-  return (
-    <div className="spread-timeline" role="list" aria-label="Platform spread timeline">
-      <div className="spread-timeline__track">
-        {timeline.map((node, i) => (
-          <div key={node.platform} className="spread-timeline__node" role="listitem">
-            <div className="spread-timeline__dot" />
-            <span className="spread-timeline__label font-data">
-              {PLATFORM_LABELS[node.platform] || node.platform}
-            </span>
-            <span className="spread-timeline__day font-data">
-              Day {node.dayOffset}
-            </span>
-            {i < timeline.length - 1 && <div className="spread-timeline__connector" />}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════
-   BuyLinks — Shopee, Lazada, Fully Booked
-   ═══════════════════════════════════════════════════════ */
-
-function BuyLinks({ affiliates }) {
-  if (!affiliates || affiliates.length === 0) return null;
-
-  return (
-    <div className="buy-links" role="list" aria-label="Buy this book">
-      {affiliates.map((a) => (
-        <a
-          key={a.platform}
-          href={a.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="buy-link font-data"
-          role="listitem"
-        >
-          <ExternalLink size={10} aria-hidden="true" />
-          {a.platform}
-        </a>
-      ))}
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════
    BookRow — Enhanced with sparkline, momentum, badges
    ═══════════════════════════════════════════════════════ */
 
 const BookRow = memo(function BookRow({ book, rank, config }) {
-  const [expanded, setExpanded] = useState(false);
   const safeTitle = sanitize(book.title);
   const safeAuthor = sanitize(book.author);
   const safeGenre = sanitize(book.genre);
@@ -133,11 +71,10 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
     <>
       {/* ── DESKTOP: CSS Grid row ── */}
       <div
-        className={`hidden md:grid book-grid-v2 group border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200 cursor-pointer`}
+        className={`hidden md:grid book-grid-v2 group border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200`}
         style={{ padding: "1.5rem 2rem" }}
         role="row"
         aria-label={`Rank ${rank}: ${safeTitle} by ${safeAuthor}, score ${score}`}
-        onClick={() => setExpanded((e) => !e)}
       >
         {/* Col 1: Rank */}
         <div className="text-right flex items-center justify-end" role="cell">
@@ -232,20 +169,8 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
               <span className="font-data text-[9px] uppercase tracking-widest">Steady</span>
             </div>
           )}
-          <button className="text-white/20 hover:text-white/50 transition-colors bg-transparent border-none cursor-pointer p-1" aria-label={expanded ? "Collapse details" : "Expand details"}>
-            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </button>
         </div>
       </div>
-
-      {/* ── DESKTOP: Expanded Details ── */}
-      {expanded && (
-        <div className="hidden md:flex items-center gap-8 bg-white/[0.015] border-b border-white/[0.04]"
-             style={{ padding: "1rem 2rem 1rem 6rem" }}>
-          <SpreadTimeline timeline={book.spreadTimeline} />
-          <BuyLinks affiliates={book.affiliates} />
-        </div>
-      )}
 
       {/* ── MOBILE: Card layout ── */}
       <div className="flex md:hidden items-center gap-4 border-b border-white/[0.04] last:border-none"

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Hash, MessageCircle, BookOpen, TrendingUp } from "lucide-react";
-import { TELEMETRY_MESSAGES } from "../data/books";
 import BookCover from "./BookCover";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -107,69 +106,48 @@ function PlatformShuffler({ booktokph, phbookclub, goodreads }) {
 }
 
 /* ════════════════════════════════════════════════════
-   Card 2 — Telemetry Feed
+   Card 2 — Data Sources (static facts, no live feed)
    ════════════════════════════════════════════════════ */
-function TelemetryFeed() {
-  const [lines, setLines] = useState([]);
-  const [currentMsg, setCurrentMsg] = useState("");
-  const [msgIdx, setMsgIdx] = useState(0);
-  const feedRef = useRef(null);
-
-  useEffect(() => {
-    let charIdx = 0;
-    const msg = TELEMETRY_MESSAGES[msgIdx % TELEMETRY_MESSAGES.length];
-    const typeInterval = setInterval(() => {
-      if (charIdx <= msg.length) {
-        setCurrentMsg(msg.slice(0, charIdx));
-        charIdx++;
-      } else {
-        clearInterval(typeInterval);
-        setTimeout(() => {
-          setLines((prev) => [...prev, msg].slice(-6));
-          setCurrentMsg("");
-          setMsgIdx((i) => i + 1);
-        }, 800);
-      }
-    }, 35);
-    return () => clearInterval(typeInterval);
-  }, [msgIdx]);
-
-  useEffect(() => {
-    if (feedRef.current) feedRef.current.scrollTop = feedRef.current.scrollHeight;
-  }, [lines, currentMsg]);
+function DataSources() {
+  const sources = [
+    { Icon: Hash, label: "BookTokPH", detail: "TikTok Philippines mentions" },
+    { Icon: MessageCircle, label: "r/phbookclub", detail: "Reddit Philippines discussions" },
+    { Icon: BookOpen, label: "Goodreads", detail: "Philippines shelves" },
+  ];
 
   return (
     <div className="card-brutal flex flex-col min-h-[380px] bg-black! text-white! border-black!">
       <div className="flex items-center gap-2 mb-6">
         <div className="w-8 h-8 bg-signal rounded-xl flex items-center justify-center">
-          <MessageCircle size={15} className="text-white" />
+          <MessageCircle size={15} className="text-white" aria-hidden="true" />
         </div>
         <span className="font-heading font-bold text-xs tracking-wide uppercase text-white">
-          Telemetry Feed
+          Data Sources
         </span>
-        <div className="ml-auto flex items-center gap-1.5">
-          <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-          <span className="font-data text-[10px] text-white/40">ACTIVE</span>
-        </div>
       </div>
 
-      <div ref={feedRef} className="flex-1 overflow-hidden font-data text-xs leading-loose space-y-2 min-h-[200px]">
-        {lines.map((line, i) => (
-          <div key={i} className="text-white/35">
-            <span className="text-signal/50 mr-2">▸</span>{line}
-          </div>
-        ))}
-        {currentMsg && (
-          <div className="text-white/75">
-            <span className="text-signal mr-2">▸</span>{currentMsg}
-            <span className="inline-block w-1.5 h-3.5 bg-signal ml-0.5 animate-pulse" />
-          </div>
-        )}
+      <div className="flex-1 space-y-4">
+        {sources.map((source) => {
+          const { Icon, label, detail } = source;
+          return (
+            <div key={label} className="flex items-center gap-3">
+              <Icon size={15} className="text-signal flex-shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-heading font-bold text-sm text-white leading-tight">{label}</p>
+                <p className="font-data text-[11px] text-white/50 leading-snug">{detail}</p>
+              </div>
+            </div>
+          );
+        })}
+        <p className="font-data text-xs text-white/60 leading-relaxed pt-2">
+          The board refreshes every 60 seconds with the latest published snapshot.
+          Rankings stay separated by platform and sort by trend score.
+        </p>
       </div>
 
       <div className="mt-5 pt-3 border-t border-white/8 flex items-center justify-between">
-        <span className="font-data text-[10px] text-white/20">BOOKPULSE://TELEMETRY</span>
-        <span className="font-data text-[10px] text-white/20">{lines.length} events</span>
+        <span className="font-data text-[10px] text-white/20">BOOKPULSE://SOURCES</span>
+        <span className="font-data text-[10px] text-white/20">60s refresh</span>
       </div>
     </div>
   );
@@ -305,7 +283,7 @@ export default function Features({ booktokph, phbookclub, goodreads }) {
 
         <div ref={cardsRef} className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
           <PlatformShuffler booktokph={booktokph} phbookclub={phbookclub} goodreads={goodreads} />
-          <TelemetryFeed />
+          <DataSources />
           <VelocityMap booktokph={booktokph} />
         </div>
       </div>

@@ -6,18 +6,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     target: "es2020",
-    minify: "terser",
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
-      },
-    },
+    minify: "esbuild",
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes("node_modules/react")) return "vendor";
-          if (id.includes("node_modules/gsap")) return "gsap";
         },
       },
     },

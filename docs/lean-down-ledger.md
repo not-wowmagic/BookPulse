@@ -1,0 +1,103 @@
+# Lean-down ledger — PR 1 (Phase 0+1, commits 001–026)
+
+Epic base: `lean-down/svelte-rewrite` ← `main`. One line per commit.
+Hash column is filled in the following commit's ledger update (see commit rules).
+
+| # | Hash | Commit | Gate |
+|---|------|--------|------|
+| 001 | 5f28320 | chore(lean-down): create epic branch, ledger and blockers skeletons | docs-only; no deps installed yet (002 installs); lint/test/build n/a |
+| 002 | 89465e3 | chore(lean-down): npm ci, record versions and clean-tree gate | PASS — see below |
+| 003 | a5b1011 | feat(lean-down): add scripts/measure.mjs (LOC/files/deps/built gzip, frontend vs backend) | PASS — measure smoke + lint clean (see below) |
+| 004 | 832689e | chore(lean-down): record baseline metrics from measure.mjs | PASS — measure re-run on clean tree identical (see below) |
+| 005 | c30d6d4 | test(lean-down): freeze /api/trending demo fixture, snapshot contract shape | PASS — 3 new tests green, suite + lint via heavy gate (see below) |
+| 006 | 08fc575 | test(lean-down): add frontend test harness (Vitest + Testing Library), one smoke test | PASS — smoke green; lint + backend 19/19 + build via heavy gate (see below) |
+| 007 | e1858b2 | chore(lean-down): confirm backend suites green post-install | PASS — 19/19, zero pre-existing failures (see below) |
+| 008 | 34f7dd0 | chore(lean-down): fix lint config errors (none found) | PASS — lint clean, ledger-only commit (see below) |
+| 009 | bc63ac9 | feat(lean-down): add headless screenshot script (1440x900 + 390x844) | PASS — phase1-before PNGs captured (see below) |
+| 010 | 6227438 | ci(lean-down): expand triggers to lean-down/**, split lint/test/build jobs | PASS — YAML parses, triggers verified; lint clean (see below) |
+| 011 | 4b21a7c | feat(lean-down): add scripts/preflight.mjs + npm run preflight | PASS — preflight green locally, mirrors CI job steps (see below) |
+| 012 | 76bf71b | feat(lean-down): seed budgets.json from baseline, add bundle-budget CI job | PASS — budget check green at baseline, OVER failure mode proven (see below) |
+| 013 | 4009c41 | docs(lean-down): record PR-train topology and draft required checks | PASS — ledger-only (see below) |
+| 014 | 295d2e4 | fix(lean-down): sol-loop round-1..3 fixes; push epic branch, prove CI fires | PASS — sol-loop APPROVED round 3; preflight green; CI proof below (see below) |
+| 015 | f2b6a8d | chore(lean-down): delete src/services/engine.js (zero importers) | PASS — preflight green (see below) |
+| 016 | b9715ab | chore(lean-down): delete dead exports in src/data/books.js | PASS — preflight green (see below) |
+| 017 | f250e6c | feat(lean-down): remove fake rotating telemetry from Features, static factual copy | PASS — preflight green (see below) |
+| 018 | 44285aa | chore(lean-down): delete unused src/utils/seo.js | PASS — preflight green (see below) |
+| 019 | 5165c99 | chore(lean-down): delete unreferenced cover SVG | PASS — preflight green (see below) |
+| 020 | 8d08ef9 | chore(lean-down): remove terser dependency + Vite config (esbuild minify) | PASS — preflight green (see below) |
+| 021 | cbb4154 | chore(lean-down): remove gsap manualChunk from Vite config | PASS — preflight green (see below) |
+| 022 | 04cb295 | chore(lean-down): delete half-built dark mode (ThemeToggle + data-theme state) | PASS — preflight green (see below) |
+| 023 | 7cba967 | chore(lean-down): delete EmailDigest fake success flow + section | PASS — preflight green (see below) |
+| 024 | 5bbabab | chore(lean-down): remove TrendingBoard affiliates/spreadTimeline rendering | PASS — preflight green (see below) |
+| 025 | a1bc68a | chore(lean-down): prune unused lucide-react imports | PASS — preflight green (see below) |
+| 026 | pending | docs(lean-down): audit every remaining src file has an importer; open PR 1 | PASS — audit proof below; PR steps follow (see below) |
+
+026 importer audit (17 src files, scan + entry-chain grep):
+- src/main.jsx ← index.html:38 (`/src/main.jsx`)
+- src/App.jsx ← src/main.jsx:4; src/index.css ← src/main.jsx:3
+- src/components/BookCover.jsx ← BookOfTheWeek.jsx, ConvergenceDetector.jsx, Features.jsx, TrendingBoard.jsx, BookCover.test.jsx
+- src/components/BookCover.test.jsx ← entered via Vitest glob (vitest.config.js include src/**/*.test.{js,jsx}); test files have no static importer by design
+- src/components/{BookOfTheWeek,ConvergenceDetector,DataProtocol,ErrorBoundary,Features,Footer,Hero,Navbar,TrendingBoard}.jsx ← src/App.jsx (eager or lazy)
+- src/components/VibeFilterBar.jsx ← src/components/TrendingBoard.jsx
+- src/hooks/useBookData.js ← src/App.jsx
+- src/services/trendingApi.js ← src/hooks/useBookData.js (also backend/tests/trendingContract.test.js)
+Every remaining src file has ≥1 importer (test-glob entry noted). Deleted this phase: engine.js, books.js, seo.js, ThemeToggle.jsx, EmailDigest.jsx.
+026 addendum (post-audit sol-loop fix commit): round-1 PR review CHANGES fixed — fixture test now sanitizes via sanitizeExternalBookRecord and feeds independent envelope literals; eslint now covers scripts/*.mjs + root configs (surfaced + fixed screenshots.mjs ANSI-regex/browser-globals lint errors); measure requires both asset types; screenshots validates --label/--port (exit 2 proven). Preflight PASSED post-fix.
+
+025 details: per-symbol scan of every lucide-react import in src/components (word-boundary occurrence count) found only TrendingBoard ArrowDown + Star unused (import-line only); all other files clean. Removed both; re-scan shows zero unused symbols project-wide.
+
+024 details: neither field has a producer in the live pipeline (no producer in api/backend; normalizer never synthesizes them), so both always rendered null inside an empty expanded row. Removed SpreadTimeline/BuyLinks components, PLATFORM_LABELS, the expanded-row block + its now-dead expand state/chevron/cursor affordance, ExternalLink/Chevron imports, and .spread-timeline*/.buy-links CSS (83 lines). Post-edit grep over src/: zero matches.
+
+023 details: no email backend exists (grep email|subscribe|digest over api/ and backend/: zero matches); the form only set local submitted state and falsely confirmed signup. Deleted EmailDigest.jsx, App lazy import/render, .email-digest-* CSS. Post-edit grep EmailDigest|email-digest: zero matches.
+
+022 details: verified no CSS consumes data-theme (grep `[data-theme` in index.css: zero; sole writer was useBookData). Deleted ThemeToggle.jsx, Navbar toggle+props, App destructure/props, useBookData state/effect/readBool helper, .theme-toggle-btn CSS. Post-edit grep for isDarkMode|data-theme|ThemeToggle|bp-dark-mode|theme-toggle: zero matches. Toggle previously flipped only its own icon (sections hard-code colors).
+
+021 details: dropped the gsap manualChunk branch (vendor/react chunk kept). GSAP itself remains a dependency until Phase 3; it now bundles into the regular chunk graph instead of a dedicated gsap chunk.
+
+020 details: vite.config minify terser→esbuild, terserOptions dropped; `npm uninstall terser` removed 6 packages (audit 6→5 vulns). Zero console.* calls exist in src/, so losing drop_console changes nothing. Attempt 1 (no esbuild pkg) failed: Vite 8 requires esbuild installed separately (ERR_MODULE_NOT_FOUND). Attempt 2: `npm i -D esbuild` (0.28.2) → preflight PASSED, build 1.5s (vs ~4-6s terser), JS gzip 128408 vs budget 126503 (+1.5%, within 5% slack). Local allow-scripts warning noted; binary resolves via optional platform package. GSAP manualChunk untouched (021).
+
+019 grep-proof: `son-of-a-dead|covers/` repo-wide → zero matches after 015/016 removed the only referrers (dead COVER_MAP/PHBOOKCLUB_BOOKS/engine override). Deleted public/covers/son-of-a-dead-1980s-bold-star.svg (sole file under covers/; public/favicon.svg and icons.svg untouched, out of scope).
+
+018 grep-proof: `generateCinematicPoster|utils/seo|from.*seo` repo-wide → only seo.js:7 (definition). Zero importers. Deleted (48 lines, pure deletion).
+
+017 details: Features TelemetryFeed (setInterval typewriter over hard-coded TELEMETRY_MESSAGES, fake ACTIVE pulse) replaced by static DataSources card listing the three real sources and the verified 60s snapshot refresh (useBookData.js:47). No fake events, no live-state claims. src/data/books.js deleted with its last consumer (grep: zero code importers remain). Antislop applied during editing (R-17/C-5 honesty; existing Brutalist Signal direction from AGENTS.md).
+
+016 grep-proof (re-run): BOOKTOKPH_BOOKS/PHBOOKCLUB_BOOKS/GOODREADS_BOOKS/PLATFORMS/getBookCover/COVER_MAP referenced only inside books.js itself (PLATFORMS internal at :349,355,361; ConvergenceDetector.jsx:120 "PLATFORMS" is visible text, not an import). Sole live export TELEMETRY_MESSAGES (Features.jsx:5,120) retained — its consumer is removed at 017. Deleted 366 lines; pure-deletion exception.
+
+014 CI proof: push of lean-down/svelte-rewrite triggered CI run 49016430449 — all 5 jobs green (lint, test-backend, test-frontend, build, bundle-budget), watch exit 0.
+015 grep-proof: `runEnrichmentPipeline|services/engine|from.*engine` repo-wide → only engine.js:152 (definition) + docs/revival-audit.md:12 (prose). Zero importers. Deleted (fake scrapers + Math.random jitter). Pure deletion exception to 250-line target (271 lines).
+
+014 details: sol-loop (3 rounds, session-default model) round 1 CHANGES (S1 blocker fixture tautology, S2–S4 shoulds, S5/S6 nits) → fixes: export-only pipeline seams + pipeline-built fixture test, screenshots fail-fast/banner-gated readiness/group-kill, measure null-on-empty-assets + guard drop → round 2 (S2 only open) → banner-gate fix proven both ways (occupied 4173 fails fast exit 1; happy path captures, port freed) → round 3 APPROVE. Epic branch pushed at this gate; CI-fires proof recorded in 015's ledger update.
+
+013 PR-train topology:
+- Epic base branch `lean-down/svelte-rewrite` cut from `main` @9e58329 (001); all phase work lands on the epic branch, never directly on main.
+- PR 1 (this phase, 001–026): base `main` ← head `lean-down/svelte-rewrite`. Later phase PRs follow the same train (phase branch → epic base or epic → main per lead plan §4.1); no PR merges without green required checks; fix commits only, never amend after a PR opens.
+- Draft required checks for branch protection on `main` (job display names = job ids in ci.yml): `lint`, `test-backend`, `test-frontend`, `build`, `bundle-budget`. (Setting protection itself is a repo-settings action for the lead/user; this ledger entry is the draft list only.)
+
+012 details: budgets.json = 004 baseline built sizes (JS gzip 126503 B, CSS gzip 9479 B; LOC/deps deliberately unbudgeted — test tooling legitimately raised dep count). CI job `bundle-budget` builds then runs `measure.mjs --budgets budgets.json` (>5% over baseline fails). Preflight auto-wires the budget step (011). Failure mode proven locally with a temporary 1-byte budget (OVER, exit 1; temp file removed).
+
+011 details: preflight runs lint → test:frontend → test:backend → build → measure sequentially, exits at first failure; measure step becomes `measure + budgets` automatically once budgets.json exists (012). Same npm scripts CI jobs invoke, so local green ⇒ CI green modulo environment (node 24 local vs 22 CI).
+
+010 details: ci.yml triggers now push+PR on main and lean-down/**; single quality job split into lint / test-backend / test-frontend / build (frontend job added since harness landed at 006); concurrency cancel-in-progress kept, permissions contents:read kept, per-job timeouts 10/10/10/15 min, no secrets/env. YAML validated via python yaml.safe_load (jobs + triggers printed). Live-fire proof at 014.
+
+009 details: `scripts/screenshots.mjs` (playwright devDep) spawns `vite preview`, mocks /api/trending from the frozen 005 fixture, captures full-page desktop+mobile PNGs to gitignored `artifacts/<label>-<viewport>.png` (.gitignore: verified missing, added `artifacts/`). Usage: `npm run screenshots -- --label phase1-before`. Run proof: phase1-before captures written (see artifacts/).
+
+008 details: `npm run lint` exits 0 with no errors on @e1858b2 tree; explicit `npx eslint vite.config.js eslint.config.js vitest.config.js scripts/measure.mjs` also exit 0. No lint config errors exist to fix; no reformat performed. Ledger-only commit.
+
+007 details: `npm run test:backend` post-install (vitest tooling added, backend/ untouched since 005): 19 pass / 0 fail (16 pre-existing + 3 from 005). No pre-existing test failures to log in BLOCKERS.md; backend behavior unchanged.
+
+006 details: devDeps added vitest, @testing-library/react, @testing-library/dom, jsdom (56 packages). `vitest.config.js` (jsdom env, src/**/*.test.{js,jsx}); `test:frontend` script = `vitest run`. Smoke: `src/components/BookCover.test.jsx` renders title fallback with no cover.
+
+005 details: `backend/tests/fixtures/trendingDemoResponse.json` freezes the demo-mode 200 response (11 merged demo books, published field set per ingestRun.js:125-145; golden-captured once via scoreBooks/addSnapshotMovement/buildTrendingResponse with fixed clock, coverUrl/publishedYear null as enrichment is out of test scope). `backend/tests/trendingDemoFixture.test.js` (TDD red→green): envelope deepEqual vs fixture, exact per-book key set vs independent literal, cross-source merge (Fourth Wing 51700 mentions, 2 sources), normalize buckets 4/4/4. No backend behavior change.
+
+004 BASELINE (clean tree @a5b1011, dist from 002 build, `node scripts/measure.mjs`):
+- Frontend (src/): 21 files, 3398 LOC (3043 non-empty)
+- Backend (api/ + backend/): 30 files, 2884 LOC (2455 non-empty)
+- Total: 51 files, 6282 LOC (5498 non-empty)
+- Direct deps: 10 production + 9 dev = 19
+- Built: JS 366688 B raw / 126503 B gzip; CSS 49433 B raw / 9479 B gzip
+These numbers seed budgets.json at commit 012.
+
+003 details: `node scripts/measure.mjs` on clean tree + dist from 002 build → frontend 21 files / 3398 LOC, backend 30 files / 2884 LOC, total 6282 LOC; deps 10 prod + 9 dev = 19 direct; built JS 366688 B raw / 126503 B gzip, CSS 49433 B / 9479 B gzip. measure.mjs also supports `--budgets budgets.json` (+5% slack gate) for commit 012. `npm run lint` clean after commit (scripts/ is outside eslint blocks, src/backend/api unchanged).
+
+002 details: `npm ci` added 187 packages (31s). Local toolchain node v24.19.0 / npm 11.17.0 (CI pins node 22, ci.yml:24); installed vite 8.2.2, react ^19.2.4 per package-lock. Clean-tree gate on `lean-down/svelte-rewrite` @5f28320: `npm run lint` clean (no errors); `npm run test:backend` 16 pass / 0 fail; `npm run build` OK (1834 modules, CSS 49.43 kB / gzip 9.55 kB; JS incl. vendor 189.02 kB / gzip 59.90 kB, gsap chunk 112.55 kB / gzip 44.07 kB). npm audit at install: 6 vulnerabilities (1 moderate, 4 high, 1 critical) — pre-existing lockfile state, not introduced here; no audit fix in this phase (behavior frozen).

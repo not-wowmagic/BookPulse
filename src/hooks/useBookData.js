@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchTrending } from "../services/trendingApi";
 
-function readBool(key, fallback = false) {
-  try {
-    const value = localStorage.getItem(key);
-    return value === null ? fallback : value === "true";
-  } catch { return fallback; }
-}
-
 const EMPTY_DATA = Object.freeze({ books: [], booktokph: [], phbookclub: [], goodreads: [] });
 
 export function useBookData() {
@@ -17,12 +10,6 @@ export function useBookData() {
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [activeVibeFilter, setActiveVibeFilter] = useState("all");
-  const [isDarkMode, setIsDarkMode] = useState(() => readBool("bp-dark-mode", true));
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", isDarkMode ? "dark" : "paper");
-    try { localStorage.setItem("bp-dark-mode", String(isDarkMode)); } catch { /* ignore */ }
-  }, [isDarkMode]);
 
   const refreshData = useCallback(async (signal) => {
     try {
@@ -60,6 +47,5 @@ export function useBookData() {
     fullFeed: data.books,
     lastUpdated, status, mode, error, refreshData,
     activeVibeFilter, setActiveVibeFilter,
-    isDarkMode, setIsDarkMode,
   };
 }

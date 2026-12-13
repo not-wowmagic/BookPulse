@@ -27,6 +27,25 @@ export default defineConfig([
     },
   },
   {
+    // page.evaluate callbacks run in the browser; window/document are globals there.
+    files: ['scripts/screenshots.mjs'],
+    languageOptions: {
+      globals: { window: 'readonly', document: 'readonly' },
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs', 'vite.config.js', 'vitest.config.js', 'eslint.config.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: globals.node,
+    },
+    rules: {
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+  {
     files: ['backend/**/*.js', 'api/**/*.js'],
     extends: [js.configs.recommended],
     languageOptions: {
