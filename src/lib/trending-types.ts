@@ -16,6 +16,8 @@ export interface TrendingBookPayload {
   isTrending: boolean;
   /** Phase 7: earliest source_mentions capture per source; null when none. */
   firstSeenBySource: Record<string, string> | null;
+  /** Phase 7: read-edge vibe derived from genre; null when unmapped. */
+  vibe: string | null;
   mentions24h: number;
   trendScore: number;
   sourceCount: number;
@@ -50,7 +52,6 @@ export interface TrendingBook extends TrendingBookPayload {
   sources: string[];
   // Optional display-only fields legacy reads when a producer supplies them.
   // genre/isPHAuthor are required payload fields since Phase 7 (112).
-  vibe?: string | null;
   trending?: boolean;
   velocityScore?: number;
   reviews?: number;

@@ -29,6 +29,7 @@ const PAYLOAD_BOOK_FIELDS = [
   "sources",
   "title",
   "trendScore",
+  "vibe",
 ];
 
 // Legacy sources -> display labels, relabelled by the normalizer.

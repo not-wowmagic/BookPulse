@@ -8,6 +8,8 @@ import { resolveOpenLibraryMetadata } from "../pipeline/openLibrary.js";
 import { normalizeBookForReadModel } from "../pipeline/ingestRun.js";
 import { deriveIsTrending } from "../core/trendingFlag.js";
 import { earliestCapturesBySource, firstSeenBySourceFor, mergeEarliestCaptures } from "../core/firstSeen.js";
+import { deriveVibe } from "../core/vibe.js";
+import { buildTrendingResponse } from "../../api/trending.js";
 
 // Phase 7 honest-fields contract tests (109-117). One seam per field:
 // present when a real source produced it, null/false when it did not.
@@ -174,4 +176,22 @@ test("114 firstSeenBySource: 0 sources null, 1 source earliest, 2+ sources earli
   // Read model publishes null when a book has no captures.
   const base = { canonicalKey: "k", title: "T", author: "A", coverUrl: null, publishedYear: null, mentions24h: 1, trendScore: 10, sourceCount: 1, sources: [], lastSeenAtUtc: "2026-01-01T00:00:00.000Z", metadata: {}, rank: 1, previousTrendScore: null, scoreChange: null, previousRank: null, rankChange: null };
   assert.equal(normalizeBookForReadModel(base).firstSeenBySource, null);
+});
+
+test("115 vibe: explicit map, case-insensitive, unknown/absent -> null; read edge applies it without mutating payload", () => {
+  assert.equal(deriveVibe("Fantasy fiction"), "Fantasy");
+  assert.equal(deriveVibe("science fiction"), "Sci-fi");
+  assert.equal(deriveVibe("  Historical   Fiction "), "Historical");
+  assert.equal(deriveVibe("Cooking"), null);
+  assert.equal(deriveVibe(""), null);
+  assert.equal(deriveVibe(null), null);
+  const env = { BOOKPULSE_MODE: "demo", PHT_TIMEZONE: "Asia/Manila", SWR_FRESH_SECONDS: 3600 };
+  const book = { canonicalKey: "k", title: "T", author: "A", genre: "Romance fiction", trendScore: 5, sources: ["reddit"] };
+  const readModel = { payload: { generatedAtUtc: "2026-08-27T00:00:00.000Z", requiredSources: [], successfulSources: [], sourceFailures: {}, books: [book, { ...book, canonicalKey: "k2", genre: "Cooking" }, { ...book, canonicalKey: "k3", genre: null }] } };
+  const response = buildTrendingResponse(readModel, env, new Date("2026-08-27T01:00:00.000Z"));
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.body.books[0].vibe, "Romance");
+  assert.equal(response.body.books[1].vibe, null);
+  assert.equal(response.body.books[2].vibe, null);
+  assert.equal(book.vibe, undefined, "stored payload book not mutated");
 });
