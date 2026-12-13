@@ -14,6 +14,8 @@ export interface TrendingBookPayload {
   isPHAuthor: boolean;
   /** Phase 7: derived at publish: trendScore >= 80 AND scoreChange > 0. */
   isTrending: boolean;
+  /** Phase 7: earliest source_mentions capture per source; null when none. */
+  firstSeenBySource: Record<string, string> | null;
   mentions24h: number;
   trendScore: number;
   sourceCount: number;

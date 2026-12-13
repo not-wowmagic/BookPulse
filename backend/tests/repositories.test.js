@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   finalizeIngestRun,
+  getFirstSeenBySource,
   getPublishedTrendingReadModel,
   insertSourceMentions,
   publishTrendingReadModel,
@@ -33,6 +34,8 @@ function fakeSupabase(result) {
         upsert(row, opts) { calls.push(["upsert", row, opts]); return q; },
         select(cols, opts) { calls.push(["select", cols, opts]); return q; },
         eq(k, v) { calls.push(["eq", k, v]); return q; },
+        in(k, v) { calls.push(["in", k, v]); return q; },
+        order(k, opts) { calls.push(["order", k, opts]); return q; },
         single: async () => { calls.push(["single"]); return result; },
         maybeSingle: async () => { calls.push(["maybeSingle"]); return result; },
         then(onF, onR) { return Promise.resolve(result).then(onF, onR); },
@@ -124,6 +127,22 @@ test("finalizeIngestRun updates by id and returns the single row", async () => {
     failed_sources: {}, error_count: 0, notes: null,
   }]);
   assert.deepEqual(q.calls[1], ["eq", "id", "run-1"]);
+});
+
+test("getFirstSeenBySource queries earliest captures per canonical key and source (114)", async () => {
+  const supabase = fakeSupabase(ok([
+    { canonical_key: "a::b", source: "reddit", captured_at: "2026-01-03T00:00:00.000Z" },
+    { canonical_key: "a::b", source: "reddit", captured_at: "2026-01-01T00:00:00.000Z" },
+    { canonical_key: "a::b", source: "tiktok", captured_at: "2026-01-02T00:00:00.000Z" },
+  ]));
+  const out = await getFirstSeenBySource(supabase, ["a::b"]);
+  assert.deepEqual(out.get("a::b"), { reddit: "2026-01-01T00:00:00.000Z", tiktok: "2026-01-02T00:00:00.000Z" });
+  const [q] = supabase.queries;
+  assert.equal(q.table, "source_mentions");
+  assert.deepEqual(q.calls[0], ["select", "canonical_key, source, captured_at", undefined]);
+  assert.deepEqual(q.calls[1], ["in", "canonical_key", ["a::b"]]);
+  assert.deepEqual(q.calls[2], ["order", "captured_at", { ascending: true }]);
+  assert.deepEqual(await getFirstSeenBySource(supabase, []), new Map());
 });
 
 test("error fallback differs by repo: trending defaults, metadata interpolates undefined", async () => {

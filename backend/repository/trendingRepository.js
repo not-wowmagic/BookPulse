@@ -1,3 +1,4 @@
+import { earliestCapturesBySource } from "../core/firstSeen.js";
 import { requireData, upsertAndSelect } from "./shared.js";
 
 export async function startIngestRun(supabase, payload) {
@@ -76,6 +77,20 @@ export async function insertSourceMentions(supabase, rows) {
     onConflict: "canonical_key,source,captured_at",
     columns: "id",
   });
+}
+
+/**
+ * Earliest capture per (book, source) from source_mentions history
+ * (Phase 7, 114). Returns a canonicalKey -> {source: iso} map.
+ */
+export async function getFirstSeenBySource(supabase, canonicalKeys) {
+  if (!canonicalKeys?.length) return new Map();
+  const response = await supabase
+    .from("source_mentions")
+    .select("canonical_key, source, captured_at")
+    .in("canonical_key", canonicalKeys)
+    .order("captured_at", { ascending: true });
+  return earliestCapturesBySource(requireData("getFirstSeenBySource", response) || []);
 }
 
 export async function getPublishedTrendingReadModel(supabase) {

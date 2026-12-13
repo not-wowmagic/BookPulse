@@ -7,6 +7,7 @@ import { extractGenre, normalizeGenreSubject } from "../pipeline/openLibrary/loo
 import { resolveOpenLibraryMetadata } from "../pipeline/openLibrary.js";
 import { normalizeBookForReadModel } from "../pipeline/ingestRun.js";
 import { deriveIsTrending } from "../core/trendingFlag.js";
+import { earliestCapturesBySource, firstSeenBySourceFor, mergeEarliestCaptures } from "../core/firstSeen.js";
 
 // Phase 7 honest-fields contract tests (109-117). One seam per field:
 // present when a real source produced it, null/false when it did not.
@@ -148,4 +149,29 @@ test("113 isTrending: score>=80 AND change>0, boundaries pinned, null change nev
   const base = { canonicalKey: "k", title: "T", author: "A", coverUrl: null, publishedYear: null, mentions24h: 1, trendScore: 80, sourceCount: 1, sources: [], lastSeenAtUtc: "2026-01-01T00:00:00.000Z", metadata: {}, rank: 1, previousTrendScore: 79, scoreChange: 1, previousRank: null, rankChange: null };
   assert.equal(normalizeBookForReadModel(base).isTrending, true);
   assert.equal(normalizeBookForReadModel({ ...base, scoreChange: 0 }).isTrending, false);
+});
+
+test("114 firstSeenBySource: 0 sources null, 1 source earliest, 2+ sources earliest per source", () => {
+  assert.equal(firstSeenBySourceFor([], "a::b"), null);
+  assert.equal(firstSeenBySourceFor(null, "a::b"), null);
+  const rows = [
+    { canonical_key: "a::b", source: "reddit", captured_at: "2026-01-05T00:00:00.000Z" },
+    { canonical_key: "a::b", source: "reddit", captured_at: "2026-01-01T00:00:00.000Z" },
+    { canonical_key: "a::b", source: "tiktok", captured_at: "2026-01-03T00:00:00.000Z" },
+    { canonical_key: "a::b", source: "tiktok", captured_at: "not-a-date" },
+    { canonical_key: "c::d", source: "goodreads", captured_at: "2026-02-01T00:00:00.000Z" },
+  ];
+  assert.deepEqual(firstSeenBySourceFor(rows, "a::b"), { reddit: "2026-01-01T00:00:00.000Z", tiktok: "2026-01-03T00:00:00.000Z" });
+  assert.deepEqual(firstSeenBySourceFor(rows, "c::d"), { goodreads: "2026-02-01T00:00:00.000Z" });
+  assert.equal(firstSeenBySourceFor(rows, "missing::key"), null);
+  // Historical + current merge keeps the earliest of each source.
+  const merged = mergeEarliestCaptures(
+    earliestCapturesBySource(rows),
+    earliestCapturesBySource([{ canonical_key: "a::b", source: "reddit", captured_at: "2025-12-31T00:00:00.000Z" }]),
+  );
+  assert.equal(merged.get("a::b").reddit, "2025-12-31T00:00:00.000Z");
+  assert.equal(merged.get("a::b").tiktok, "2026-01-03T00:00:00.000Z");
+  // Read model publishes null when a book has no captures.
+  const base = { canonicalKey: "k", title: "T", author: "A", coverUrl: null, publishedYear: null, mentions24h: 1, trendScore: 10, sourceCount: 1, sources: [], lastSeenAtUtc: "2026-01-01T00:00:00.000Z", metadata: {}, rank: 1, previousTrendScore: null, scoreChange: null, previousRank: null, rankChange: null };
+  assert.equal(normalizeBookForReadModel(base).firstSeenBySource, null);
 });
