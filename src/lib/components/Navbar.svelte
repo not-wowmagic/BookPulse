@@ -67,7 +67,7 @@
       href="/?watch=1"
       id="navbar-watchlist"
       aria-label={`Watchlist, ${watchCount} saved`}
-      class="flex items-center gap-1.5 min-h-11 px-2 font-data text-xs tracking-wide no-underline transition-colors {scrolled
+      class="flex items-center gap-1.5 min-h-11 px-2 touch-manipulation font-data text-xs tracking-wide no-underline transition-colors {scrolled
         ? 'text-white/70 hover:text-white'
         : 'text-midgray hover:text-black'}"
     >

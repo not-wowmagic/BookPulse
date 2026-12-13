@@ -40,7 +40,7 @@
   }
 
   const baseClass =
-    "relative z-10 inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border font-data text-micro transition-colors";
+    "relative z-10 inline-flex min-h-11 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border font-data text-micro transition-colors";
   const stateClass = $derived(
     saved
       ? "border-signal bg-signal/10 text-white hover:bg-signal/20"
