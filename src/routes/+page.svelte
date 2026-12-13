@@ -26,7 +26,14 @@
   // reload-safe, and untouched by the 60s poll, which only replaces book data.
   // Debounced search replaces the current history entry; discrete toggles
   // push a new one. Unrelated params ride along via serialize's base.
-  const boardFilters = $derived(parseBoardFilters(page.url.searchParams));
+  // SSR-safe initial state is the default filter: SvelteKit forbids reading
+  // url.searchParams while prerendering home, so the URL is synced in only
+  // from a browser effect (which also tracks back/forward navigation).
+  let boardFilters = $state<BoardFilters>({ ...DEFAULT_BOARD_FILTERS, sources: [] });
+  $effect(() => {
+    if (!browser) return;
+    boardFilters = parseBoardFilters(page.url.searchParams);
+  });
 
   function updateBoardFilters(next: BoardFilters, mode: "replace" | "push") {
     const query = serializeBoardFilters(next, page.url.searchParams);
