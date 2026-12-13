@@ -1,10 +1,7 @@
-// preflight.mjs — local mirror of CI (011). Runs sequentially:
-// lint → apps/web typecheck → frontend tests → backend tests → build → measure (+ budgets when wired).
-// apps/web has its own toolchain (SvelteKit), so it is gated with its own check
-// script; legacy gates are never dropped.
-// Exits non-zero at the first failing step. Usage: npm run preflight
+// preflight.mjs - local mirror of CI. Runs sequentially and exits non-zero at
+// the first failing step. One toolchain now: the SvelteKit app at the repo
+// root plus the Node backend. Usage: npm run preflight
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,18 +22,13 @@ function run(command, args) {
   });
 }
 
-const hasBudgets = existsSync(join(root, "budgets.json"));
 const steps = [
   ["lint", "npm", ["run", "lint"]],
-  ["apps/web typecheck", "npm", ["run", "check:web"]],
-  ["frontend tests", "npm", ["run", "test:frontend"]],
-  ["apps/web tests", "npm", ["run", "test:web"]],
-  ["backend tests", "npm", ["run", "test:backend"]],
+  ["typecheck", "npm", ["run", "typecheck"]],
+  ["test-backend", "npm", ["run", "test:backend"]],
+  ["test-frontend", "npm", ["run", "test:frontend"]],
   ["build", "npm", ["run", "build"]],
-  ["apps/web build", "npm", ["run", "build:web"]],
-  hasBudgets
-    ? ["measure + budgets", "node", ["scripts/measure.mjs", "--budgets", "budgets.json"]]
-    : ["measure", "node", ["scripts/measure.mjs"]],
+  ["bundle-budget", "npm", ["run", "bundle-budget"]],
 ];
 
 const started = Date.now();

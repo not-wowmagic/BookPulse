@@ -1,33 +1,29 @@
 import js from '@eslint/js'
 import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+// Lint target after the cutover: the Node side (backend/, api/, scripts/) plus
+// the plain-JS parts of the SvelteKit app. .svelte and .ts sources are gated by
+// `npm run typecheck` (svelte-check --fail-on-warnings), which is the type-aware
+// half of the gate; this config never lints generated or built output.
 export default defineConfig([
   globalIgnores([
-    'dist',
     'node_modules',
-    // apps/web has its own toolchain (svelte-check); never lint its build output.
-    'apps/web/.svelte-kit',
-    'apps/web/.vercel',
-    'apps/web/node_modules',
-    'apps/web/build',
+    '.svelte-kit',
+    '.vercel',
+    'build',
+    'dist',
+    'artifacts',
   ]),
   {
-    files: ['src/**/*.{js,jsx}'],
-    extends: [
-      js.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
+    files: ['backend/**/*.js', 'api/**/*.js'],
+    extends: [js.configs.recommended],
     languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+        ...globals.browser,
       },
     },
     rules: {
@@ -35,14 +31,7 @@ export default defineConfig([
     },
   },
   {
-    // page.evaluate callbacks run in the browser; window/document are globals there.
-    files: ['scripts/screenshots.mjs', 'scripts/screenshots-web.mjs'],
-    languageOptions: {
-      globals: { window: 'readonly', document: 'readonly' },
-    },
-  },
-  {
-    files: ['scripts/**/*.mjs', 'vite.config.js', 'vitest.config.js', 'eslint.config.js'],
+    files: ['scripts/**/*.mjs', 'svelte.config.js', 'eslint.config.js'],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 'latest',
@@ -54,14 +43,21 @@ export default defineConfig([
     },
   },
   {
-    files: ['backend/**/*.js', 'api/**/*.js'],
+    // page.evaluate callbacks run in the browser; window/document are globals there.
+    files: ['scripts/screenshots.mjs'],
+    languageOptions: {
+      globals: { window: 'readonly', document: 'readonly' },
+    },
+  },
+  {
+    files: ['src/**/*.js'],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: {
-        ...globals.node,
         ...globals.browser,
+        ...globals.node,
       },
     },
     rules: {

@@ -80,6 +80,10 @@ describe("frozen trending fixture parses losslessly", () => {
   });
 
   it("splits per-platform buckets 4/4/4 (Fourth Wing is on two boards)", () => {
+    expect(normalized.books).toHaveLength(11);
+    expect(normalized.booktokph).toHaveLength(4);
+    expect(normalized.phbookclub).toHaveLength(4);
+    expect(normalized.goodreads).toHaveLength(4);
     expect(normalized.booktokph.map((book) => book.rank)).toEqual([1, 2, 3, 4]);
     expect(normalized.phbookclub.map((book) => book.rank)).toEqual([8, 9, 10, 11]);
     expect(normalized.goodreads.map((book) => book.rank)).toEqual([1, 5, 6, 7]);
@@ -87,6 +91,31 @@ describe("frozen trending fixture parses losslessly", () => {
 });
 
 describe("normalizer degrades like legacy on odd payloads", () => {
+  // Relocated from backend/tests/trendingContract.test.js at the cutover (098):
+  // the same synthetic contract response is normalized here, where the module
+  // actually lives now.
+  it("normalizes the backend contract response (trese, 2 sources)", () => {
+    const result = normalizeTrendingResponse({
+      status: "stale",
+      mode: "demo",
+      books: [
+        {
+          canonicalKey: "trese",
+          title: "Trese",
+          mentions24h: 12,
+          sourceCount: 2,
+          sources: ["reddit", "tiktok"],
+        } as never,
+      ],
+    });
+    expect(result.status).toBe("stale");
+    expect(result.books[0].id).toBe("trese");
+    expect(result.books[0].mentions).toBe(12);
+    expect(result.books[0].isConvergent).toBe(true);
+    expect(result.booktokph).toHaveLength(1);
+    expect(result.phbookclub).toHaveLength(1);
+  });
+
   it("empty payload -> error/empty arrays", () => {
     const result = normalizeTrendingResponse({});
     expect(result.status).toBe("error");

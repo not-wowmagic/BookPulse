@@ -1,6 +1,9 @@
-// measure.mjs — sizes for the lean-down budgets (commit 003).
-// Reports LOC / file count / dep count split frontend vs backend, plus
-// built JS/CSS sizes (raw + gzip) from dist/assets when a build exists.
+// measure.mjs - sizes for the lean-down budgets (commit 003, re-pointed at the
+// SvelteKit root app at the Phase 6 cutover).
+// Reports LOC / file count / dep count split frontend vs backend, plus the
+// client bundle (raw + gzip) from .svelte-kit/output/client - the same gzip
+// method (node:zlib gzipSync over every shipped .js/.css) used for the React
+// baseline, so the numbers stay comparable across phases.
 // Usage: node scripts/measure.mjs [--budgets budgets.json]
 // With --budgets: exits 1 if any budget key exceeds its limit by >5%.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -9,7 +12,11 @@ import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(import.meta.url), "..", "..");
-const CODE_EXT = new Set([".js", ".jsx", ".mjs", ".ts", ".tsx", ".css"]);
+const CODE_EXT = new Set([".js", ".jsx", ".mjs", ".ts", ".tsx", ".css", ".svelte"]);
+const CLIENT_DIR = join(root, ".svelte-kit", "output", "client");
+
+// Phase 0/4 React baseline: JS 79829 B gzip, CSS 9562 B gzip from dist/assets.
+const REACT_BASELINE = { jsGzipBytes: 79829, cssGzipBytes: 9562 };
 
 function extOf(p) {
   const i = p.lastIndexOf(".");
@@ -40,22 +47,31 @@ function measureTree(topDirs) {
 }
 
 function builtAssets() {
-  const dir = join(root, "dist", "assets");
-  if (!existsSync(dir)) return null;
-  const assets = readdirSync(dir).filter((n) => /\.(js|css)$/.test(n)).sort();
+  if (!existsSync(CLIENT_DIR)) return null;
+  const assets = walk(CLIENT_DIR).filter((f) => /\.(js|css)$/.test(f)).sort();
   let jsBytes = 0, jsGzip = 0, cssBytes = 0, cssGzip = 0;
   const perFile = [];
-  for (const name of assets) {
-    const buf = readFileSync(join(dir, name));
+  for (const file of assets) {
+    const buf = readFileSync(file);
     const gz = gzipSync(buf).length;
-    const isJs = name.endsWith(".js");
+    const isJs = file.endsWith(".js");
     if (isJs) { jsBytes += buf.length; jsGzip += gz; } else { cssBytes += buf.length; cssGzip += gz; }
-    perFile.push({ file: `dist/assets/${name}`, bytes: buf.length, gzipBytes: gz });
+    perFile.push({
+      file: file.slice(CLIENT_DIR.length + 1).replace(/\\/g, "/"),
+      bytes: buf.length,
+      gzipBytes: gz,
+    });
   }
   // Missing either asset type is a broken build, not a 0-byte bundle:
   // report null so budget mode fails loudly instead of passing vacuously.
   if (jsBytes === 0 || cssBytes === 0) return null;
-  return { jsBytes, jsGzipBytes: jsGzip, cssBytes, cssGzipBytes: cssGzip, files: perFile };
+  return {
+    jsBytes,
+    jsGzipBytes: jsGzip,
+    cssBytes,
+    cssGzipBytes: cssGzip,
+    files: perFile.sort((a, b) => b.gzipBytes - a.gzipBytes),
+  };
 }
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -76,6 +92,18 @@ const report = {
   },
   deps: { dependencies: deps.length, devDependencies: devDeps.length, total: deps.length + devDeps.length },
   built,
+  deltaVsReactBaseline: built
+    ? {
+        jsGzipBytes: built.jsGzipBytes - REACT_BASELINE.jsGzipBytes,
+        jsGzipPercent: Number(
+          (((built.jsGzipBytes - REACT_BASELINE.jsGzipBytes) / REACT_BASELINE.jsGzipBytes) * 100).toFixed(1),
+        ),
+        cssGzipBytes: built.cssGzipBytes - REACT_BASELINE.cssGzipBytes,
+        cssGzipPercent: Number(
+          (((built.cssGzipBytes - REACT_BASELINE.cssGzipBytes) / REACT_BASELINE.cssGzipBytes) * 100).toFixed(1),
+        ),
+      }
+    : null,
 };
 
 console.log(JSON.stringify(report, null, 2));
@@ -90,7 +118,7 @@ if (bi >= 0) {
   }
   const budgets = JSON.parse(readFileSync(join(root, budgetPath), "utf8"));
   if (!built) {
-    console.error("budget check requires a build in dist/ (run npm run build first)");
+    console.error("budget check requires a built client bundle (run npm run build first)");
     process.exit(2);
   }
   const actual = {

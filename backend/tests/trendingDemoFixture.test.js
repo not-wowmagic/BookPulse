@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildTrendingResponse } from "../../api/trending.js";
-import { normalizeTrendingResponse } from "../../src/services/trendingApi.js";
 import { DEMO_SOURCE_BOOKS } from "../data/demoSourceBooks.js";
 import { sanitizeExternalBookRecord } from "../security/sanitize.js";
 import { scoreBooks } from "../core/trendScorer.js";
@@ -84,17 +83,18 @@ test("demo fixture: every book carries exactly the published field set", () => {
   assert.equal(fourthWing.sourceCount, 2);
 });
 
-test("demo fixture: frontend normalization buckets by platform", () => {
-  const normalized = normalizeTrendingResponse(fixture);
-  assert.equal(normalized.books.length, 11);
-  assert.equal(normalized.booktokph.length, 4);
-  assert.equal(normalized.phbookclub.length, 4);
-  assert.equal(normalized.goodreads.length, 4);
-  const fourthWing = normalized.books.find((b) => b.id === fourthWingId(fixture));
-  assert.equal(fourthWing.isConvergent, true);
-  assert.equal(fourthWing.mentions, 51700);
+// The frontend-normalization assertions that used to live here (11 books,
+// 4/4/4 per-platform buckets, Fourth Wing 51700 mentions and convergent) moved
+// to src/lib/trending-api.test.ts with the cutover (098): there is no JS
+// frontend module left for node --test to import, and the same fixture is
+// asserted there in the test-frontend job. The payload-level distribution that
+// produced those buckets stays pinned here, so the board counts cannot drift
+// without a backend failure.
+test("demo fixture: source distribution matches the three boards (4 per board)", () => {
+  const perSource = (source) => fixture.books.filter((b) => b.sources.includes(source)).length;
+  assert.equal(perSource("tiktok"), 4);
+  assert.equal(perSource("reddit"), 4);
+  assert.equal(perSource("goodreads"), 4);
+  // Fourth Wing is the only convergent title in the demo snapshot.
+  assert.equal(fixture.books.filter((b) => b.sources.length >= 2).length, 1);
 });
-
-function fourthWingId(f) {
-  return f.books.find((b) => b.title === "Fourth Wing").canonicalKey;
-}
