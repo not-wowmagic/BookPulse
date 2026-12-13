@@ -5,6 +5,7 @@
   import type { IconName } from "$lib/components/icon-paths";
   import type { TrendingBook } from "$lib/trending-types";
   import { bookHref } from "$lib/book-detail-types";
+  import BookmarkToggle from "$lib/components/BookmarkToggle.svelte";
   import { sanitize } from "$lib/sanitize";
 
   const SOURCE_ICONS: Record<string, IconName> = {
@@ -67,11 +68,14 @@
         {#each convergentBooks as book, i (book.id)}
           {@const safeGenre = sanitize(book.genre)}
           <Reveal y={30} duration={600} delay={i * 80} rootMargin="0px 0px -15% 0px" class="h-full">
-            <!-- Whole card is the detail link (134). -->
+            <!-- Card surface moved to the wrapper (146) so the bookmark toggle
+                 can sit in flow below the link, never nested inside it. The
+                 link still covers the whole card body (134). -->
+            <div class="convergence-card relative flex h-full flex-col">
             <a
               href={bookHref(book.canonicalKey)}
               aria-label={`View details for ${book.title} by ${book.author}`}
-              class="convergence-card group block h-full"
+              class="group block min-w-0 flex-1"
             >
               <div class="flex items-start gap-4 mb-4">
                 <BookCover cover={book.coverUrl} title={book.title} author={book.author} size={56} />
@@ -112,6 +116,10 @@
                 </span>
               </div>
             </a>
+            <div class="mt-3 flex justify-end">
+              <BookmarkToggle canonicalKey={book.canonicalKey} title={book.title} />
+            </div>
+            </div>
           </Reveal>
         {/each}
       </div>

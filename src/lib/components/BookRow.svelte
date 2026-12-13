@@ -5,6 +5,7 @@
   import { sanitize } from "$lib/sanitize";
   import { spreadTimelineParts } from "$lib/spread-timeline";
   import { bookHref } from "$lib/book-detail-types";
+  import BookmarkToggle from "$lib/components/BookmarkToggle.svelte";
   import type { PlatformConfig } from "$lib/platform-config";
 
   let { book, rank, config }: { book: TrendingBook; rank: number; config: PlatformConfig } = $props();
@@ -87,26 +88,31 @@
           Spread: {spreadParts.join(" · ")}
         </p>
       {/if}
-      {#if buyLinks.length > 0}
-        <div
-          class="relative z-10 flex flex-wrap items-center gap-2 mt-2"
-          role="group"
-          aria-label={`Search for ${safeTitle} by ${safeAuthor} on Shopee, Lazada, or Fully Booked`}
-        >
-          <span class="font-data text-micro text-white/50 uppercase tracking-widest">Search on</span>
-          {#each buyLinks as link (link.label)}
-            <a
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Search for ${safeTitle} by ${safeAuthor} on ${link.label}`}
-              class="inline-flex items-center min-h-11 px-3 rounded-full border border-white/15 font-data text-micro text-white/70 transition-colors hover:text-white hover:border-signal/60"
-            >
-              {link.label}
-            </a>
-          {/each}
-        </div>
-      {/if}
+      <div class="relative z-10 mt-2 flex flex-wrap items-center gap-2">
+        {#if buyLinks.length > 0}
+          <div
+            class="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label={`Search for ${safeTitle} by ${safeAuthor} on Shopee, Lazada, or Fully Booked`}
+          >
+            <span class="font-data text-micro text-white/50 uppercase tracking-widest">Search on</span>
+            {#each buyLinks as link (link.label)}
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Search for ${safeTitle} by ${safeAuthor} on ${link.label}`}
+                class="inline-flex items-center min-h-11 px-3 rounded-full border border-white/15 font-data text-micro text-white/70 transition-colors hover:text-white hover:border-signal/60"
+              >
+                {link.label}
+              </a>
+            {/each}
+          </div>
+        {/if}
+        <!-- Bookmark sits above the stretched press link (relative z-10, like
+             the retailer group above) and is always visible, never hover-only. -->
+        <BookmarkToggle canonicalKey={book.canonicalKey} title={safeTitle} />
+      </div>
     </div>
   </div>
 

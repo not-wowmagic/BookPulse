@@ -3,6 +3,7 @@ import {
   WATCHLIST_STORAGE_KEY,
   createWatchlistStore,
   parseWatchlistSnapshot,
+  type WatchlistEventTargetLike,
   type WatchlistStorageLike,
 } from "./watchlist.svelte";
 
@@ -282,10 +283,10 @@ describe("createWatchlistStore", () => {
 
   it("subscribe notifies on mutation and cross-tab storage events, and unsubscribes", () => {
     const storage = memoryStorage();
-    const listeners = new Map<string, (event: unknown) => void>();
-    const eventTarget = {
-      addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
-      removeEventListener: (type: string) => listeners.delete(type),
+    const listeners = new Map<string, (event: { key: string | null; newValue: string | null }) => void>();
+    const eventTarget: WatchlistEventTargetLike = {
+      addEventListener: (type, fn) => listeners.set(type, fn),
+      removeEventListener: (type) => listeners.delete(type),
     };
     const store = createWatchlistStore({ storage, now: FIXED_NOW, eventTarget });
     const seen: string[][] = [];
