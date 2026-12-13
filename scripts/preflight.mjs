@@ -1,6 +1,17 @@
-// preflight.mjs - local mirror of CI. Runs sequentially and exits non-zero at
-// the first failing step. One toolchain now: the SvelteKit app at the repo
-// root plus the Node backend. Usage: npm run preflight
+// preflight.mjs - local mirror of the CI jobs, in the same order. Runs
+// sequentially and exits non-zero at the first failing step.
+//
+// Gate map (one toolchain: SvelteKit app at the repo root + Node backend):
+//   1. lint           -> eslint . (backend/, api/, scripts/, plain JS)
+//   2. typecheck      -> svelte-kit sync + svelte-check --fail-on-warnings
+//   3. test-backend   -> node --test backend/tests/*.test.js        (74 tests)
+//   4. test-frontend  -> vitest run (src/**/*.test.ts)              (28 tests)
+//   5. build          -> adapter-vercel production build
+//   6. bundle-budget  -> gzip budgets from .svelte-kit/output/client
+//   7. e2e-smoke      -> Playwright vs a built preview   (commit 104)
+//   8. security       -> npm audit --audit-level=high + gitleaks (commit 105)
+//
+// Usage: npm run preflight
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,8 +36,8 @@ function run(command, args) {
 const steps = [
   ["lint", "npm", ["run", "lint"]],
   ["typecheck", "npm", ["run", "typecheck"]],
-  ["test-backend", "npm", ["run", "test:backend"]],
-  ["test-frontend", "npm", ["run", "test:frontend"]],
+  ["test-backend", "npm", ["run", "test-backend"]],
+  ["test-frontend", "npm", ["run", "test-frontend"]],
   ["build", "npm", ["run", "build"]],
   ["bundle-budget", "npm", ["run", "bundle-budget"]],
 ];

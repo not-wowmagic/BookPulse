@@ -1,5 +1,11 @@
 name: CI
 
+# Final job set after the cutover (one toolchain, root SvelteKit + Node backend):
+#   lint, typecheck, test-backend, test-frontend, build, bundle-budget,
+#   e2e-smoke (commit 104), security (commit 105).
+# Nothing from the pre-cutover gate set was dropped: backend 74 tests, the
+# SvelteKit suite, svelte-check --fail-on-warnings, the production build and the
+# gzip budgets all still run. scripts/preflight.mjs mirrors this list.
 on:
   push:
     branches: [main, "lean-down/**"]
@@ -48,7 +54,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:backend
+      - run: npm run test-backend
 
   test-frontend:
     runs-on: ubuntu-latest
@@ -60,7 +66,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:frontend
+      - run: npm run test-frontend
 
   build:
     runs-on: ubuntu-latest
