@@ -41,6 +41,7 @@ const steps = [
   ["build", "npm", ["run", "build"]],
   ["bundle-budget", "npm", ["run", "bundle-budget"]],
   ["e2e-smoke", "npm", ["run", "e2e-smoke"]],
+  ["security", "npm", ["run", "security"]],
 ];
 
 const started = Date.now();

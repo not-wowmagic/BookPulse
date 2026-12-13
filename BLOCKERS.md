@@ -43,3 +43,28 @@ workaround chosen, remainder for user. Entries are appended, never rewritten.
   Vercel, or accept a daily schedule), plus the Phase 6 question of where `apps/web` deploys from
   once the root is flattened: a root-level `vercel.json` cron still blocks every deployment, and the
   detected framework is still the legacy `vite` app at the repo root.
+
+### One accepted dependency advisory: @sveltejs/kit <3 form-data DoS (Phase 6, commit 105)
+
+- Blocker: after the cutover 
+pm audit reports one high advisory, GHSA-3r8g-jcqq-3p5j
+  ("DoS while parsing form data from a remote functions form") plus lower-severity entries in the
+  same tree. The published fix is @sveltejs/kit 3.5.2, whose peers are ite ^8.0.12,
+  	ypescript ^6.0.0 || ^7.1.0 and @sveltejs/vite-plugin-svelte ^7.0.0 (checked with
+  
+pm view @sveltejs/kit@3.5.2 peerDependencies). Kit 2.42 through 3.1.0 is the affected range, so
+  no patch release exists on the current major. Moving majors would drag Vite 8, TypeScript 6 and the
+  new Svelte Vite plugin into a cutover PR that is locked to the Phase 5 toolchain.
+- Attempts: (1) 
+pm audit fix (semver-safe, no --force) left the advisory in place; (2) upgraded
+  itest 3.2.7 -> 5.1.2, whose peers accept the installed vite 6.4.6 and jsdom, which cleared the
+  two criticals (tinypool RCE gadget) and the vulnerable @vitest/mocker, with the frontend suite still
+  28/28; (3) removed the transitive 	ar high that comes through @vercel/nft by pinning an npm
+  override to tar 8.1.8 (build, e2e and budget gates still green); (4) evaluated the kit 3 move and
+  deliberately did not take it inside this phase.
+- Workaround chosen: scripts/security.mjs accepts this single advisory by id, with its reason, and
+  fails on any other high or critical advisory, so the security job stays a real gate. The vulnerable
+  surface is form actions and remote functions, neither of which this app uses.
+- Remainder for user/lead: decide whether Phase 7 or later owns the SvelteKit 3 + Vite 8 + TypeScript 6
+  toolchain move; until then the acceptance lives in the script and in this entry, not in a silenced
+  audit.

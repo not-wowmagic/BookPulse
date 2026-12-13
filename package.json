@@ -17,6 +17,7 @@
     "measure": "node scripts/measure.mjs",
     "ingest:once": "node backend/scripts/runIngestOnce.js",
     "screenshots": "node scripts/screenshots.mjs",
+    "security": "node scripts/security.mjs",
     "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
@@ -42,7 +43,10 @@
     "tailwindcss": "^4.2.2",
     "typescript": "^5.8.0",
     "vite": "^6.0.0",
-    "vitest": "^3.0.0"
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.1.8"
   }
 }
 
