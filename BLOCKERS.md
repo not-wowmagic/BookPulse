@@ -96,3 +96,21 @@ workaround chosen, remainder for user. Entries are appended, never rewritten.
 - Remainder for user/lead: the same three options as entry 1 (upgrade the plan, move the cron off
   Vercel, or accept a daily schedule). Until one is chosen, "preview builds clean" and "cron fires"
   cannot be demonstrated on Vercel for this branch or any other.
+
+### Phase 7 backfill cannot run in this checkout: no Supabase credentials (Phase 7, commit 110)
+
+- Blocker: `backend/scripts/backfillPhAuthors.js` needs `SUPABASE_URL` and
+  `SUPABASE_SERVICE_ROLE_KEY` to flag existing `books` rows. This checkout has no `.env` file and
+  none of `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_ANON_KEY` is present in the
+  environment (names checked only, no values read or invented), so the production backfill and the
+  109 migration cannot be applied from here. Per the Phase 7 brief this is not a run-stop: the
+  deliverable is code plus contract tests.
+- Attempts: (1) checked for a `.env` file (absent) and for the three env names above (all absent);
+  (2) ran the backfill in dry-run mode, which prints the curated-name plan and contacts no database;
+  (3) verified the ingest path sets `is_ph_author` from the same curated list for every newly
+  upserted book (111/112), so new rows are correct without the backfill.
+- Workaround chosen: migration (109) is additive with `default false`, so applying it is safe
+  before the backfill; the backfill script is idempotent and dry-run-proven by test (110).
+- Remainder for user/owner: apply `supabase/migrations/202608270002_phase7_honest_fields.sql`,
+  then run `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node backend/scripts/backfillPhAuthors.js`
+  (without `--dry-run`) against the production project to flag pre-existing rows.

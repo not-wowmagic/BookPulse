@@ -573,7 +573,10 @@ Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replac
 
 | # | Hash | Commit | Gate |
 |---|------|--------|------|
-| 109 | pending | feat(lean-down): migration books.is_ph_author + genre, additive and reversible | PASS — honestFields migration test green via heavy gate (see below) |
+| 109 | 0e60814 | feat(lean-down): migration books.is_ph_author + genre, additive and reversible | PASS — honestFields migration test green via heavy gate (see below) |
+| 110 | pending | feat(lean-down): curated PH-author list with provenance + idempotent backfill | PASS — 3 honestFields tests green; dry-run prints 8-name plan, no DB contacted (see below) |
 
 109 details: `supabase/migrations/202608270002_phase7_honest_fields.sql` adds `books.is_ph_author boolean not null default false` and `books.genre text` (null default) plus `idx_source_mentions_key_source_captured` for the 114 earliest-capture read. Reverse is documented in the migration header (drop both columns and the index); the up migration contains no drop. No DB was contacted (no credentials in this checkout).
+
+110 details: `backend/data/phAuthors.js` exports 8 curated entries (Budjette Tan, Patricia Evangelista, Miguel Syjuco, F. Sionil José, Nick Joaquin, Carlos Bulosan, Bienvenido N. Santos, N.V.M. Gonzalez), each with `source` and `citation` fields; `isPhilippineAuthor` matches on a normalized key and defaults false for absent names (Carl Cervantes and Rebecca Yarros pinned false). `backend/scripts/backfillPhAuthors.js` is idempotent (only sets true for curated names) and dry-runs without credentials: this checkout has no `.env` and no `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`/`SUPABASE_ANON_KEY` in env (BLOCKERS.md Phase 7 entry), so dry-run evidence is the printed 8-name plan with `updated: 0`; the owner runs it for real after applying 109. One fix during 110: backfill plan dedupe kept the last-seen casing, now keeps first-seen.
 
