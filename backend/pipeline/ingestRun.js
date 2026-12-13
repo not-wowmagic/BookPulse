@@ -2,6 +2,7 @@ import { mapWithConcurrency } from "../core/concurrency.js";
 import { canonicalBookKey } from "../core/hash.js";
 import { scoreBooks } from "../core/trendScorer.js";
 import { utcNowIso } from "../core/time.js";
+import { isPhilippineAuthor } from "../data/phAuthors.js";
 import { resolveOpenLibraryMetadata } from "./openLibrary.js";
 import { fetchTikTokSource } from "./sourceAdapters/tiktok.js";
 import { fetchRedditSource } from "./sourceAdapters/reddit.js";
@@ -114,6 +115,8 @@ export function normalizeBookForReadModel(book) {
     coverUrl: book.coverUrl,
     coverStatus: book.coverUrl ? "verified" : "missing",
     publishedYear: book.publishedYear,
+    genre: book.genre ?? null,
+    isPHAuthor: Boolean(book.isPHAuthor),
     mentions24h: book.mentions24h,
     trendScore: book.trendScore,
     sourceCount: book.sourceCount,
@@ -196,6 +199,7 @@ export async function runIngestion({
         coverUrl: metadata.coverUrl,
         publishedYear: metadata.publishedYear,
         genre: metadata.genre ?? null,
+        isPHAuthor: isPhilippineAuthor(metadata.foundAuthor || book.author),
         metadata: {
           ...book.metadata,
           openLibraryCacheStatus: metadata.cacheStatus,

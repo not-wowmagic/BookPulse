@@ -5,6 +5,7 @@ import { PH_AUTHOR_ENTRIES, isPhilippineAuthor, normalizeAuthorName } from "../d
 import { buildBackfillPlan, runBackfill } from "../scripts/backfillPhAuthors.js";
 import { extractGenre, normalizeGenreSubject } from "../pipeline/openLibrary/lookup.js";
 import { resolveOpenLibraryMetadata } from "../pipeline/openLibrary.js";
+import { normalizeBookForReadModel } from "../pipeline/ingestRun.js";
 
 // Phase 7 honest-fields contract tests (109-117). One seam per field:
 // present when a real source produced it, null/false when it did not.
@@ -112,4 +113,23 @@ test("111 resolve: search asks for subject; doc without subject resolves genre n
   });
   assert.equal(out.genre, null);
   assert.ok(calls.some((u) => u.includes("fields=") && u.includes("subject")), "search fields include subject");
+});
+
+test("112 read model: genre/isPHAuthor published from persisted fields, absent defaults null/false", () => {
+  const base = { canonicalKey: "k", title: "T", author: "A", coverUrl: null, publishedYear: null, mentions24h: 1, trendScore: 10, sourceCount: 1, sources: ["reddit"], lastSeenAtUtc: "2026-01-01T00:00:00.000Z", metadata: {}, rank: 1, previousTrendScore: null, scoreChange: null, previousRank: null, rankChange: null };
+  const absent = normalizeBookForReadModel({ ...base });
+  assert.equal(absent.genre, null);
+  assert.equal(absent.isPHAuthor, false);
+  const present = normalizeBookForReadModel({ ...base, genre: "Fantasy fiction", isPHAuthor: true });
+  assert.equal(present.genre, "Fantasy fiction");
+  assert.equal(present.isPHAuthor, true);
+});
+
+test("112 fixture: curated demo authors flagged, others false, genre null throughout demo stub", () => {
+  const fixture = JSON.parse(readFileSync(new URL("./fixtures/trendingDemoResponse.json", import.meta.url), "utf8"));
+  const byTitle = Object.fromEntries(fixture.books.map((b) => [b.title, b]));
+  assert.equal(byTitle["Trese"].isPHAuthor, true);
+  assert.equal(byTitle["Some People Need Killing"].isPHAuthor, true);
+  assert.equal(byTitle["Fourth Wing"].isPHAuthor, false);
+  assert.ok(fixture.books.every((b) => b.genre === null));
 });

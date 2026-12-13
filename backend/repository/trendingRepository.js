@@ -47,6 +47,7 @@ export async function upsertBooks(supabase, books) {
     cover_url: book.coverUrl,
     published_year: book.publishedYear,
     genre: book.genre ?? null,
+    is_ph_author: Boolean(book.isPHAuthor),
     latest_mentions_24h: book.mentions24h,
     trend_score: book.trendScore,
     source_count: book.sourceCount,

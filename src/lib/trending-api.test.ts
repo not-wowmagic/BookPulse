@@ -12,6 +12,8 @@ const PAYLOAD_BOOK_FIELDS = [
   "canonicalKey",
   "coverStatus",
   "coverUrl",
+  "genre",
+  "isPHAuthor",
   "lastSeenAtUtc",
   "mentions24h",
   "metadata",
