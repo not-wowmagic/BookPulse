@@ -14,6 +14,7 @@ const PAYLOAD_BOOK_FIELDS = [
   "coverUrl",
   "genre",
   "isPHAuthor",
+  "isTrending",
   "lastSeenAtUtc",
   "mentions24h",
   "metadata",

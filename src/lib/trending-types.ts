@@ -12,6 +12,8 @@ export interface TrendingBookPayload {
   genre: string | null;
   /** Phase 7: persisted curated-list flag (backend/data/phAuthors.js). */
   isPHAuthor: boolean;
+  /** Phase 7: derived at publish: trendScore >= 80 AND scoreChange > 0. */
+  isTrending: boolean;
   mentions24h: number;
   trendScore: number;
   sourceCount: number;

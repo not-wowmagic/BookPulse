@@ -1,6 +1,7 @@
 import { mapWithConcurrency } from "../core/concurrency.js";
 import { canonicalBookKey } from "../core/hash.js";
 import { scoreBooks } from "../core/trendScorer.js";
+import { deriveIsTrending } from "../core/trendingFlag.js";
 import { utcNowIso } from "../core/time.js";
 import { isPhilippineAuthor } from "../data/phAuthors.js";
 import { resolveOpenLibraryMetadata } from "./openLibrary.js";
@@ -117,6 +118,7 @@ export function normalizeBookForReadModel(book) {
     publishedYear: book.publishedYear,
     genre: book.genre ?? null,
     isPHAuthor: Boolean(book.isPHAuthor),
+    isTrending: deriveIsTrending(book),
     mentions24h: book.mentions24h,
     trendScore: book.trendScore,
     sourceCount: book.sourceCount,

@@ -6,6 +6,7 @@ import { buildBackfillPlan, runBackfill } from "../scripts/backfillPhAuthors.js"
 import { extractGenre, normalizeGenreSubject } from "../pipeline/openLibrary/lookup.js";
 import { resolveOpenLibraryMetadata } from "../pipeline/openLibrary.js";
 import { normalizeBookForReadModel } from "../pipeline/ingestRun.js";
+import { deriveIsTrending } from "../core/trendingFlag.js";
 
 // Phase 7 honest-fields contract tests (109-117). One seam per field:
 // present when a real source produced it, null/false when it did not.
@@ -132,4 +133,19 @@ test("112 fixture: curated demo authors flagged, others false, genre null throug
   assert.equal(byTitle["Some People Need Killing"].isPHAuthor, true);
   assert.equal(byTitle["Fourth Wing"].isPHAuthor, false);
   assert.ok(fixture.books.every((b) => b.genre === null));
+});
+
+test("113 isTrending: score>=80 AND change>0, boundaries pinned, null change never trending", () => {
+  assert.equal(deriveIsTrending({ trendScore: 80, scoreChange: 1 }), true);
+  assert.equal(deriveIsTrending({ trendScore: 100, scoreChange: 50 }), true);
+  assert.equal(deriveIsTrending({ trendScore: 80, scoreChange: 0 }), false);
+  assert.equal(deriveIsTrending({ trendScore: 79, scoreChange: 10 }), false);
+  assert.equal(deriveIsTrending({ trendScore: 95, scoreChange: -1 }), false);
+  assert.equal(deriveIsTrending({ trendScore: 95, scoreChange: null }), false);
+  assert.equal(deriveIsTrending({ trendScore: 95 }), false);
+  assert.equal(deriveIsTrending({}), false);
+  assert.equal(deriveIsTrending(), false);
+  const base = { canonicalKey: "k", title: "T", author: "A", coverUrl: null, publishedYear: null, mentions24h: 1, trendScore: 80, sourceCount: 1, sources: [], lastSeenAtUtc: "2026-01-01T00:00:00.000Z", metadata: {}, rank: 1, previousTrendScore: 79, scoreChange: 1, previousRank: null, rankChange: null };
+  assert.equal(normalizeBookForReadModel(base).isTrending, true);
+  assert.equal(normalizeBookForReadModel({ ...base, scoreChange: 0 }).isTrending, false);
 });
