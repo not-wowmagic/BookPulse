@@ -1,6 +1,11 @@
 <script lang="ts">
   import Icon from "$lib/components/Icon.svelte";
-  import { sortLabel, type BoardFilters, type BoardSort } from "$lib/board-filters";
+  import {
+    isDefaultBoardFilters,
+    sortLabel,
+    type BoardFilters,
+    type BoardSort,
+  } from "$lib/board-filters";
   import { PLATFORM_CONFIG, PLATFORM_ORDER, type PlatformKey } from "$lib/platform-config";
 
   let {
@@ -11,6 +16,9 @@
     onSortChange,
     onToggleSource,
     onGenreChange,
+    onClearFilters,
+    shownCount,
+    totalCount,
   }: {
     filters: BoardFilters;
     platformCounts?: Partial<Record<PlatformKey, number>>;
@@ -19,7 +27,12 @@
     onSortChange?: (sort: BoardSort) => void;
     onToggleSource?: (key: PlatformKey) => void;
     onGenreChange?: (genre: string | null) => void;
+    onClearFilters?: () => void;
+    shownCount?: number;
+    totalCount?: number;
   } = $props();
+
+  const hasActiveFilters = $derived(!isDefaultBoardFilters(filters));
 
   // The genre filter exists only when the feed carries real genres (plus the
   // URL-supplied label while it is active, so it stays clearable).
@@ -201,4 +214,23 @@
       No platform selected shows all three boards.
     </p>
   </div>
+
+  {#if hasActiveFilters}
+    <div class="flex flex-wrap items-center gap-3 mt-4">
+      {#if typeof shownCount === "number" && typeof totalCount === "number"}
+        <p role="status" class="font-data text-xs text-white/60 tabular-nums">
+          Showing {shownCount} of {totalCount} titles.
+        </p>
+      {/if}
+      {#if hasActiveFilters}
+        <button
+          type="button"
+          onclick={() => onClearFilters?.()}
+          class="ml-auto inline-flex min-h-11 items-center rounded-tag border border-signal/50 px-4 font-data text-xs font-bold text-signal transition-colors hover:border-signal hover:bg-signal/10"
+        >
+          Clear all filters
+        </button>
+      {/if}
+    </div>
+  {/if}
 </div>

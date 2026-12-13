@@ -10,6 +10,7 @@ function renderBar(
     onSortChange?: (sort: string) => void;
     onToggleSource?: (key: string) => void;
     onGenreChange?: (genre: string | null) => void;
+    onClearFilters?: () => void;
   } = {},
   genres: string[] = [],
 ) {
@@ -17,6 +18,7 @@ function renderBar(
   const onSortChange = vi.fn<(sort: string) => void>(callbacks.onSortChange);
   const onToggleSource = vi.fn<(key: string) => void>(callbacks.onToggleSource);
   const onGenreChange = vi.fn<(genre: string | null) => void>(callbacks.onGenreChange);
+  const onClearFilters = vi.fn<() => void>(callbacks.onClearFilters);
   const view = render(BoardFilterBar, {
     props: {
       filters: { ...DEFAULT_BOARD_FILTERS, ...overrides },
@@ -26,9 +28,12 @@ function renderBar(
       onSortChange,
       onToggleSource,
       onGenreChange,
+      onClearFilters,
+      shownCount: 2,
+      totalCount: 11,
     },
   });
-  return { ...view, onSearchChange, onSortChange, onToggleSource, onGenreChange };
+  return { ...view, onSearchChange, onSortChange, onToggleSource, onGenreChange, onClearFilters };
 }
 
 afterEach(() => {
@@ -118,6 +123,23 @@ describe("BoardFilterBar search (137)", () => {
     expect(onGenreChange).toHaveBeenCalledWith("Romance");
     await fireEvent.change(select, { target: { value: "" } });
     expect(onGenreChange).toHaveBeenCalledWith(null);
+  });
+
+  it("141: clear-all appears only with active filters, reports once, and the count line is tabular", async () => {
+    const idle = renderBar();
+    expect(screen.queryByRole("button", { name: "Clear all filters" })).toBeNull();
+    idle.unmount();
+
+    const clear = vi.fn();
+    renderBar(
+      { q: "fourth", sort: "recent", sources: ["goodreads"], genre: "Fantasy" },
+      { onClearFilters: clear },
+    );
+    expect(screen.getByText("Showing 2 of 11 titles.").className).toContain("tabular-nums");
+    const button = screen.getByRole("button", { name: "Clear all filters" });
+    expect(button.className).toContain("min-h-11");
+    await fireEvent.click(button);
+    expect(clear).toHaveBeenCalledTimes(1);
   });
 
   it("input and clear button are at least 44px targets", () => {

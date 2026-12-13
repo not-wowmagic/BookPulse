@@ -28,6 +28,7 @@
     onSortChange,
     onToggleSource,
     onGenreChange,
+    onClearFilters,
   }: {
     booktokph: TrendingBook[];
     phbookclub: TrendingBook[];
@@ -42,6 +43,7 @@
     onSortChange?: (sort: BoardSort) => void;
     onToggleSource?: (key: PlatformKey) => void;
     onGenreChange?: (genre: string | null) => void;
+    onClearFilters?: () => void;
   } = $props();
 
   const boards = $derived<Record<PlatformKey, TrendingBook[]>>({
@@ -59,6 +61,14 @@
   // the store's vibe narrowing); the frozen demo fixture carries none.
   const genres = $derived(
     derivedGenres([...boards.booktokph, ...boards.phbookclub, ...boards.goodreads]),
+  );
+  // Result counts unique books (a convergent title sits on two boards but is
+  // one title), so the "Showing X of Y titles" line stays literally true.
+  const totalCount = $derived(
+    new Set([...boards.booktokph, ...boards.phbookclub, ...boards.goodreads].map((b) => b.canonicalKey)).size,
+  );
+  const shownCount = $derived(
+    new Set(visible.flatMap((key) => appliedBoards[key]).map((b) => b.canonicalKey)).size,
   );
   const platformCounts = $derived<Partial<Record<PlatformKey, number>>>({
     booktokph: boards.booktokph.length,
@@ -126,7 +136,7 @@
 
     <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} />
 
-    <BoardFilterBar {filters} {platformCounts} {genres} {onSearchChange} {onSortChange} {onToggleSource} {onGenreChange} />
+    <BoardFilterBar {filters} {platformCounts} {genres} {shownCount} {totalCount} {onSearchChange} {onSortChange} {onToggleSource} {onGenreChange} {onClearFilters} />
 
     <div class="flex flex-col gap-16 mt-10">
         {#each visible as platformKey (platformKey)}

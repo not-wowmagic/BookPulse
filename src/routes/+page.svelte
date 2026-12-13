@@ -13,6 +13,7 @@
   import SectionSkeleton from "$lib/components/SectionSkeleton.svelte";
   import { createBookData } from "$lib/book-data.svelte";
   import {
+    DEFAULT_BOARD_FILTERS,
     parseBoardFilters,
     serializeBoardFilters,
     toggleBoardSource,
@@ -83,6 +84,7 @@
       onToggleSource={(key) =>
         updateBoardFilters({ ...boardFilters, sources: toggleBoardSource(boardFilters.sources, key) }, "push")}
       onGenreChange={(genre) => updateBoardFilters({ ...boardFilters, genre }, "push")}
+      onClearFilters={() => updateBoardFilters({ ...DEFAULT_BOARD_FILTERS, sources: [] }, "push")}
     />
   </SectionBoundary>
 

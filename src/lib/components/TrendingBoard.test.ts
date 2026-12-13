@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import TrendingBoard from "./TrendingBoard.svelte";
 import { normalizeTrendingResponse } from "$lib/trending-api";
 import { loadDemoFixture } from "$lib/testing/fixture";
+import { DEFAULT_BOARD_FILTERS, type BoardFilters } from "$lib/board-filters";
 
 const normalized = normalizeTrendingResponse(loadDemoFixture());
 
@@ -15,6 +16,7 @@ type BoardProps = {
   error: string | null;
   activeVibeFilter: string;
   setActiveVibeFilter: (filter: string) => void;
+  filters?: BoardFilters;
 };
 
 function renderBoard(overrides: Partial<BoardProps> = {}) {
@@ -28,6 +30,7 @@ function renderBoard(overrides: Partial<BoardProps> = {}) {
       error: null,
       activeVibeFilter: "all",
       setActiveVibeFilter: () => {},
+      filters: DEFAULT_BOARD_FILTERS,
       ...overrides,
     },
   });
@@ -202,6 +205,35 @@ describe("TrendingBoard", () => {
     const fw = screen.getAllByRole("link", { name: "View details for Fourth Wing by Rebecca Yarros" });
     expect(fw).toHaveLength(2);
     expect(fw[0].getAttribute("href")).toBe("/book/fourth%20wing%3A%3Arebecca%20yarros");
+  });
+
+  it("141: URL filters compose (q + src + sort) and hide unselected boards", () => {
+    renderBoard({
+      filters: { q: "yarros", sort: "mentions", sources: ["goodreads"], genre: null },
+    });
+    expect(screen.queryByRole("table", { name: "BookTokPH trending books" })).toBeNull();
+    expect(screen.queryByRole("table", { name: "r/phbookclub trending books" })).toBeNull();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].getAttribute("aria-label")).toContain("Fourth Wing");
+    // Only Goodreads is visible, so its Yarros titles stay score-visible: the
+    // count line reports the unique books left.
+    expect(screen.getByText("Showing 1 of 11 titles.")).toBeTruthy();
+  });
+
+  it("141: search alone narrows every visible board (Yarros = 3 rows over 2 boards)", () => {
+    renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, q: "yarros" } });
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(3);
+    expect(screen.getByText("Showing 2 of 11 titles.")).toBeTruthy();
+  });
+
+  it("141: an active genre with no matching fixture genre leaves every board empty", () => {
+    renderBoard({ filters: { ...DEFAULT_BOARD_FILTERS, genre: "Fantasy" } });
+    const rows = screen.queryAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(0);
+    expect(screen.getAllByText("No books match the current filter.")).toHaveLength(3);
+    expect(screen.getByText("Showing 0 of 11 titles.")).toBeTruthy();
   });
 
   it("filters every board to convergent books when the filter is active", () => {
