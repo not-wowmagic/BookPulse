@@ -197,6 +197,82 @@ test("125 handler demo mode: unknown key -> 404 book_not_found stable shape; mal
   }
 });
 
+test("sol-loop S1: handler uses one pinned now for query window and aggregation (no midnight straddle)", async () => {
+  setEnv("demo");
+  try {
+    const pinned = new Date("2026-09-15T23:59:59.000Z");
+    const response = await bookHandler(new Request("http://x/api/book?key=trese::budjette%20tan&days=7"), pinned);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.series[0].date, "2026-09-09");
+    assert.equal(body.series.at(-1).date, "2026-09-15");
+  } finally {
+    clearEnv();
+  }
+});
+
+test("sol-loop S4: production happy path end-to-end (snapshot REST + PostgREST series via fetch stub)", async () => {
+  setEnv("production");
+  const book = realBook();
+  const payload = {
+    generatedAtUtc: "2026-09-15T00:00:00.000Z",
+    requiredSources: ["tiktok", "reddit", "goodreads"],
+    successfulSources: ["tiktok", "goodreads"],
+    sourceFailures: {},
+    books: [book],
+  };
+  const captureRows = [
+    { id: 1, source: "tiktok", captured_at: "2026-09-14T10:00:00.000Z", mentions_24h: 100 },
+    { id: 2, source: "tiktok", captured_at: "2026-09-15T10:00:00.000Z", mentions_24h: 140 },
+  ];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const href = String(url);
+    const respond = (data) => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      json: async () => data,
+      text: async () => JSON.stringify(data),
+    });
+    if (href.includes("/rest/v1/read_models")) {
+      return respond([{ payload, updated_at: payload.generatedAtUtc }]);
+    }
+    if (href.includes("/rest/v1/source_mentions")) {
+      const rangeHeader = new Headers(options.headers || {}).get("range") || "";
+      const [start, end] = rangeHeader.split("-").map((part) => Number(part));
+      const sorted = [...captureRows].sort((a, b) => Date.parse(a.captured_at) - Date.parse(b.captured_at) || a.id - b.id);
+      const page = rangeHeader && Number.isFinite(start) && Number.isFinite(end)
+        ? sorted.slice(start, end + 1)
+        : sorted;
+      return respond(page);
+    }
+    throw new Error(`unexpected fetch ${href}`);
+  };
+  try {
+    const pinned = new Date("2026-09-15T13:00:00.000Z");
+    const response = await bookHandler(
+      new Request("http://x/api/book?key=fourth%20wing::rebecca%20yarros&days=7"),
+      pinned,
+    );
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.mode, "production");
+    assert.equal(body.book.title, "Fourth Wing");
+    assert.equal(body.book.vibe, "Fantasy");
+    assert.equal(body.seriesStatus, "ok");
+    assert.equal(body.series.length, 14);
+    const at = (date, source) => body.series.find((e) => e.date === date && e.source === source);
+    assert.equal(at("2026-09-15", "tiktok").mentions24h, 140);
+    assert.equal(at("2026-09-14", "tiktok").mentions24h, 100);
+    assert.equal(at("2026-09-15", "goodreads").mentions24h, 0);
+    assert.deepEqual(body.sourceBreakdown, { tiktok: 48200, goodreads: 3500 });
+  } finally {
+    globalThis.fetch = originalFetch;
+    clearEnv();
+  }
+});
+
 test("125 handler production warming: empty snapshot via stubbed REST -> 503 snapshot_warming", async () => {
   setEnv("production");
   const originalFetch = globalThis.fetch;

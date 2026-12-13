@@ -84,6 +84,9 @@ export function aggregateDailySeries(rows, win, sources = []) {
   for (const row of rows || []) {
     const { source, capturedAt, mentions24h, id } = rowParts(row);
     const time = Date.parse(capturedAt || "");
+    // Null/absent mentions is not an observed zero (Number(null) === 0 would
+    // otherwise flip insufficient_history to ok); only real values count.
+    if (mentions24h === null || mentions24h === undefined || mentions24h === "") continue;
     const level = Number(mentions24h);
     if (!source || Number.isNaN(time) || !Number.isFinite(level) || level < 0) continue;
     const date = utcDateString(new Date(time));

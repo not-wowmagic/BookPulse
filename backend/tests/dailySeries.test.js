@@ -84,6 +84,8 @@ test("123 aggregate: no in-window captures -> insufficient_history, empty series
     { id: 2, source: "tiktok", captured_at: "not-a-date", mentions_24h: 100 },
     { id: 3, source: "tiktok", captured_at: "2026-09-15T10:00:00.000Z", mentions_24h: -1 },
     { id: 4, source: "", captured_at: "2026-09-15T10:00:00.000Z", mentions_24h: 5 },
+    // Sol-loop S2: null mentions is not an observed zero (Number(null) === 0).
+    { id: 5, source: "tiktok", captured_at: "2026-09-15T10:00:00.000Z", mentions_24h: null },
   ];
   assert.deepEqual(aggregateDailySeries(outside, win, ["tiktok"]), { status: "insufficient_history", series: [] });
 });

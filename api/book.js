@@ -50,7 +50,9 @@ export const config = {
  * source, a linear ramp anchored to end exactly at the fixture breakdown
  * value on the last window day. Demo series data is fixture dressing for
  * UI development, labeled by mode: "demo"; production series comes only
- * from captured rows.
+ * from captured rows. Demo detail intentionally serves the fixture even
+ * when a published demo snapshot exists (deterministic without a
+ * database); board demo fields come from the snapshot, per 124.
  */
 
 const MAX_KEY_LENGTH = 256;
@@ -188,7 +190,7 @@ function bookNotFound(key) {
   };
 }
 
-export default async function bookHandler(request) {
+export default async function bookHandler(request, now = new Date()) {
   try {
     const env = getEdgeEnv();
     const url = request instanceof URL ? request : new URL(request.url);
@@ -197,7 +199,9 @@ export default async function bookHandler(request) {
       return json(parsed.body, parsed.statusCode);
     }
 
-    const win = seriesWindow(new Date(), parsed.days);
+    // One `now` for both the series query window and aggregation, so a
+    // request straddling UTC midnight cannot shift days between them.
+    const win = seriesWindow(now, parsed.days);
 
     if (env.BOOKPULSE_MODE === "demo") {
       const book = findBookInPayload(demoFixture, parsed.key);
@@ -209,6 +213,7 @@ export default async function bookHandler(request) {
         book,
         rows: buildDemoSeriesRows(book, win),
         days: parsed.days,
+        now,
         mode: "demo",
       });
       return json(response.body, response.statusCode, PUBLIC_CACHE);
@@ -236,6 +241,7 @@ export default async function bookHandler(request) {
       book,
       rows,
       days: parsed.days,
+      now,
       mode: env.BOOKPULSE_MODE,
     });
     return json(response.body, response.statusCode, PUBLIC_CACHE);
