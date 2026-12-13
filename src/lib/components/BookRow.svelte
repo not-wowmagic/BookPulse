@@ -47,7 +47,9 @@
           </span>
         {/if}
         {#if book.isPHAuthor}
-          <span class="text-micro shrink-0 font-data" aria-label="Filipino author">🇵🇭</span>
+          <span class="text-micro shrink-0 font-data">
+            <span aria-hidden="true">🇵🇭</span><span class="sr-only">Filipino author</span>
+          </span>
         {/if}
       </div>
       <p class="font-data text-micro text-white/50 truncate mt-1 md:mt-1.5 tracking-wide">
@@ -95,13 +97,13 @@
       <span class="font-data text-lg md:text-xl font-bold tabular-nums {scoreColor}">{score}</span>
       <span class="font-data text-micro text-white/50 ml-0.5 hidden md:inline">/100</span>
     </span>
-    {#if book.trending}
+    {#if book.isTrending}
       <Icon name="zap" size={12} class="text-signal md:hidden" fill="currentColor" />
     {/if}
   </div>
 
   <div class="hidden md:flex items-center justify-end gap-2" role="cell">
-    {#if book.trending}
+    {#if book.isTrending}
       <div
         class="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20 px-3 py-1.5"
       >

@@ -53,8 +53,7 @@ export interface TrendingBook extends TrendingBookPayload {
   /** Display labels (TikTok/Reddit/Goodreads), not raw source keys. */
   sources: string[];
   // Optional display-only fields legacy reads when a producer supplies them.
-  // genre/isPHAuthor are required payload fields since Phase 7 (112).
-  trending?: boolean;
+  // genre/isPHAuthor/isTrending are required payload fields since Phase 7 (112/113).
   velocityScore?: number;
   reviews?: number;
   // Legacy Features reads these two display fields; the fixture carries neither,

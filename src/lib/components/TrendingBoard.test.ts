@@ -67,6 +67,51 @@ describe("TrendingBoard", () => {
     expect(screen.getByRole("status").textContent).toContain("Trending API returned 500");
   });
 
+  it("118: PH badge only on curated-author rows; Trending pill only when isTrending (fixture: none)", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    // Trese + Some People Need Killing are curated PH authors in the fixture.
+    const phRows = rows.filter((row) => row.textContent?.includes("Filipino author"));
+    expect(phRows).toHaveLength(2);
+    expect(phRows.every((row) => /Trese|Some People Need Killing/.test(row.getAttribute("aria-label") ?? ""))).toBe(true);
+    // Every fixture book is isTrending:false (scoreChange null), so all pills read Steady.
+    expect(rows.filter((row) => /Steady/.test(row.textContent ?? ""))).toHaveLength(12);
+    expect(rows.filter((row) => /\bTrending\b/.test(row.textContent ?? ""))).toHaveLength(0);
+  });
+
+  it("118: synthetic isTrending + isPHAuthor book shows badges; absent fields hide them", () => {
+    const synthetic = normalizeTrendingResponse({
+      status: "ok",
+      mode: "production",
+      books: [
+        {
+          canonicalKey: "trese::budjette tan", title: "Trese", author: "Budjette Tan", coverUrl: null,
+          coverStatus: "missing", publishedYear: null, genre: null, vibe: null, isPHAuthor: true,
+          isTrending: true, firstSeenBySource: null, buySearchUrls: { shopee: "https://shopee.ph/search?keyword=Trese%20Budjette%20Tan", lazada: "https://www.lazada.com.ph/catalog/?q=Trese%20Budjette%20Tan", fullyBooked: "https://www.fullybookedonline.com/search?q=Trese%20Budjette%20Tan" },
+          mentions24h: 10, trendScore: 90, sourceCount: 1, sources: ["reddit"], lastSeenAtUtc: "2026-08-27T00:00:00.000Z",
+          metadata: { sourceBreakdown: { reddit: 10 } }, rank: 1, previousTrendScore: 80, scoreChange: 10, previousRank: null, rankChange: null,
+        },
+        {
+          canonicalKey: "quiet::someone", title: "Quiet Book", author: "Someone Else", coverUrl: null,
+          coverStatus: "missing", publishedYear: null, genre: null, vibe: null, isPHAuthor: false,
+          isTrending: false, firstSeenBySource: null, buySearchUrls: { shopee: "https://shopee.ph/search?keyword=Quiet%20Book%20Someone%20Else", lazada: "https://www.lazada.com.ph/catalog/?q=Quiet%20Book%20Someone%20Else", fullyBooked: "https://www.fullybookedonline.com/search?q=Quiet%20Book%20Someone%20Else" },
+          mentions24h: 5, trendScore: 40, sourceCount: 1, sources: ["reddit"], lastSeenAtUtc: "2026-08-27T00:00:00.000Z",
+          metadata: { sourceBreakdown: { reddit: 5 } }, rank: 2, previousTrendScore: 40, scoreChange: 0, previousRank: null, rankChange: null,
+        },
+      ],
+    } as never);
+    renderBoard({ booktokph: [], phbookclub: synthetic.phbookclub, goodreads: [] });
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(2);
+    const [trendingRow, steadyRow] = rows;
+    expect(trendingRow.textContent).toContain("Filipino author");
+    expect(trendingRow.textContent).toContain("Trending");
+    expect(trendingRow.textContent).not.toContain("Steady");
+    expect(steadyRow.textContent).not.toContain("Filipino author");
+    expect(steadyRow.textContent).toContain("Steady");
+    expect(steadyRow.textContent).not.toContain("Trending");
+  });
+
   it("filters every board to convergent books when the filter is active", () => {
     renderBoard({
       activeVibeFilter: "convergent",

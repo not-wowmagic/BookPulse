@@ -581,7 +581,8 @@ Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replac
 | 114 | ad06702 | feat(lean-down): firstSeenBySource from source_mentions earliest capture | PASS — 29/29 + ingest publish assertion (see below) |
 | 115 | 1ad4480 | feat(lean-down): read-edge vibe from explicit genre map | PASS — 15/15 incl. read-edge no-mutation test (see below) |
 | 116 | bc0c002 | feat(lean-down): read-edge buySearchUrls for Shopee/Lazada/Fully Booked search | PASS — 14/14 incl. encoding/order/no-# tests (see below) |
-| 117 | pending | test(lean-down): contract matrix one per honest field | PASS — backend 12/12 honestFields + frontend trending-api 7/7 (see below) |
+| 117 | aa6362a | test(lean-down): contract matrix one per honest field | PASS — backend 12/12 honestFields + frontend trending-api 7/7 (see below) |
+| 118 | pending | feat(lean-down): PH + Trending badges only from real fields | PASS — TrendingBoard tests + typecheck 0/0 (see below) |
 
 109 details: `supabase/migrations/202608270002_phase7_honest_fields.sql` adds `books.is_ph_author boolean not null default false` and `books.genre text` (null default) plus `idx_source_mentions_key_source_captured` for the 114 earliest-capture read. Reverse is documented in the migration header (drop both columns and the index); the up migration contains no drop. No DB was contacted (no credentials in this checkout).
 
@@ -600,4 +601,6 @@ Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replac
 116 details: `backend/core/buySearchUrls.js` builds stable-ordered `{shopee, lazada, fullyBooked}` search URLs (`shopee.ph/search?keyword=`, `lazada.com.ph/catalog/?q=`, `fullybookedonline.com/search?q=`) from whitespace-collapsed title + author via `encodeURIComponent`; no affiliate params, no `#` anywhere. Applied at the same read edge as vibe in `buildTrendingResponse` (present whenever title/author exist, genre-independent). Fixture regenerated additively. Frontend payload type gains required `buySearchUrls`.
 
 117 details: a single matrix test drives publish normalization plus the read edge for one present-when-real and one null/false-when-not book across genre, vibe, isPHAuthor, isTrending, firstSeenBySource and buySearchUrls (buy URLs present in both halves, since they derive from title+author which always exist). The frontend lossless-fixture test now also asserts the six new fields round-trip per book. Per-field unit tests from 109-116 remain as the finer pins.
+
+118 details: BookRow PH badge renders only when `isPHAuthor` is true (flag glyph kept as content, with sr-only "Filipino author" text instead of an aria-label on a bare span); the mobile zap and desktop status pill now read `isTrending` instead of the never-set legacy `trending` optional, which is deleted from the type (all 12 fixture rows read Steady). Purpose (antislop R-31): the PH flag is a scan signal for the Philippines-first audience, shown only for curated authors; the Trending pill is a derived status, shown only when the 113 rule fires. Tests: fixture rows carry exactly 2 PH badges (Trese, Some People Need Killing) and zero Trending pills; a synthetic pair proves present/hidden both ways. `book-data.test.ts` factory gained the new required-field defaults (typecheck). Antislop during-mode with the existing Brutalist Signal direction; no palette/type/motion changes.
 
