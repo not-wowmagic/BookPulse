@@ -1,11 +1,5 @@
-import { toPhtDisplay, toUtcIso } from "../core/time.js";
-
-function ensureData(operation, response) {
-  if (response.error) {
-    throw new Error(`${operation} failed: ${response.error.message}`);
-  }
-  return response.data;
-}
+import { toPhtDisplay, utcNowIso } from "../core/time.js";
+import { requireData, upsertAndSelect } from "./shared.js";
 
 export async function getCoverOverrideByCanonicalKey(supabase, canonicalKey) {
   const response = await supabase
@@ -14,35 +8,27 @@ export async function getCoverOverrideByCanonicalKey(supabase, canonicalKey) {
     .eq("canonical_key", canonicalKey)
     .maybeSingle();
 
-  if (response.error) {
-    throw new Error(`getCoverOverrideByCanonicalKey failed: ${response.error.message}`);
-  }
-
-  return response.data || null;
+  return requireData("getCoverOverrideByCanonicalKey", response, null) || null;
 }
 
 export async function upsertCoverOverride(supabase, payload) {
-  const response = await supabase
-    .from("cover_overrides")
-    .upsert(
-      {
-        canonical_key: payload.canonicalKey,
-        title: payload.title,
-        author: payload.author,
-        cover_url: payload.coverUrl,
-        notes: payload.notes || null,
-        created_by: payload.createdBy || "admin",
-        updated_at: payload.updatedAtUtc || toUtcIso(new Date()),
-      },
-      {
-        onConflict: "canonical_key",
-        ignoreDuplicates: false,
-      }
-    )
-    .select("canonical_key,cover_url,updated_at")
-    .single();
-
-  return ensureData("upsertCoverOverride", response);
+  return upsertAndSelect(supabase, {
+    operation: "upsertCoverOverride",
+    table: "cover_overrides",
+    row: {
+      canonical_key: payload.canonicalKey,
+      title: payload.title,
+      author: payload.author,
+      cover_url: payload.coverUrl,
+      notes: payload.notes || null,
+      created_by: payload.createdBy || "admin",
+      updated_at: payload.updatedAtUtc || utcNowIso(),
+    },
+    onConflict: "canonical_key",
+    columns: "canonical_key,cover_url,updated_at",
+    single: true,
+    fallbackMessage: null,
+  });
 }
 
 export async function countMissingMetadataFailures(supabase, canonicalKey) {
@@ -52,15 +38,12 @@ export async function countMissingMetadataFailures(supabase, canonicalKey) {
     .eq("canonical_key", canonicalKey)
     .eq("status", "failed");
 
-  if (response.error) {
-    throw new Error(`countMissingMetadataFailures failed: ${response.error.message}`);
-  }
-
+  requireData("countMissingMetadataFailures", response, null);
   return Number(response.count || 0);
 }
 
 export async function insertMissingMetadataLog(supabase, payload) {
-  const verifiedAtUtc = payload.verifiedAtUtc || toUtcIso(new Date());
+  const verifiedAtUtc = payload.verifiedAtUtc || utcNowIso();
   const verifiedAtPht = payload.verifiedAtPht || toPhtDisplay(verifiedAtUtc, payload.phtTimeZone || "Asia/Manila");
 
   const response = await supabase
@@ -83,7 +66,7 @@ export async function insertMissingMetadataLog(supabase, payload) {
     .select("id,status,verified_at_utc")
     .single();
 
-  return ensureData("insertMissingMetadataLog", response);
+  return requireData("insertMissingMetadataLog", response, null);
 }
 
 export async function applyCoverOverrideToBook(supabase, payload) {
@@ -95,15 +78,11 @@ export async function applyCoverOverrideToBook(supabase, payload) {
         ...payload.metadata,
         coverOverrideApplied: true,
       },
-      updated_at: payload.updatedAtUtc || toUtcIso(new Date()),
+      updated_at: payload.updatedAtUtc || utcNowIso(),
     })
     .eq("canonical_key", payload.canonicalKey)
     .select("canonical_key,cover_url,updated_at")
     .maybeSingle();
 
-  if (response.error) {
-    throw new Error(`applyCoverOverrideToBook failed: ${response.error.message}`);
-  }
-
-  return response.data || null;
+  return requireData("applyCoverOverrideToBook", response, null) || null;
 }

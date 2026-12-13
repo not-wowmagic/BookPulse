@@ -1,14 +1,4 @@
-function formatSupabaseError(operation, error) {
-  const message = error?.message || "Unknown Supabase error";
-  return new Error(`${operation} failed: ${message}`);
-}
-
-function requireData(operation, response) {
-  if (response.error) {
-    throw formatSupabaseError(operation, response.error);
-  }
-  return response.data;
-}
+import { requireData, upsertAndSelect } from "./shared.js";
 
 export async function startIngestRun(supabase, payload) {
   const response = await supabase
@@ -63,15 +53,13 @@ export async function upsertBooks(supabase, books) {
     updated_at: book.updatedAtUtc,
   }));
 
-  const response = await supabase
-    .from("books")
-    .upsert(rows, {
-      onConflict: "canonical_key",
-      ignoreDuplicates: false,
-    })
-    .select("canonical_key, trend_score, updated_at");
-
-  return requireData("upsertBooks", response);
+  return upsertAndSelect(supabase, {
+    operation: "upsertBooks",
+    table: "books",
+    row: rows,
+    onConflict: "canonical_key",
+    columns: "canonical_key, trend_score, updated_at",
+  });
 }
 
 export async function insertSourceMentions(supabase, rows) {
@@ -79,15 +67,13 @@ export async function insertSourceMentions(supabase, rows) {
     return [];
   }
 
-  const response = await supabase
-    .from("source_mentions")
-    .upsert(rows, {
-      onConflict: "canonical_key,source,captured_at",
-      ignoreDuplicates: false,
-    })
-    .select("id");
-
-  return requireData("insertSourceMentions", response);
+  return upsertAndSelect(supabase, {
+    operation: "insertSourceMentions",
+    table: "source_mentions",
+    row: rows,
+    onConflict: "canonical_key,source,captured_at",
+    columns: "id",
+  });
 }
 
 export async function getPublishedTrendingReadModel(supabase) {
@@ -101,21 +87,16 @@ export async function getPublishedTrendingReadModel(supabase) {
 }
 
 export async function publishTrendingReadModel(supabase, payload) {
-  const response = await supabase
-    .from("read_models")
-    .upsert(
-      {
-        key: "trending:latest",
-        payload,
-        updated_at: payload.generatedAtUtc,
-      },
-      {
-        onConflict: "key",
-        ignoreDuplicates: false,
-      }
-    )
-    .select("key, updated_at")
-    .single();
-
-  return requireData("publishTrendingReadModel", response);
+  return upsertAndSelect(supabase, {
+    operation: "publishTrendingReadModel",
+    table: "read_models",
+    row: {
+      key: "trending:latest",
+      payload,
+      updated_at: payload.generatedAtUtc,
+    },
+    onConflict: "key",
+    columns: "key, updated_at",
+    single: true,
+  });
 }

@@ -1,7 +1,17 @@
 const RETRYABLE_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504]);
 
-function sleep(ms) {
+export function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function bearerHeaders(apiToken, headers = {}) {
+  return { ...headers, Authorization: `Bearer ${apiToken}` };
+}
+
+function httpStatusError(url, status, responseText) {
+  const error = new Error(`HTTP ${status} calling ${url}: ${responseText.slice(0, 400)}`);
+  error.status = status;
+  return error;
 }
 
 function mergeSignals(externalSignal, timeoutSignal) {
@@ -61,11 +71,7 @@ export async function fetchJsonWithRetry(url, options = {}) {
       });
 
       if (!response.ok) {
-        const responseText = await response.text();
-        const statusError = new Error(
-          `HTTP ${response.status} calling ${url}: ${responseText.slice(0, 400)}`
-        );
-        statusError.status = response.status;
+        const statusError = httpStatusError(url, response.status, await response.text());
 
         if (!shouldRetry(statusError, response.status) || attempt === retries) {
           throw statusError;
