@@ -1,16 +1,7 @@
-import { useEffect, useRef } from "react";
 import { ArrowDown, Clock } from "lucide-react";
-import gsap from "gsap";
+import Reveal from "./Reveal";
 
 export default function Hero({ lastUpdated }) {
-  const heroRef = useRef(null);
-  const line1Ref = useRef(null);
-  const line2Ref = useRef(null);
-  const subtitleRef = useRef(null);
-  const platformsRef = useRef(null);
-  const ctaRef = useRef(null);
-  const metaRef = useRef(null);
-
   /* Force PHT (Asia/Manila) regardless of user's system timezone */
   const formattedTime = lastUpdated ? lastUpdated.toLocaleTimeString("en-PH", {
     timeZone: "Asia/Manila",
@@ -20,22 +11,8 @@ export default function Hero({ lastUpdated }) {
     hour12: true,
   }) : "Waiting for first snapshot";
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.4 });
-      tl.fromTo(line1Ref.current, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" })
-        .fromTo(line2Ref.current, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" }, "-=0.55")
-        .fromTo(subtitleRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, "-=0.3")
-        .fromTo(platformsRef.current, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, "-=0.15")
-        .fromTo(ctaRef.current, { y: 14, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "power2.out" }, "-=0.1")
-        .fromTo(metaRef.current, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, "-=0.05");
-    }, heroRef);
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
-      ref={heroRef}
       id="hero-section"
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
       aria-label="BookPulse hero — real-time Filipino book trends"
@@ -49,46 +26,44 @@ export default function Hero({ lastUpdated }) {
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center text-center container-bp">
         <div className="overflow-hidden">
-          <h1 ref={line1Ref} className="font-heading font-bold text-white tracking-tighter leading-none text-[clamp(4rem,12vw,11rem)]"
-              style={{ opacity: 0 }}>
+          <Reveal as="h1" y={60} duration={800} delay={400} rootMargin="0px"
+                  className="font-heading font-bold text-white tracking-tighter leading-none text-[clamp(4rem,12vw,11rem)]">
             Book
-          </h1>
+          </Reveal>
         </div>
         <div className="overflow-hidden mt-2">
-          <span ref={line2Ref} className="block font-heading font-bold text-signal tracking-tighter leading-none text-[clamp(4rem,12vw,11rem)]"
-              style={{ opacity: 0 }}
-              aria-label="Pulse">
+          <Reveal as="span" y={60} duration={800} delay={650} rootMargin="0px"
+                  className="block font-heading font-bold text-signal tracking-tighter leading-none text-[clamp(4rem,12vw,11rem)]"
+                  aria-label="Pulse">
             Pulse
-          </span>
+          </Reveal>
         </div>
 
         {/* Subtitle — generous gap */}
-        <p ref={subtitleRef}
-           className="font-drama text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white/50 mt-12 md:mt-16 max-w-2xl leading-relaxed"
-           style={{ opacity: 0 }}>
+        <Reveal as="p" y={20} duration={600} delay={1150} rootMargin="0px"
+           className="font-drama text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white/50 mt-12 md:mt-16 max-w-2xl leading-relaxed">
           Real-time book trends from the Filipino reading pulse.
-        </p>
+        </Reveal>
 
         {/* Platform list */}
-        <p ref={platformsRef}
+        <Reveal as="p" y={14} duration={600} delay={1600} rootMargin="0px"
            className="font-data text-xs text-white/50 mt-8 tracking-[0.25em] uppercase"
-           style={{ opacity: 0 }}
            aria-label="Data sources: BookTokPH, r/phbookclub, Goodreads">
           BookTokPH · r/phbookclub · Goodreads
-        </p>
+        </Reveal>
 
         {/* CTA — mt-12, min 44px touch target */}
-        <div ref={ctaRef} className="mt-12" style={{ opacity: 0 }}>
+        <Reveal as="div" y={14} scale={0.97} duration={600} delay={2000} rootMargin="0px" className="mt-12">
           <a href="#trending-board" id="hero-cta"
              className="inline-flex items-center justify-center gap-3 bg-signal hover:bg-signal-dark text-white font-heading font-bold text-sm tracking-widest uppercase rounded-full border-2 border-signal hover:border-signal-dark transition-all duration-300 no-underline shadow-glow hover:shadow-glow-hover px-10 py-4 min-h-11">
             Explore Trending Books
             <ArrowDown size={18} className="animate-bounce" aria-hidden="true" />
           </a>
-        </div>
+        </Reveal>
 
         {/* Meta — PHT-locked timestamp */}
-        <div ref={metaRef} className="mt-10 flex flex-wrap items-center justify-center gap-4 text-white/50 font-data text-micro tracking-wide"
-             style={{ opacity: 0 }}
+        <Reveal as="div" y={10} duration={600} delay={2500} rootMargin="0px"
+             className="mt-10 flex flex-wrap items-center justify-center gap-4 text-white/50 font-data text-micro tracking-wide"
              aria-label={`Last synced at ${formattedTime} Philippine Standard Time`}>
           <Clock size={12} aria-hidden="true" />
           <span>Last synced: {formattedTime}</span>
@@ -96,7 +71,7 @@ export default function Hero({ lastUpdated }) {
           <span>Auto-refresh: 60s</span>
           <span className="text-white/10" aria-hidden="true">·</span>
           <span>3 platforms</span>
-        </div>
+        </Reveal>
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-black to-transparent" aria-hidden="true" />

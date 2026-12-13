@@ -1,14 +1,11 @@
-import { useEffect, useRef, memo } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { memo } from "react";
 import {
   Hash, MessageCircle, BookOpen, Zap, ArrowUp,
   TrendingUp, TrendingDown, Layers,
 } from "lucide-react";
 import BookCover from "./BookCover";
+import Reveal from "./Reveal";
 import VibeFilterBar from "./VibeFilterBar";
-
-gsap.registerPlugin(ScrollTrigger);
 
 /* ═══════════════════════════════════════════════════════
    Platform Config
@@ -57,7 +54,7 @@ function sanitize(str) {
 }
 
 /* ═══════════════════════════════════════════════════════
-   BookRow — Enhanced with sparkline, momentum, badges
+   BookRow — one responsive DOM (mobile areas, desktop grid)
    ═══════════════════════════════════════════════════════ */
 
 const BookRow = memo(function BookRow({ book, rank, config }) {
@@ -66,148 +63,122 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
   const safeGenre = sanitize(book.genre);
   const score = Number(book.trendScore) || 0;
   const delta = book.scoreChange;
+  const scoreColor = score >= 85
+    ? "text-signal"
+    : score >= 70
+      ? "text-white/50 md:text-white"
+      : "text-white/50 md:text-white/40";
 
   return (
-    <>
-      {/* ── DESKTOP: CSS Grid row ── */}
-      <div
-        className="hidden md:grid book-grid-v2 group border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200 px-8 py-6"
-        role="row"
-        aria-label={`Rank ${rank}: ${safeTitle} by ${safeAuthor}, score ${score}`}
-      >
-        {/* Col 1: Rank */}
-        <div className="text-right flex items-center justify-end" role="cell">
-          <span className="font-data text-xl font-bold text-white/40 tabular-nums">
-            {String(rank).padStart(2, "0")}
-          </span>
-        </div>
+    <div
+      className="book-row-single book-grid-v2 group border-b border-white/[0.04] last:border-none hover:bg-white/[0.02] transition-colors duration-200 px-5 py-5 md:px-8 md:py-6"
+      role="row"
+      aria-label={`Rank ${rank}: ${safeTitle} by ${safeAuthor}, score ${score}`}
+    >
+      {/* Col 1: Rank */}
+      <div className="br-rank flex items-center justify-end" role="cell">
+        <span className="font-data text-base md:text-xl font-bold text-white/50 md:text-white/40 tabular-nums">
+          {String(rank).padStart(2, "0")}
+        </span>
+      </div>
 
-        {/* Col 2: Cover + Title + Badges */}
-        <div className="flex items-center gap-4 min-w-0" role="cell">
-          <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={52} />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <p className="font-heading font-semibold text-white text-lg group-hover:text-signal transition-colors duration-200 truncate leading-tight">
-                {safeTitle}
-              </p>
-              {book.isConvergent && (
-                <span className="convergence-badge font-data" aria-label="Trending on multiple platforms">
-                  <Layers size={9} aria-hidden="true" />
-                  CROSSOVER
-                </span>
-              )}
-              {book.isPHAuthor && (
-                <span className="text-micro shrink-0 font-data" aria-label="Filipino author">
-                  🇵🇭
-                </span>
-              )}
-            </div>
-            <p className="font-data text-micro text-white/50 truncate mt-1.5 tracking-wide">
-              {safeAuthor}
-              <span className="text-white/50"> · {safeGenre}</span>
-              {book.vibe && (
-                <span className="text-white/50"> · {book.vibe}</span>
-              )}
+      {/* Col 2: Cover + Title + Badges */}
+      <div className="br-title flex items-center gap-3 md:gap-4 min-w-0" role="cell">
+        <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={48} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 md:gap-2">
+            <p className="font-heading font-semibold text-white text-base md:text-lg group-hover:text-signal transition-colors duration-200 truncate leading-tight">
+              {safeTitle}
             </p>
+            {book.isConvergent && (
+              <span className="convergence-badge font-data shrink-0" aria-label="Trending on multiple platforms">
+                <Layers size={9} aria-hidden="true" />
+                <span className="hidden md:inline">CROSSOVER</span>
+              </span>
+            )}
+            {book.isPHAuthor && (
+              <span className="text-micro shrink-0 font-data" aria-label="Filipino author">
+                🇵🇭
+              </span>
+            )}
           </div>
+          <p className="font-data text-micro text-white/50 truncate mt-1 md:mt-1.5 tracking-wide">
+            {safeAuthor}
+            <span className="hidden md:inline text-white/50"> · {safeGenre}</span>
+            {book.vibe && (
+              <span className="hidden md:inline text-white/50"> · {book.vibe}</span>
+            )}
+          </p>
         </div>
+      </div>
 
-        {/* Col 3: Stat */}
-        <div className="text-right flex items-center justify-end" role="cell">
-          <span className="font-data text-sm text-white/50 tabular-nums">
-            {config.formatStat(book[config.statKey] || book.mentions || 0)}
-          </span>
-        </div>
+      {/* Col 3: Stat (desktop) */}
+      <div className="hidden md:flex text-right items-center justify-end" role="cell">
+        <span className="font-data text-sm text-white/50 tabular-nums">
+          {config.formatStat(book[config.statKey] || book.mentions || 0)}
+        </span>
+      </div>
 
-        {/* Col 4: previous published snapshot */}
-        <div className="flex items-center justify-center" role="cell">
-          <span className="font-data text-xs text-white/50 tabular-nums">
-            {book.previousTrendScore ?? "—"}
-          </span>
-        </div>
+      {/* Col 4: previous published snapshot (desktop) */}
+      <div className="hidden md:flex items-center justify-center" role="cell">
+        <span className="font-data text-xs text-white/50 tabular-nums">
+          {book.previousTrendScore ?? "—"}
+        </span>
+      </div>
 
-        {/* Col 5: Momentum Delta */}
-        <div className="flex items-center justify-end gap-1" role="cell">
-          {delta > 0 ? (
-            <span className="momentum-tag momentum-tag--up font-data">
+      {/* Col 5: Momentum Delta (desktop pill, mobile arrow glyph) */}
+      <div className="br-delta flex items-center justify-end gap-1" role="cell">
+        {delta > 0 ? (
+          <>
+            <span className="momentum-tag momentum-tag--up font-data max-md:hidden">
               <TrendingUp size={10} aria-hidden="true" />
               +{delta}
             </span>
-          ) : delta < 0 ? (
-            <span className="momentum-tag momentum-tag--down font-data">
+            <span className="font-data text-micro tabular-nums text-up md:hidden">↑{delta}</span>
+          </>
+        ) : delta < 0 ? (
+          <>
+            <span className="momentum-tag momentum-tag--down font-data max-md:hidden">
               <TrendingDown size={10} aria-hidden="true" />
               {delta}
             </span>
-          ) : (
-            <span className="momentum-tag momentum-tag--flat font-data">—</span>
-          )}
-        </div>
+            <span className="font-data text-micro tabular-nums text-down md:hidden">↓{Math.abs(delta)}</span>
+          </>
+        ) : (
+          <span className="momentum-tag momentum-tag--flat font-data max-md:hidden">—</span>
+        )}
+      </div>
 
-        {/* Col 6: Score */}
-        <div className="text-right flex items-center justify-end" role="cell">
-          <span className={`font-data text-xl font-bold tabular-nums ${
-            score >= 85 ? "text-signal" : score >= 70 ? "text-white" : "text-white/40"
-          }`}>
+      {/* Col 6: Score */}
+      <div className="br-score flex items-center justify-end gap-1.5" role="cell">
+        <span className="flex items-baseline">
+          <span className={`font-data text-lg md:text-xl font-bold tabular-nums ${scoreColor}`}>
             {score}
           </span>
-          <span className="font-data text-micro text-white/50 ml-0.5">/100</span>
-        </div>
-
-        {/* Col 7: Status + Expand */}
-        <div className="flex items-center justify-end gap-2" role="cell">
-          {book.trending ? (
-            <div className="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20 px-3 py-1.5"
-                 >
-              <Zap size={10} fill="currentColor" aria-hidden="true" />
-              <span className="font-data text-micro font-bold uppercase tracking-widest">Trending</span>
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-2 bg-white/[0.04] text-white/60 rounded-full border border-white/8 px-3 py-1.5"
-                 >
-              <ArrowUp size={10} aria-hidden="true" />
-              <span className="font-data text-micro uppercase tracking-widest">Steady</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ── MOBILE: Card layout ── */}
-      <div className="flex md:hidden items-center gap-4 border-b border-white/[0.04] last:border-none p-5"
-           role="row"
-           aria-label={`Rank ${rank}: ${safeTitle}, score ${score}`}>
-        <span className="font-data text-base font-bold text-white/50 tabular-nums w-8 text-right flex-shrink-0" role="cell">
-          {String(rank).padStart(2, "0")}
+          <span className="font-data text-micro text-white/50 ml-0.5 hidden md:inline">/100</span>
         </span>
-        <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={44} />
-        <div className="flex-1 min-w-0" role="cell">
-          <div className="flex items-center gap-1.5">
-            <p className="font-heading font-semibold text-white text-base truncate leading-tight">
-              {safeTitle}
-            </p>
-            {book.isConvergent && <Layers size={10} className="text-signal flex-shrink-0" aria-hidden="true" />}
-            {book.isPHAuthor && <span className="text-micro flex-shrink-0">🇵🇭</span>}
-          </div>
-          <p className="font-data text-micro text-white/50 truncate mt-1">
-            {safeAuthor}
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-1 flex-shrink-0" role="cell">
-          <div className="flex items-center gap-1.5">
-            <span className={`font-data text-lg font-bold tabular-nums ${
-              score >= 85 ? "text-signal" : "text-white/50"
-            }`}>
-              {score}
-            </span>
-            {book.trending && <Zap size={12} className="text-signal" fill="currentColor" aria-hidden="true" />}
-          </div>
-          {delta != null && delta !== 0 && (
-            <span className={`font-data text-micro tabular-nums ${delta > 0 ? "text-up" : "text-down"}`}>
-              {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
-            </span>
-          )}
-        </div>
+        {book.trending && (
+          <Zap size={12} className="text-signal md:hidden" fill="currentColor" aria-hidden="true" />
+        )}
       </div>
-    </>
+
+      {/* Col 7: Status (desktop) */}
+      <div className="hidden md:flex items-center justify-end gap-2" role="cell">
+        {book.trending ? (
+          <div className="inline-flex items-center gap-2 bg-signal/10 text-signal rounded-full border border-signal/20 px-3 py-1.5"
+               >
+            <Zap size={10} fill="currentColor" aria-hidden="true" />
+            <span className="font-data text-micro font-bold uppercase tracking-widest">Trending</span>
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-2 bg-white/[0.04] text-white/60 rounded-full border border-white/8 px-3 py-1.5"
+               >
+            <ArrowUp size={10} aria-hidden="true" />
+            <span className="font-data text-micro uppercase tracking-widest">Steady</span>
+          </div>
+        )}
+      </div>
+    </div>
   );
 });
 
@@ -216,26 +187,13 @@ const BookRow = memo(function BookRow({ book, rank, config }) {
    ═══════════════════════════════════════════════════════ */
 
 function PlatformBoard({ platformKey, books }) {
-  const boardRef = useRef(null);
   const config = PLATFORM_CONFIG[platformKey];
   const { Icon } = config;
   const sortedBooks = [...books].sort((a, b) => (b.trendScore || b.velocityScore || 0) - (a.trendScore || a.velocityScore || 0));
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(boardRef.current,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, ease: "power2.out",
-          scrollTrigger: { trigger: boardRef.current, start: "top 88%", toggleActions: "play none none none" }
-        }
-      );
-    }, boardRef);
-    return () => ctx.revert();
-  }, []);
-
   if (sortedBooks.length === 0) {
     return (
-      <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden px-5 py-12 md:px-8">
+      <Reveal y={20} duration={600} rootMargin="0px 0px -12% 0px" className="bg-surface border border-white/[0.07] rounded-card overflow-hidden px-5 py-12 md:px-8">
         <div className="flex items-center gap-4 mb-4">
           <div className={`w-10 h-10 ${config.accentBg} rounded-icon flex items-center justify-center`}>
             <Icon size={18} className="text-white" aria-hidden="true" />
@@ -243,12 +201,12 @@ function PlatformBoard({ platformKey, books }) {
           <h3 className="font-heading text-lg font-bold text-white">{config.label}</h3>
         </div>
         <p className="font-data text-xs text-white/50">No books match the current filter.</p>
-      </div>
+      </Reveal>
     );
   }
 
   return (
-    <div ref={boardRef} className="bg-surface border border-white/[0.07] rounded-card overflow-hidden"
+    <Reveal y={20} duration={600} rootMargin="0px 0px -12% 0px" className="bg-surface border border-white/[0.07] rounded-card overflow-hidden"
          role="table" aria-label={`${config.label} trending books`}>
 
       {/* Platform Header */}
@@ -289,7 +247,7 @@ function PlatformBoard({ platformKey, books }) {
           <BookRow key={book.id} book={book} rank={i + 1} config={config} />
         ))}
       </div>
-    </div>
+    </Reveal>
   );
 }
 
@@ -302,25 +260,8 @@ export default function TrendingBoard({
   status, mode, error,
   activeVibeFilter, setActiveVibeFilter,
 }) {
-  const sectionRef = useRef(null);
-  const headerRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (headerRef.current) {
-        gsap.fromTo(headerRef.current.children,
-          { y: 24, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.08,
-            scrollTrigger: { trigger: headerRef.current, start: "top 85%", toggleActions: "play none none none" }
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <section ref={sectionRef} id="trending-board" tabIndex={-1} className="bg-black section-bp"
+    <section id="trending-board" tabIndex={-1} className="bg-black section-bp"
              aria-label="Live book trend rankings for the Philippines">
       <div className="container-bp">
 
@@ -335,20 +276,23 @@ export default function TrendingBoard({
         )}
 
         {/* Section Header */}
-        <div ref={headerRef} className="mb-8">
-          <p className="font-data text-xs text-signal uppercase mb-4 tracking-eyebrow" 
+        <div className="mb-8">
+          <Reveal as="p" y={24} duration={600} delay={0} rootMargin="0px 0px -15% 0px"
+             className="font-data text-xs text-signal uppercase mb-4 tracking-eyebrow"
              aria-hidden="true">
             // Live Rankings
-          </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none text-white">
+          </Reveal>
+          <Reveal as="h2" y={24} duration={600} delay={80} rootMargin="0px 0px -15% 0px"
+             className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter leading-none text-white">
             Trending in the
             <span className="block font-drama text-4xl md:text-5xl lg:text-6xl text-signal leading-none mt-3">
               Philippines.
             </span>
-          </h2>
-          <p className="font-data text-xs text-white/50 mt-6 max-w-xl leading-relaxed tracking-[0.05em]">
+          </Reveal>
+          <Reveal as="p" y={24} duration={600} delay={160} rootMargin="0px 0px -15% 0px"
+             className="font-data text-xs text-white/50 mt-6 max-w-xl leading-relaxed tracking-[0.05em]">
             Separated by platform. Ranked by trend velocity. Auto-updated every 60 seconds.
-          </p>
+          </Reveal>
         </div>
 
         {/* Vibe Filter Bar */}

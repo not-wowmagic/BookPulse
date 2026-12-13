@@ -1,5 +1,4 @@
-import { useRef, useEffect } from "react";
-import gsap from "gsap";
+import Reveal from "./Reveal";
 
 const FILTER_OPTIONS = [
   { key: "all", label: "All books" },
@@ -11,25 +10,14 @@ const FILTER_OPTIONS = [
  * Placed at the top of TrendingBoard.
  */
 export default function VibeFilterBar({ activeFilter, setActiveFilter }) {
-  const barRef = useRef(null);
-
-  useEffect(() => {
-    if (barRef.current) {
-      gsap.fromTo(
-        barRef.current,
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }
-      );
-    }
-  }, []);
-
   return (
-    <div
-      ref={barRef}
+    <Reveal
+      y={12}
+      duration={600}
+      rootMargin="0px"
       className="relative mb-2"
       role="toolbar"
       aria-label="Filter trend books"
-      style={{ opacity: 0 }}
     >
       <div className="vibe-filter-scroll">
         {FILTER_OPTIONS.map((opt) => {
@@ -47,6 +35,6 @@ export default function VibeFilterBar({ activeFilter, setActiveFilter }) {
           );
         })}
       </div>
-    </div>
+    </Reveal>
   );
 }

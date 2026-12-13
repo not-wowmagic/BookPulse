@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Radio, ChevronDown } from "lucide-react";
-import gsap from "gsap";
+import Reveal from "./Reveal";
 
 export default function Navbar() {
-  const navRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -12,22 +11,16 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    gsap.fromTo(
-      navRef.current,
-      { y: -80, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.3 }
-    );
-  }, []);
-
   return (
-    <nav
-      ref={navRef}
+    <Reveal
+      as="nav"
+      y={-80}
+      duration={800}
+      delay={300}
+      rootMargin="0px"
       id="navbar-main"
-      className={`fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 w-auto max-w-[calc(100vw-2rem)] ${
-        scrolled ? "top-3" : "top-5"
-      }`}
-      style={{ opacity: 0 }}
+      style={{ top: scrolled ? "0.75rem" : "1.25rem" }}
+      className="fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 w-auto max-w-[calc(100vw-2rem)]"
     >
       <div
         className={`flex items-center gap-4 md:gap-6 px-5 md:px-8 py-3 md:py-3.5 border-2 border-black transition-all duration-500 ${
@@ -92,6 +85,6 @@ export default function Navbar() {
           <ChevronDown size={12} aria-hidden="true" />
         </button>
       </div>
-    </nav>
+    </Reveal>
   );
 }
