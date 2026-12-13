@@ -92,3 +92,25 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run bundle-budget
+
+  e2e-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      # Intercepted /api/trending fixture: no Supabase, Redis or cron secret.
+      - run: npm run e2e-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore

@@ -13,6 +13,7 @@
     "test-backend": "node --test backend/tests/*.test.js",
     "test-frontend": "vitest run",
     "bundle-budget": "node scripts/measure.mjs --budgets budgets.json",
+    "e2e-smoke": "playwright test",
     "measure": "node scripts/measure.mjs",
     "ingest:once": "node backend/scripts/runIngestOnce.js",
     "screenshots": "node scripts/screenshots.mjs",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.66.0",
     "@sveltejs/adapter-vercel": "^5.0.0",
     "@sveltejs/kit": "^2.0.0",
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
@@ -43,3 +45,4 @@
     "vitest": "^3.0.0"
   }
 }
+
