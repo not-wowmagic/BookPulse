@@ -3,6 +3,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import type { TrendingBook } from "$lib/trending-types";
   import { sanitize } from "$lib/sanitize";
+  import { spreadTimelineParts } from "$lib/spread-timeline";
   import type { PlatformConfig } from "$lib/platform-config";
 
   let { book, rank, config }: { book: TrendingBook; rank: number; config: PlatformConfig } = $props();
@@ -13,6 +14,8 @@
   const safeVibe = $derived(sanitize(book.vibe));
   // 119: genre/vibe suffixes render only when a real value exists.
   const metaParts = $derived([safeGenre, safeVibe].filter((part) => part.length > 0));
+  // 120: spread timeline only when firstSeenBySource covers 2+ sources.
+  const spreadParts = $derived(spreadTimelineParts(book.firstSeenBySource));
   const score = $derived(Number(book.trendScore) || 0);
   const delta = $derived(book.scoreChange);
   const scoreColor = $derived(
@@ -61,6 +64,11 @@
           <span class="hidden md:inline text-white/50"> · {metaParts.join(" · ")}</span>
         {/if}
       </p>
+      {#if spreadParts.length >= 2}
+        <p class="font-data text-micro text-white/50 truncate mt-1 tracking-wide">
+          Spread: {spreadParts.join(" · ")}
+        </p>
+      {/if}
     </div>
   </div>
 

@@ -141,6 +141,20 @@ describe("TrendingBoard", () => {
     expect(row?.textContent).toContain("Budjette Tan · Fantasy fiction · Fantasy");
   });
 
+  it("120: Spread timeline only on multi-source rows (Fourth Wing, Day 0 both), hidden on single-source rows", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    const spreadRows = rows.filter((row) => row.textContent?.includes("Spread:"));
+    // Fourth Wing sits on BookTokPH + Goodreads with two first-seen sources.
+    expect(spreadRows).toHaveLength(2);
+    for (const row of spreadRows) {
+      expect(row.textContent).toContain("TikTok Day 0");
+      expect(row.textContent).toContain("Goodreads Day 0");
+    }
+    const trese = rows.find((row) => (row.getAttribute("aria-label") ?? "").includes("Trese"));
+    expect(trese?.textContent).not.toContain("Spread:");
+  });
+
   it("filters every board to convergent books when the filter is active", () => {
     renderBoard({
       activeVibeFilter: "convergent",
