@@ -34,7 +34,7 @@
         <a
           href={bookHref(topBook.canonicalKey)}
           aria-label={`View details for ${topBook.title} by ${topBook.author}`}
-          class="book-of-week-card__link block transition-colors duration-300 hover:border-signal/40"
+          class="book-of-week-card__link block"
         >
         <div class="book-of-week-card__bg" aria-hidden="true"></div>
 

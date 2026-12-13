@@ -10,8 +10,9 @@
     book.mentions24h >= 1000 ? `${(book.mentions24h / 1000).toFixed(1)}K` : String(book.mentions24h || 0),
   );
 
-  // Signed deltas: positive reads "+N", negative keeps its minus, null and
-  // zero keep a fixed slot ("—") so missing values never shift the grid.
+  // Signed deltas: positive reads "+N", negative keeps its minus, a real
+  // zero reads "0", and only null renders the fixed "—" slot so missing
+  // values never shift the grid.
   function signed(value: number | null): string {
     if (value === null || value === undefined) return "—";
     return value > 0 ? `+${value}` : String(value);
