@@ -15,6 +15,7 @@
   import {
     parseBoardFilters,
     serializeBoardFilters,
+    toggleBoardSource,
     type BoardFilters,
   } from "$lib/board-filters";
 
@@ -79,6 +80,8 @@
       filters={boardFilters}
       onSearchChange={(q) => updateBoardFilters({ ...boardFilters, q }, "replace")}
       onSortChange={(sort) => updateBoardFilters({ ...boardFilters, sort }, "push")}
+      onToggleSource={(key) =>
+        updateBoardFilters({ ...boardFilters, sources: toggleBoardSource(boardFilters.sources, key) }, "push")}
     />
   </SectionBoundary>
 

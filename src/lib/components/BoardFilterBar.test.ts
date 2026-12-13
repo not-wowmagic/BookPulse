@@ -8,18 +8,22 @@ function renderBar(
   callbacks: {
     onSearchChange?: (q: string) => void;
     onSortChange?: (sort: string) => void;
+    onToggleSource?: (key: string) => void;
   } = {},
 ) {
   const onSearchChange = vi.fn<(q: string) => void>(callbacks.onSearchChange);
   const onSortChange = vi.fn<(sort: string) => void>(callbacks.onSortChange);
+  const onToggleSource = vi.fn<(key: string) => void>(callbacks.onToggleSource);
   const view = render(BoardFilterBar, {
     props: {
       filters: { ...DEFAULT_BOARD_FILTERS, ...overrides },
+      platformCounts: { booktokph: 4, phbookclub: 4, goodreads: 4 },
       onSearchChange,
       onSortChange,
+      onToggleSource,
     },
   });
-  return { ...view, onSearchChange, onSortChange };
+  return { ...view, onSearchChange, onSortChange, onToggleSource };
 }
 
 afterEach(() => {
@@ -75,6 +79,22 @@ describe("BoardFilterBar search (137)", () => {
     await fireEvent.change(select, { target: { value: "momentum" } });
     expect(onSortChange).toHaveBeenCalledTimes(1);
     expect(onSortChange).toHaveBeenCalledWith("momentum");
+  });
+
+  it("139: platform chips show counts, pressed state follows ?src=, and clicks toggle one platform", async () => {
+    const { onToggleSource } = renderBar({ sources: ["goodreads"] });
+    const tiktok = screen.getByRole("button", { name: "Show only BookTokPH" });
+    const reddit = screen.getByRole("button", { name: "Show only r/phbookclub" });
+    const goodreads = screen.getByRole("button", { name: "Show only Goodreads" });
+    expect(tiktok.getAttribute("aria-pressed")).toBe("false");
+    expect(goodreads.getAttribute("aria-pressed")).toBe("true");
+    expect(tiktok.textContent).toContain("(4)");
+    expect(tiktok.className).toContain("min-h-11");
+    await fireEvent.click(tiktok);
+    expect(onToggleSource).toHaveBeenCalledWith("booktokph");
+    await fireEvent.click(goodreads);
+    expect(onToggleSource).toHaveBeenCalledWith("goodreads");
+    expect(reddit).toBeTruthy();
   });
 
   it("input and clear button are at least 44px targets", () => {

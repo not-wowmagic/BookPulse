@@ -1,15 +1,20 @@
 <script lang="ts">
   import Icon from "$lib/components/Icon.svelte";
   import { sortLabel, type BoardFilters, type BoardSort } from "$lib/board-filters";
+  import { PLATFORM_CONFIG, PLATFORM_ORDER, type PlatformKey } from "$lib/platform-config";
 
   let {
     filters,
+    platformCounts = {},
     onSearchChange,
     onSortChange,
+    onToggleSource,
   }: {
     filters: BoardFilters;
+    platformCounts?: Partial<Record<PlatformKey, number>>;
     onSearchChange?: (q: string) => void;
     onSortChange?: (sort: BoardSort) => void;
+    onToggleSource?: (key: PlatformKey) => void;
   } = $props();
 
   const SORT_OPTIONS: BoardSort[] = ["board", "score", "mentions", "momentum", "recent"];
@@ -118,5 +123,39 @@
         />
       </div>
     </div>
+  </div>
+
+  <div class="mt-5">
+    <span
+      id="board-platforms-label"
+      class="font-data text-micro text-white/60 uppercase tracking-eyebrow block mb-2"
+    >
+      Platforms
+    </span>
+    <div
+      class="flex flex-wrap gap-2"
+      role="group"
+      aria-labelledby="board-platforms-label"
+      aria-label="Filter by platform"
+    >
+      {#each PLATFORM_ORDER as key (key)}
+        {@const isSelected = filters.sources.includes(key)}
+        <button
+          type="button"
+          aria-pressed={isSelected}
+          aria-label={`Show only ${PLATFORM_CONFIG[key].label}`}
+          onclick={() => onToggleSource?.(key)}
+          class="vibe-pill min-h-11 {isSelected ? 'vibe-pill--active' : ''}"
+        >
+          {PLATFORM_CONFIG[key].label}
+          {#if typeof platformCounts[key] === "number"}
+            <span class="tabular-nums">({platformCounts[key]})</span>
+          {/if}
+        </button>
+      {/each}
+    </div>
+    <p class="font-data text-micro text-white/50 mt-2">
+      No platform selected shows all three boards.
+    </p>
   </div>
 </div>

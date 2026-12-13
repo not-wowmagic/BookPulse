@@ -25,6 +25,7 @@
     filters = DEFAULT_BOARD_FILTERS,
     onSearchChange,
     onSortChange,
+    onToggleSource,
   }: {
     booktokph: TrendingBook[];
     phbookclub: TrendingBook[];
@@ -37,6 +38,7 @@
     filters?: BoardFilters;
     onSearchChange?: (q: string) => void;
     onSortChange?: (sort: BoardSort) => void;
+    onToggleSource?: (key: PlatformKey) => void;
   } = $props();
 
   const boards = $derived<Record<PlatformKey, TrendingBook[]>>({
@@ -48,6 +50,13 @@
   // store already narrowed: q/genre/src plus the chosen sort order.
   const appliedBoards = $derived(applyBoardFilters(boards, filters));
   const visible = $derived(visiblePlatforms(filters));
+  // Chip counts read the lists as handed to this section (post vibe-filter,
+  // pre URL filters) so they describe what each board currently holds.
+  const platformCounts = $derived<Partial<Record<PlatformKey, number>>>({
+    booktokph: boards.booktokph.length,
+    phbookclub: boards.phbookclub.length,
+    goodreads: boards.goodreads.length,
+  });
 </script>
 
 <section
@@ -109,7 +118,7 @@
 
     <VibeFilterBar activeFilter={activeVibeFilter} setActiveFilter={setActiveVibeFilter} />
 
-    <BoardFilterBar {filters} {onSearchChange} {onSortChange} />
+    <BoardFilterBar {filters} {platformCounts} {onSearchChange} {onSortChange} {onToggleSource} />
 
     <div class="flex flex-col gap-16 mt-10">
         {#each visible as platformKey (platformKey)}
