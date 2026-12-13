@@ -155,6 +155,30 @@ describe("TrendingBoard", () => {
     expect(trese?.textContent).not.toContain("Spread:");
   });
 
+  it("121: buy links per row come only from buySearchUrls (https search, _blank, noopener, 44px targets, no '#')", () => {
+    renderBoard();
+    const rows = screen.getAllByRole("row").filter((row) => row.getAttribute("aria-label"));
+    expect(rows).toHaveLength(12);
+    for (const row of rows) {
+      const links = [...row.querySelectorAll("a")];
+      expect(links).toHaveLength(3);
+      for (const link of links) {
+        const href = link.getAttribute("href") ?? "";
+        expect(href.startsWith("https://"), href).toBe(true);
+        expect(href).not.toBe("#");
+        expect(link.getAttribute("target")).toBe("_blank");
+        expect(link.getAttribute("rel") ?? "").toContain("noopener");
+        expect(link.className).toContain("min-h-11");
+      }
+      expect(links.map((l) => l.textContent?.trim())).toEqual(["Shopee", "Lazada", "Fully Booked"]);
+    }
+    const treseRow = rows.find((row) => (row.getAttribute("aria-label") ?? "").includes("Trese"));
+    const hrefs = [...(treseRow?.querySelectorAll("a") ?? [])].map((l) => l.getAttribute("href"));
+    expect(hrefs).toContain("https://shopee.ph/search?keyword=Trese%20Budjette%20Tan");
+    expect(hrefs).toContain("https://www.lazada.com.ph/catalog/?q=Trese%20Budjette%20Tan");
+    expect(hrefs).toContain("https://www.fullybookedonline.com/search?q=Trese%20Budjette%20Tan");
+  });
+
   it("filters every board to convergent books when the filter is active", () => {
     renderBoard({
       activeVibeFilter: "convergent",

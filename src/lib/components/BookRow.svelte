@@ -16,6 +16,14 @@
   const metaParts = $derived([safeGenre, safeVibe].filter((part) => part.length > 0));
   // 120: spread timeline only when firstSeenBySource covers 2+ sources.
   const spreadParts = $derived(spreadTimelineParts(book.firstSeenBySource));
+  // 121: buy links only from buySearchUrls, https destinations only.
+  const buyLinks = $derived(
+    [
+      { label: "Shopee", url: book.buySearchUrls?.shopee },
+      { label: "Lazada", url: book.buySearchUrls?.lazada },
+      { label: "Fully Booked", url: book.buySearchUrls?.fullyBooked },
+    ].filter((link) => typeof link.url === "string" && link.url.startsWith("https://")),
+  );
   const score = $derived(Number(book.trendScore) || 0);
   const delta = $derived(book.scoreChange);
   const scoreColor = $derived(
@@ -68,6 +76,26 @@
         <p class="font-data text-micro text-white/50 truncate mt-1 tracking-wide">
           Spread: {spreadParts.join(" · ")}
         </p>
+      {/if}
+      {#if buyLinks.length > 0}
+        <div
+          class="flex flex-wrap items-center gap-2 mt-2"
+          role="group"
+          aria-label={`Search for ${safeTitle} by ${safeAuthor} on Shopee, Lazada, or Fully Booked`}
+        >
+          <span class="font-data text-micro text-white/50 uppercase tracking-widest">Search on</span>
+          {#each buyLinks as link (link.label)}
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Search for ${safeTitle} by ${safeAuthor} on ${link.label}`}
+              class="inline-flex items-center min-h-11 px-3 rounded-full border border-white/15 font-data text-micro text-white/70 transition-colors hover:text-white hover:border-signal/60"
+            >
+              {link.label}
+            </a>
+          {/each}
+        </div>
       {/if}
     </div>
   </div>
