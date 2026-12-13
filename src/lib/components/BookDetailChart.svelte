@@ -1,0 +1,178 @@
+<script lang="ts">
+  import Reveal from "$lib/components/Reveal.svelte";
+  import { formatAxisValue, formatChartDate, shapeDailySeries } from "$lib/book-detail-chart";
+  import type { SeriesPoint } from "$lib/book-detail-types";
+
+  let {
+    series,
+    seriesStatus,
+    seriesDays,
+    bookTitle,
+  }: {
+    series: SeriesPoint[];
+    seriesStatus: string;
+    seriesDays: number;
+    bookTitle: string;
+  } = $props();
+
+  const BAR_FILLS: Record<string, string> = {
+    tiktok: "var(--color-signal)",
+    reddit: "var(--color-platform-reddit)",
+    goodreads: "var(--color-offwhite)",
+  };
+  const BAR_CLASSES: Record<string, string> = {
+    tiktok: "bg-signal",
+    reddit: "bg-platform-reddit",
+    goodreads: "bg-offwhite",
+  };
+
+  // Grouped bars: each bar is one source's daily trailing-24h level. Levels
+  // are never summed across days or sources, so groups (not stacks) keep
+  // every value literal. The toggle slices the fetched window; no refetch.
+  let windowDays = $state(7);
+  const shaped = $derived(shapeDailySeries(series, seriesStatus, windowDays));
+
+  const WIDTH = 640;
+  const HEIGHT = 260;
+  const PAD = { left: 48, right: 8, top: 12, bottom: 32 };
+  const plotW = WIDTH - PAD.left - PAD.right;
+  const plotH = HEIGHT - PAD.top - PAD.bottom;
+
+  const ticks = $derived(
+    shaped.maxValue > 0
+      ? [0, 0.25, 0.5, 0.75, 1].map((f) => ({
+          value: shaped.maxValue * f,
+          y: PAD.top + plotH - f * plotH,
+        }))
+      : [],
+  );
+  // Label every date at 7 days; thin labels out at 30 so axes stay readable.
+  const labelStep = $derived(Math.max(1, Math.ceil(shaped.dates.length / 7)));
+
+  function barX(dateIndex: number, sourceIndex: number): number {
+    const groupW = plotW / Math.max(1, shaped.dates.length);
+    const innerW = groupW * 0.72;
+    const barW = innerW / Math.max(1, shaped.sources.length);
+    return PAD.left + dateIndex * groupW + (groupW - innerW) / 2 + sourceIndex * barW;
+  }
+  function barW(): number {
+    const groupW = plotW / Math.max(1, shaped.dates.length);
+    return Math.max(1, (groupW * 0.72) / Math.max(1, shaped.sources.length));
+  }
+  function barHeight(value: number): number {
+    return shaped.maxValue > 0 ? (value / shaped.maxValue) * plotH : 0;
+  }
+</script>
+
+<section class="bg-black section-bp !pt-0" aria-label="Daily mentions chart">
+  <div class="container-bp">
+    <Reveal y={24} duration={600} rootMargin="0px 0px -10% 0px">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-2">
+        <h2 class="font-heading text-2xl md:text-3xl font-bold text-white tracking-tight">
+          Daily mentions
+        </h2>
+        {#if !shaped.insufficient}
+          <div class="flex gap-2" role="group" aria-label="Chart window">
+            {#each seriesDays >= 30 ? [7, 30] : [7] as days (days)}
+              <button
+                type="button"
+                aria-pressed={windowDays === days}
+                onclick={() => (windowDays = days)}
+                class={`inline-flex items-center min-h-11 px-4 rounded-full border font-data text-micro uppercase tracking-widest transition-colors ${
+                  windowDays === days
+                    ? "border-signal bg-signal/10 text-signal"
+                    : "border-white/15 text-white/70 hover:text-white hover:border-signal/60"
+                }`}
+              >
+                {days} days
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+      <p class="font-data text-xs text-white/50 mb-8">
+        Mentions in the trailing 24 hours, per day and source. Last {windowDays} days shown.
+      </p>
+
+      {#if shaped.insufficient}
+        <!-- 133 owns the final insufficient-history copy and states. -->
+        <p class="font-data text-xs text-white/50" role="status">
+          Not enough history yet for {bookTitle}.
+        </p>
+      {:else}
+        <ul class="flex flex-wrap gap-4 mb-6" aria-label="Chart sources">
+          {#each shaped.sources as src (src.source)}
+            <li class="flex items-center gap-2 font-data text-xs text-white/70">
+              <span
+                class={`inline-block w-3 h-3 rounded-[2px] ${BAR_CLASSES[src.source] ?? "bg-white/40"}`}
+                aria-hidden="true"
+              ></span>
+              {src.label}
+            </li>
+          {/each}
+        </ul>
+
+        <div class="bg-surface border border-white/[0.07] rounded-container px-4 py-6 md:px-8">
+          <svg
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            class="w-full h-auto"
+            role="img"
+            aria-label={`Grouped daily mentions for ${bookTitle}, last ${windowDays} days, by source`}
+          >
+            {#each ticks as tick (tick.value)}
+              <g>
+                <line
+                  x1={PAD.left}
+                  y1={tick.y}
+                  x2={PAD.left + plotW}
+                  y2={tick.y}
+                  stroke="var(--color-offwhite)"
+                  stroke-opacity={0.12}
+                  stroke-dasharray="2,5"
+                />
+                <text
+                  x={PAD.left - 8}
+                  y={tick.y + 4}
+                  fill="var(--color-offwhite)"
+                  fill-opacity={0.55}
+                  font-size="11"
+                  font-family="Space Mono"
+                  text-anchor="end"
+                >
+                  {formatAxisValue(tick.value)}
+                </text>
+              </g>
+            {/each}
+            {#each shaped.dates as date, dateIndex (date)}
+              {#each shaped.sources as src, sourceIndex (src.source)}
+                {@const value = shaped.values[dateIndex][sourceIndex]}
+                {@const h = barHeight(value)}
+                <rect
+                  x={barX(dateIndex, sourceIndex)}
+                  y={PAD.top + plotH - h}
+                  width={barW()}
+                  height={h}
+                  rx={2}
+                  fill={BAR_FILLS[src.source] ?? "var(--color-midgray)"}
+                />
+              {/each}
+              {#if dateIndex % labelStep === 0 || dateIndex === shaped.dates.length - 1}
+                <text
+                  x={PAD.left + ((dateIndex + 0.5) * plotW) / shaped.dates.length}
+                  y={HEIGHT - 10}
+                  fill="var(--color-offwhite)"
+                  fill-opacity={0.55}
+                  font-size="11"
+                  font-family="Space Mono"
+                  text-anchor="middle"
+                >
+                  {formatChartDate(date)}
+                </text>
+              {/if}
+            {/each}
+          </svg>
+        </div>
+      {/if}
+    </Reveal>
+  </div>
+</section>
