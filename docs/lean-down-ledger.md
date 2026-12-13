@@ -589,7 +589,7 @@ Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replac
 | 122 | c966bb6 | docs(lean-down): honesty table, screenshots, open PR 7 | PASS — preflight green (see below); sol-loop before push |
 | fix | b327f22 | fix(lean-down): sol-loop round-1 (firstSeen pagination, backfill normalized match, duplicate index) | PASS — preflight green post-fix (see below) |
 | fix2 | 3c4de08 | fix(lean-down): sol-loop round-2 nits (backfill pagination, ledger 109 line) | PASS — honestFields green (see below) |
-| fix3 | pending | fix(lean-down): sol-loop round-3 nit (stable backfill pagination order) | PASS — see below |
+| fix3 | 99f26f3 | fix(lean-down): sol-loop round-3 nit (stable backfill pagination order) | PASS — final preflight green (see below) |
 
 109 details: `supabase/migrations/202608270002_phase7_honest_fields.sql` adds `books.is_ph_author boolean not null default false` and `books.genre text` (null default). The 114 earliest-capture read is served by the existing `(canonical_key, source, captured_at)` unique index from 202608270001 (an index added here in the first cut was removed as a duplicate in the sol-loop fix). Reverse is documented in the migration header (drop both columns); the up migration contains no drop. No DB was contacted (no credentials in this checkout).
 
@@ -641,5 +641,7 @@ Sol-loop round 1 (session default model) CHANGES with 1 blocker, 1 should, 3 nit
 
 Sol-loop round 2 (session default model) APPROVE with 2 nits, both fixed in fix2: S6 backfill author fetch now paginates in 1000-row pages (same cap pattern as S1); S7 the 109-details ledger line amended to match the fixed migration.
 
-Sol-loop round 3 (session default model) APPROVE with 1 nit (S8: backfill pagination lacked a stable order, fake ignored range bounds), fixed in fix3 without a further round per the loop budget (nit-only): page query orders by `canonical_key`, and the S2 test fake is range-aware over 1006 authors with curated spellings past page one. Final preflight after fix3: see PR body.
+Sol-loop round 3 (session default model) APPROVE with 1 nit (S8: backfill pagination lacked a stable order, fake ignored range bounds), fixed in fix3 without a further round per the loop budget (nit-only): page query orders by `canonical_key`, and the S2 test fake is range-aware over 1006 authors with curated spellings past page one. Final preflight after fix3: PASSED (8 steps) in 106.3s - lint clean, typecheck 0/0, backend 89/89, frontend 44/44, build with vercel-output check, budgets JS 62289 / CSS 9440, e2e 2/2 (E2E_PORT=4199), security clean.
+
+PR 7 proof: https://github.com/not-wowmagic/BookPulse/pull/22 (base `lean-down/phase-06-cutover`, head `lean-down/phase-07-honest-fields`). Repo CI green on both runs at head 99f26f3: push 49056180653 and pull_request 49056204744, each with all eight jobs passing (lint, typecheck, test-backend, test-frontend, build, bundle-budget, e2e-smoke, security) at the new head as well. Vercel fails as documented and not for any new reason: `git diff eb00f37..99f26f3 -- vercel.json` is empty (0 lines), so the deployment rejection is the inherited Hobby cron limit (BLOCKERS entries 1/3/5) and no preview URL exists. Babysit note: `pr-wait` returns blank exit 0 on this Windows checkout (known fcntl issue from earlier phases), so CI was verified with `gh pr checks` per job instead. PR opened unmerged per phase instructions; deploy order remains migration, then deploy, then backfill (BLOCKERS Phase 7 entry).
 
