@@ -585,7 +585,8 @@ Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replac
 | 118 | fdc2036 | feat(lean-down): PH + Trending badges only from real fields | PASS — TrendingBoard tests + typecheck 0/0 (see below) |
 | 119 | a8fa1d8 | feat(lean-down): genre + vibe text only when non-null | PASS — TrendingBoard 8/8 (see below) |
 | 120 | ab1bab7 | feat(lean-down): SpreadTimeline only with 2+ first-seen sources | PASS — board + spread-timeline tests 14/14 (see below) |
-| 121 | pending | feat(lean-down): buy links only from buySearchUrls, 44px retailer search | PASS — TrendingBoard 10/10 + typecheck 0/0 (see below) |
+| 121 | 45cf9e4 | feat(lean-down): buy links only from buySearchUrls, 44px retailer search | PASS — TrendingBoard 10/10 + typecheck 0/0 (see below) |
+| 122 | pending | docs(lean-down): honesty table, screenshots, open PR 7 | PASS — preflight green (see below); sol-loop before push |
 
 109 details: `supabase/migrations/202608270002_phase7_honest_fields.sql` adds `books.is_ph_author boolean not null default false` and `books.genre text` (null default) plus `idx_source_mentions_key_source_captured` for the 114 earliest-capture read. Reverse is documented in the migration header (drop both columns and the index); the up migration contains no drop. No DB was contacted (no credentials in this checkout).
 
@@ -612,4 +613,24 @@ Base: `lean-down/phase-06-cutover` <- `lean-down/phase-07-honest-fields`. Replac
 120 details: `src/lib/spread-timeline.ts` derives Day-0-relative parts from `firstSeenBySource` (sorted, invalid timestamps dropped, fewer than 2 usable sources yields nothing); BookRow renders the `Spread:` line only when at least two parts exist. Purpose (R-31): the line answers "where did this break first, and how far behind was the next platform", which a single-source row cannot honestly show. Tests: pure module (0/1/2 sources, relative days, invalid dates) and board-level (exactly the 2 Fourth Wing rows carry it in the fixture, Trese does not).
 
 121 details: each row renders a "Search on" group (Shopee / Lazada / Fully Booked) built only from `buySearchUrls`, filtered to `https://` destinations so a malformed payload cannot inject a non-https href; links open in a new tab with `noopener noreferrer`, carry per-retailer accessible names ("Search for X by Y on Shopee"), and are `min-h-11` (44px) with the global focus-visible rule. No `#` hrefs exist (test asserts per link). Purpose (R-31): the row's one outward action is finding the book for sale, labelled by retailer rather than a generic "buy" claim, since these are search pages, not product pages. Antislop delivery notes for 118-121: no em dashes in added copy, no new colors/motion (existing Brutalist Signal tokens and transitions), text labels accompany every badge/link (never color alone), links wrap on mobile.
+
+122 details: honesty table (the section 7 law, field by field):
+
+| Field | Source of truth | Test |
+|---|---|---|
+| genre | First normalized OpenLibrary subject, persisted to `books.genre` at ingest (111) | extraction + resolve-absent tests; 117 matrix |
+| vibe | Deterministic genre-to-vibe map at the read edge (115); unknown gives null | deriveVibe + read-edge test; 117 matrix |
+| isPHAuthor | Curated list with per-name provenance, persisted to `books.is_ph_author` (110, 112) | list/backfill tests; fixture flags; board badge test |
+| isTrending | `trendScore >= 80 AND scoreChange > 0` at publish (113) | boundary tests; 117 matrix; board pill test |
+| firstSeenBySource | Earliest `source_mentions` capture per source, merged at ingest (114) | shaping + repository + ingest-publish tests; 117 matrix |
+| SpreadTimeline (UI) | `firstSeenBySource` with 2+ sources, Day-0 relative (120) | spread-timeline unit tests; board test |
+| buySearchUrls | Title+author retailer search URLs at the read edge (116) | encoding/order/no-# tests; 117 matrix; board links test |
+
+Screenshots (local production preview, port 4199; frozen fixture): `artifacts/phase7-after-{1440x900,390x844}.png` full pages plus board crops `artifacts/phase7-after-{1440x900,390x844}-board.png`; present-state variants (synthetic fixture with genre/vibe/isTrending set, labelled as such): `artifacts/phase7-present-{1440x900,390x844}.png` and `-board.png` crops. Viewed: after-1440 crop (Spread line, SEARCH ON pills, STEADY pills, no genre suffix on null-genre rows), present-1440 crop (genre/vibe suffix, TRENDING pill), present-390 crop (buy pills stack at 44px each in the narrow title cell; measured overflow 0 at both widths, 0 console/page errors in capture runs). Buy-link click-through is covered by unit assertions (href/target/rel/44px class per link); external navigation itself was not exercised from this sandbox.
+
+Final preflight at this tree (exact, via heavy claim): PASSED (8 steps) in 96.3s - lint clean; typecheck 0/0; backend 87/87 (74 pre-existing + 13 new); frontend 44/44 (34 + 10); build green incl. vercel-output check; budgets JS gzip 62292 vs 70900, CSS 9440 vs 10810 (budgets.json untouched, inside section 8 ceilings); e2e-smoke 2/2; security 1 accepted / 0 unaccepted + gitleaks clean. Two environment notes: (1) the first preflight attempt failed only at e2e-smoke because port 4173 on this machine is held by an unrelated local app (the failure snapshot showed a different product entirely); rerun with `E2E_PORT=4199` passed all 8 steps, and CI runs on its own runner. (2) Heavy-claim stdout through PowerShell was intermittently lost mid-phase (113); from the preflight on, claims were driven by a Node orchestrator (`artifacts/heavy-do.mjs`, gitignored) spawning the official heavy CLI with captured pipes, so every build/preflight/screenshot run above was queue-gated; light test iterations in 113-121 ran as direct `node --test`/`vitest` between claims.
+
+Measurement at 122 (same methods): frontend 47 files / 3583 LOC (Phase 6: 3338; +245 honest-fields UI, pure modules and tests), backend 52 files / 4415 LOC (Phase 6: 3758; +657 pipeline/core/scripts/tests). JS gzip 62292 (Phase 6: 61637, +655 for badges/timeline/buy-links), CSS 9440 (9398, +42).
+
+Phase 8 risks: (1) Endpoint contract: vibe and buySearchUrls are derived in `api/trending.js` only; a detail route must reuse `deriveVibe`/`buildBuySearchUrls` from `backend/core/` or the derivations will drift between list and detail. (2) Series aggregates: `firstSeenBySource` stores only the earliest capture per source; the 7-day chart needs a `source_mentions` time-series read (the 109 index on `(canonical_key, source, captured_at)` supports per-source series) plus a decision on bucketing in PHT vs UTC. (3) Cache headers: `/api/trending` serves `s-maxage=30, stale-while-revalidate=120`; detail/series endpoints need their own cache decision, and any per-book response must not cache a derived vibe against a genre that a later ingest replaces without revalidation.
 
