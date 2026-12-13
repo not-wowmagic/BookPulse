@@ -6,7 +6,8 @@
     title,
     author,
     size = 48,
-  }: { cover?: string | null; title: string; author: string; size?: number } = $props();
+    eager = false,
+  }: { cover?: string | null; title: string; author: string; size?: number; eager?: boolean } = $props();
 
   let showFallback = $state(false);
   let imgEl: HTMLImageElement | undefined = $state();
@@ -61,7 +62,9 @@
       class="w-full h-full object-cover"
       width={width}
       height={height}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      fetchpriority={eager ? "high" : undefined}
       referrerpolicy="no-referrer"
       onload={handleLoad}
       onerror={handleError}

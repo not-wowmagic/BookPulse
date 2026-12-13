@@ -35,7 +35,7 @@
     <Reveal y={24} duration={600} rootMargin="0px 0px -10% 0px">
       <div class="flex flex-col md:flex-row items-center md:items-start gap-8 md:gap-12">
         <div class="flex-shrink-0">
-          <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={180} />
+          <BookCover cover={book.coverUrl} title={safeTitle} author={safeAuthor} size={180} eager />
         </div>
 
         <div class="flex-1 min-w-0 text-center md:text-left">
