@@ -60,6 +60,25 @@ describe("BookDetailChart", () => {
     expect(screen.getByRole("table").querySelectorAll("tbody tr")).toHaveLength(30);
   });
 
+  it("133: insufficient_history shows the honest notice, never an empty chart frame", () => {
+    const { container } = render(BookDetailChart, {
+      props: { series: points(30), seriesStatus: "insufficient_history", seriesDays: 30, bookTitle: "Trese" },
+    });
+    expect(screen.getByText(/Fewer than 7 days of Trese/)).toBeTruthy();
+    expect(container.querySelectorAll("svg rect")).toHaveLength(0);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText(/Last 7 days shown/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "30 days" })).toBeNull();
+  });
+
+  it("133: a series shorter than the requested window is insufficient too", () => {
+    const { container } = render(BookDetailChart, {
+      props: { series: points(5), seriesStatus: "ok", seriesDays: 30, bookTitle: "Trese" },
+    });
+    expect(screen.getByText(/Fewer than 7 days/)).toBeTruthy();
+    expect(container.querySelectorAll("svg rect")).toHaveLength(0);
+  });
+
   it("131: no 30-day toggle when only a 7-day window was fetched", () => {
     render(BookDetailChart, {
       props: { series: points(7), seriesStatus: "ok", seriesDays: 7, bookTitle: "Trese" },

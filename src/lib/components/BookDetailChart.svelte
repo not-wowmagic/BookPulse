@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from "$lib/components/Icon.svelte";
   import Reveal from "$lib/components/Reveal.svelte";
   import { formatAxisValue, formatChartDate, shapeDailySeries } from "$lib/book-detail-chart";
   import type { SeriesPoint } from "$lib/book-detail-types";
@@ -117,15 +118,31 @@
           </div>
         {/if}
       </div>
-      <p class="font-data text-xs text-white/50 mb-8">
-        Mentions in the trailing 24 hours, per day and source. Last {windowDays} days shown.
-      </p>
+      {#if !shaped.insufficient}
+        <p class="font-data text-xs text-white/50 mb-8">
+          Mentions in the trailing 24 hours, per day and source. Last {windowDays} days shown.
+        </p>
+      {/if}
 
       {#if shaped.insufficient}
-        <!-- 133 owns the final insufficient-history copy and states. -->
-        <p class="font-data text-xs text-white/50" role="status">
-          Not enough history yet for {bookTitle}.
-        </p>
+        <div
+          class="bg-surface border border-white/[0.07] rounded-container px-6 py-10 md:px-10"
+          role="status"
+        >
+          <div class="flex items-center gap-3 mb-3">
+            <div
+              class="w-8 h-8 bg-white/[0.06] rounded-icon flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              <Icon name="clock" size={15} class="text-white/70" />
+            </div>
+            <h3 class="font-heading text-lg font-bold text-white">Not enough history yet</h3>
+          </div>
+          <p class="font-data text-xs text-white/50 leading-relaxed max-w-lg">
+            Fewer than 7 days of {bookTitle} have been observed, so there is no daily chart to
+            show. BookPulse only charts days it actually captured.
+          </p>
+        </div>
       {:else}
         <ul class="flex flex-wrap gap-4 mb-6" aria-label="Chart sources">
           {#each shaped.sources as src (src.source)}
