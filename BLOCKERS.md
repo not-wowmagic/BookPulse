@@ -139,3 +139,19 @@ the run's law. Declared open items with the owner action each needs:
 No new blockers were opened in Phases 9-12; Phase 12's own findings (tablet
 board clipping, contrast, fabricated copy surfaces) were fixed in-branch
 (151-fix to 154, 160) and are recorded in `docs/lean-down-ledger.md`.
+
+## Resolved 2026-12-31 — Vercel Hobby cron limit (entries 1, 3, 5)
+
+- Resolved: the owner chose the daily-cron path. `vercel.json` now schedules
+  `/api/cron/ingest` at `0 22 * * *` UTC (06:00 Asia/Manila), which Hobby
+  accepts, so the pre-build rejection ("Hobby accounts are limited to daily
+  cron jobs") no longer applies. Proof: preview deployment
+  `dpl_JCQ56Y18swvUjKpRSpNPFkfXwZHV` (commit `1f4e119`, PR 28) reached state
+  READY at https://book-pulse-p3iups5a7-gmawong10-5302s-projects.vercel.app;
+  the production deployment for `main` after merge is the follow-on proof.
+  `scripts/verify-vercel-output.mjs` pins `0 22 * * *` so the cadence cannot
+  silently drift.
+- Remainder unchanged: sanitizer divergence (item 2), `@sveltejs/kit`
+  advisory acceptance (item 3), and the Phase 7 backfill sequence (item 4)
+  stay open exactly as recorded above; this note resolves only the cron
+  deployment blocker.
