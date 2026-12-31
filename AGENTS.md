@@ -41,7 +41,7 @@ The page is prerendered; the browser polls the read model and keeps the last goo
 - **Book Data**: real trending titles sourced from BookTokPH hashtags, r/phbookclub threads, and Goodreads Philippines shelves
 - **Trending Board**: three platform sections, each with platform-specific stats (Mentions/Discussions/Reviews)
 - **Read model**: `GET /api/trending` returns `status` (`ok` / `stale` / `warming`), `mode` (`demo` / `production`), per-source coverage and the book payload; `GET /api/book?key=<canonicalKey>&days=<7..30>` returns one book (same fields plus read-edge `vibe`/`buySearchUrls`), its dense daily per-source series and snapshot `sourceBreakdown` (frozen contract in `api/book.js`; Phase 8); `GET /api/health` reports the snapshot and last ingest run
-- **Cron**: `/api/cron/ingest` every 15 minutes (`vercel.json`), shared-secret protected; the cadence is a product decision, do not change it casually
+- **Cron**: `/api/cron/ingest` once daily at `0 22 * * *` UTC (06:00 Asia/Manila, `vercel.json`), shared-secret protected; the cadence is a product decision, do not change it casually
 - **Demo mode**: `BOOKPULSE_MODE=demo` with `ALLOW_DEMO_SOURCES=true` serves `backend/data/demoSourceBooks.js`; the frozen response used by tests and screenshots is `backend/tests/fixtures/trendingDemoResponse.json`
 
 ## Design System - Brutalist Signal (Preset C)

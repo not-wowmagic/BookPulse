@@ -63,8 +63,8 @@ export function verifyVercelOutput() {
   const vercelConfig = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
   const cron = (vercelConfig.crons ?? []).find((entry) => entry.path === "/api/cron/ingest");
   if (!cron) problems.push("vercel.json no longer declares the /api/cron/ingest cron");
-  if (cron && cron.schedule !== "*/15 * * * *") {
-    problems.push(`cron schedule changed: ${cron.schedule} (expected */15 * * * *)`);
+  if (cron && cron.schedule !== "0 22 * * *") {
+    problems.push(`cron schedule changed: ${cron.schedule} (expected 0 22 * * *)`);
   }
 
   if (problems.length > 0) {
@@ -72,7 +72,7 @@ export function verifyVercelOutput() {
   }
 
   console.log(
-    `vercel output OK: ${API_ROUTES.length} API routes wired to real functions, server manifest lists them, cron */15 unchanged`,
+    `vercel output OK: ${API_ROUTES.length} API routes wired to real functions, server manifest lists them, cron 0 22 * * * unchanged`,
   );
 }
 
