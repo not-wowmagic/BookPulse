@@ -95,9 +95,9 @@ Values belong in the deployment platform or a local `.env`, never in the reposit
 
 ## Deployment
 
-The root `vercel.json` sets the SvelteKit framework preset, installs with `npm ci`, declares security headers and keeps the ingestion cron at `*/15 * * * *` for `/api/cron/ingest`. The app builds with `@sveltejs/adapter-vercel` (`nodejs22.x`).
+The root `vercel.json` sets the SvelteKit framework preset, installs with `npm ci`, declares security headers and runs the ingestion cron daily at `0 22 * * *` UTC (06:00 Asia/Manila) for `/api/cron/ingest`. The app builds with `@sveltejs/adapter-vercel` (`nodejs22.x`).
 
-Deployments currently fail before building on plans that cap cron jobs at once per day, because of that 15-minute schedule; `BLOCKERS.md` records the evidence and the options. Apply the migrations in `supabase/migrations/` before enabling persistent ingestion.
+The daily schedule fits Hobby plans that cap cron jobs at once per day; `BLOCKERS.md` records the earlier Hobby rejection and its resolution. Apply the migrations in `supabase/migrations/` before enabling persistent ingestion.
 
 ## Data notes
 
